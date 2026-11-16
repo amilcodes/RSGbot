@@ -1,0 +1,24 @@
+2026-10-23 22:45:29,025 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-23 22:45:47,551 INFO root: Loaded checkpoint sucessfully
+2026-10-23 22:45:47,716 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-23 22:45:47,792 INFO root: Computing image embeddings for the provided image...
+2026-10-23 22:45:50,619 INFO root: Image embeddings computed.
+2026-10-23 22:48:48,176 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-23 22:48:48,209 INFO root: Computing image embeddings for the provided image...
+2026-10-23 22:48:49,620 INFO root: Image embeddings computed.
+2026-10-23 22:48:51,216 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-23 22:48:51,227 INFO root: Computing image embeddings for the provided image...
+2026-10-23 22:48:52,844 INFO root: Image embeddings computed.
+2026-10-23 22:48:53,838 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-23 22:48:53,855 INFO root: Computing image embeddings for the provided image...
+2026-10-23 22:48:55,332 INFO root: Image embeddings computed.
+2026-10-23 22:48:56,295 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-23 22:48:56,307 INFO root: Computing image embeddings for the provided image...
+2026-10-23 22:48:57,921 INFO root: Image embeddings computed.
+2026-10-23 22:48:58,405 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-23 22:48:58,416 INFO root: Computing image embeddings for the provided image...
+2026-10-23 22:48:59,972 INFO root: Image embeddings computed.
+2026-10-23 22:49:01,321 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-23 22:49:01,326 INFO root: Computing image embeddings for the provided image...
+2026-10-23 22:49:03,044 INFO root: Image embeddings computed.
+2026-10-23 22:49:03,148 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

@@ -1,0 +1,869 @@
+{
+ "attempt_id": "20261027-102218-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-27T10:22:18",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 559,
+    "outcomes": {
+     "ok": 143,
+     "provider_error": 416
+    },
+    "latency_s": 4078.1,
+    "tokens_in": 13654950,
+    "tokens_out": 78379
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261027-102218-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261027-102218-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 357522,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 357524,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 527.95,
+ "igt_budget_s": 21600.0,
+ "rta_s": 56290.88,
+ "pauses": {
+  "count": 4283,
+  "paused_s": 54294.89,
+  "by_reason": {
+   "think_arbiter": 53212.15,
+   "aim_check": 1082.74
+  }
+ },
+ "agent_igt_estimate_s": 533.35,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 1273,
+ "decisions": 1272,
+ "skills": {
+  "commander.reread": 4,
+  "direct.prims": 154,
+  "direct.pie_scan": 3,
+  "direct.scan": 10,
+  "direct.block": 3
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 4,
+  "direct.prims:succeeded:core.ok": 144,
+  "direct.pie_scan:succeeded:core.ok": 3,
+  "direct.prims:failed:motor.no_support": 6,
+  "direct.scan:succeeded:core.ok": 10,
+  "direct.prims:failed:motor.aim_not_converged": 1,
+  "direct.block:succeeded:core.ok": 1,
+  "direct.block:failed:direct.out_of_reach": 1,
+  "direct.block:failed:motor.out_of_reach": 1,
+  "direct.prims:failed:direct.bridge_no_edge_target": 1,
+  "direct.prims:failed:motor.lava_ahead": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 351566,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 586198.071,
+  "igt_ticks": 357524,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -225.50260543262442,
+   76.0,
+   -7.461133766046014
+  ],
+  "yaw": -179.9619140625,
+  "pitch": 2.699976682662964,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 42,
+  "screen": null,
+  "inventory": {
+   "minecraft:stone_axe": 1,
+   "minecraft:stone_sword": 1,
+   "minecraft:netherrack": 269,
+   "minecraft:oak_boat": 1,
+   "minecraft:stone_pickaxe": 2,
+   "minecraft:cobblestone": 84,
+   "minecraft:cooked_beef": 3,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:cooked_porkchop": 3,
+   "minecraft:gold_nugget": 2,
+   "minecraft:apple": 4,
+   "minecraft:baked_potato": 3,
+   "minecraft:oak_door": 1,
+   "minecraft:torch": 2,
+   "minecraft:gold_ingot": 1,
+   "minecraft:quartz": 3,
+   "minecraft:oak_planks": 1,
+   "minecraft:warped_nylium": 1,
+   "minecraft:iron_ingot": 3,
+   "minecraft:ender_pearl": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:warped_fungus": 1,
+   "minecraft:bucket": 1,
+   "minecraft:oak_log": 11,
+   "minecraft:furnace": 1,
+   "minecraft:white_bed": 1,
+   "minecraft:stick": 5,
+   "minecraft:warped_roots": 1,
+   "minecraft:crafting_table": 1,
+   "minecraft:coal": 6,
+   "minecraft:golden_boots": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 55593,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261027-102218-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 4283,
+  "frozen_s": 54300.32,
+  "oracle_calls": 8
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 10202,
+  "free_wall_s": 25.48,
+  "watchdog_freezes": 0,
+  "steps": 4613,
+  "step_wall_s": 1177.0,
+  "barrier_wall_s": 76.27,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 143,
+  "steps": 174,
+  "verified": 4,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 131,
+   "action_failed": 11,
+   "repair_failed": 413
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 413,
+  "coded_decisions": 0,
+  "commander_decisions": 174,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 559,
+    "outcomes": {
+     "ok": 143,
+     "provider_error": 416
+    },
+    "tokens_in": 888230,
+    "cache_read": 12766720,
+    "cache_write": 0,
+    "tokens_out": 78379,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 0.11,
+    "latency_p90_s": 27.12
+   }
+  },
+  "calls_by_role": {
+   "direct2": 559
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 53207.8,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 556,
+  "prefix_sha": "dc640cce6315d679",
+  "mode": "commander",
+  "landmarks": 10,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 49,
+     "trail": 248
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 351453,
+    "refused": 0,
+    "samples": 248,
+    "sightings": 373581,
+    "outcomes": 7,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261027-102218-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.308
+  },
+  "progression": {
+   "achieved": [
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "furnace",
+    "gold_boots",
+    "iron_ingots",
+    "iron_ore",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 1,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "food"
+    ],
+    "done_milestones": [
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "furnace",
+     "gold_boots",
+     "iron_ingots",
+     "iron_ore",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 2,
+    "ops_rejected": 1,
+    "stuck": 3,
+    "code_steers": 3,
+    "status_changes": 53,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 185,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 13,
+   "refreshed": 1161,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 2,
+    "supervisor.clock": 2,
+    "alarm": 7,
+    "stuck:L4 supervisor.stall": 1,
+    "stuck:L5": 1
+   },
+   "by_severity": {
+    "warn": 11,
+    "info": 1,
+    "high": 1
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: subtitle subtitles.entity.hoglin.ambient (right)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 276.4,
+     "count": 1109,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.hoglin_growls",
+     "severity": "warn",
+     "what": "alarm.hostile.hoglin_growls: subtitle subtitles.entity.hoglin.ambient (right)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 464.3,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.hoglin_steps",
+     "severity": "warn",
+     "what": "alarm.hostile.hoglin_steps: subtitle subtitles.entity.hoglin.step (right)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 465.6,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.hoglin_angry",
+     "severity": "warn",
+     "what": "alarm.hostile.hoglin_angry: subtitle subtitles.entity.hoglin.angry (right)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 470.2,
+     "count": 3,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 556,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 4,
+    "tunnel": 10,
+    "pie_scan": 3,
+    "stairs": 6,
+    "seal": 4,
+    "look_at": 55,
+    "look": 20,
+    "move": 38,
+    "scan": 10,
+    "sneak": 21,
+    "inventory": 3,
+    "click_slot": 21,
+    "hotbar": 34,
+    "use": 19,
+    "wait_ticks": 35,
+    "hit": 12,
+    "attack": 12,
+    "retrace": 1,
+    "mine_at": 3,
+    "bridge": 3,
+    "pillar": 1,
+    "shelter": 3,
+    "mine_target": 4
+   },
+   "results": {
+    "OK": 162,
+    "FAILED": 11
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 144,
+     "FAILED": 9
+    },
+    "skill": {
+     "OK": 4
+    },
+    "v2": {
+     "OK": 14,
+     "FAILED": 2
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 16,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 1344,
+   "notes": "Current Nether(-225.3,76,-3.5),standing,HP20food20; north tunnel next. Reached here by EAST stairs+12 from(-238.5,64,-3.6): reverse WEST/down12 for return. Lower west tunnel from(-230.5,64,-0.5) ends near(-238.4,64,-0.5); hoglin/drop sealed(-240,64..65,-1). North branch ends(-238.5,64,-3.6),hoglin/drop sealed(-239,64..65,-5). Original NORTH lava hazard sealed(-231,64..65,-9),leave intact. Pearl1,r",
+   "last_actions": [
+    "#140 sneak on=True -> OK | did not move; 0.0s IGT",
+    "#140 scan views=8 pitch=15 -> OK | did not move; 0.1s IGT",
+    "#141 seal; hotbar slot=2 -> OK [\"seal: stepped back to -239,64,-4 and plugged -239,64..65,-5 with cobblestone\"] | moved 0.9b (dy +0.0) to -238.5 64.0 -3.6; facing 180/63 -> 180/17; target netherrack -> cobblestone; 1.8s IGT",
+    "#142 look_at target=bearing:-90; sneak on=False; hotbar slot=3 -> OK | did not move; facing 180/17 -> -90/17; target cobblestone -> netherrack; 0.1s IGT",
+    "#142 stairs dy=12 -> OK [\"stairs: +12 blocks (east), now at -225.3 76.0 -3.5, standing (36 s)\"] | moved 13.2b (dy +12.0) to -225.3 76.0 -3.5; facing -90/17 -> -90/30; 35.6s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 528.2,
+    "think_wall_s": 53207.8,
+    "think_wall_s_per_decision": 95.7,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 63.2,
+    "think_wall_s_per_igt_min": 6043.5
+   }
+  },
+  "direct2": {
+   "turns": 559,
+   "step_turns": 559,
+   "summary_turns": 5,
+   "repair_turns": 0,
+   "seed_turns": 421,
+   "chapters": 422,
+   "restarts": 416,
+   "restart_reasons": {
+    "crash": 416
+   },
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 156612,
+   "tokens": {
+    "input": 888230,
+    "cache_read": 12766720,
+    "cache_write": 0,
+    "output": 78379
+   },
+   "images": 3585,
+   "reflects": {
+    "start": 1,
+    "stuck": 110,
+    "tree node food stuck": 1,
+    "periodic review": 3,
+    "damaged": 1,
+    "tree node nether_secured stuck": 1,
+    "loop": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 10
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 0.11,
+   "latency_p90_s": 27.12,
+   "tokens_per_turn": {
+    "input": 1589,
+    "cache_read": 22838,
+    "cache_write": 0,
+    "output": 140
+   },
+   "chapter_summaries": [
+    "Goal remains safely kill dragon and enter exit portal. This restored chapter began alive in Nether tunnel(-308.5,62,37.5); NO deaths, damage, pearls or rods this chapter. Current HP20 food20. We found an accessible warped-forest opening and two calm endermen; immediate task is recovering/repositioni",
+    "Goal: safely kill dragon and enter exit portal. Current Nether pearl hunt; ONE ender pearl confirmed, ZERO rods. No deaths this chapter. One suffocation damage while accidentally mounted a boat, healed fully; current HP20 food20. CURRENT PRE-ACTION feet(-237.3,64,18.7), standing, yaw-101.8 pitch29.8",
+    "Goal remains safely kill dragon and enter exit portal. Nether pearl hunt: ONE confirmed pearl, ZERO rods. No deaths, damage, food consumption or tool losses this chapter; HP20 food20 throughout. Killed SECOND enderman safely but inventory reread after crossing kill spot still showed1pearl. Boat reco",
+    "Goal: safely kill dragon and enter exit portal. Nether pearl hunt continues: ONE pearl confirmed in inventory, ZERO rods. THIRD enderman was killed this chapter, but its possible pearl remains outside and unverified. No player damage, food use or deaths this chapter; current HP20 food20.\nCURRENT PRE",
+    "Goal remains safely kill dragon and enter exit portal. Current subgoal: find fresh Nether structures/pearl sources through protected terrain. ONE pearl, ZERO rods. No deaths, player damage, food use or armour loss this chapter; HP20food20 throughout.\nCURRENT PRE-ACTION: feet(-230.5,64,-1.3),standing"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 63.2,
+   "think_wall_s_per_igt_min": 6043.5
+  },
+  "arbiter_tiers": {
+   "commander": 174
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261027-102218-direct2-i2/video.mp4",
+  "bytes": 90540899,
+  "fps_out": 4.0,
+  "frames": 112464,
+  "duplicates": 45,
+  "skipped_late": 2,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 469,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.6,
+    0.604
+   ],
+   [
+    453.0,
+    0.338
+   ],
+   [
+    1160.8,
+    0.27
+   ],
+   [
+    2049.0,
+    0.254
+   ],
+   [
+    3941.4,
+    0.268
+   ],
+   [
+    7519.8,
+    0.283
+   ],
+   [
+    8369.0,
+    0.31
+   ],
+   [
+    9142.5,
+    0.338
+   ],
+   [
+    9852.7,
+    0.365
+   ],
+   [
+    10509.9,
+    0.392
+   ],
+   [
+    11121.5,
+    0.419
+   ],
+   [
+    11693.9,
+    0.446
+   ],
+   [
+    12232.0,
+    0.473
+   ],
+   [
+    12739.8,
+    0.499
+   ],
+   [
+    13702.1,
+    0.551
+   ],
+   [
+    14573.8,
+    0.602
+   ],
+   [
+    15371.5,
+    0.652
+   ],
+   [
+    16107.6,
+    0.701
+   ],
+   [
+    16792.2,
+    0.75
+   ],
+   [
+    17432.5,
+    0.797
+   ],
+   [
+    18034.3,
+    0.845
+   ],
+   [
+    18602.9,
+    0.891
+   ],
+   [
+    19411.1,
+    0.959
+   ],
+   [
+    20161.7,
+    1.026
+   ],
+   [
+    20863.5,
+    1.091
+   ],
+   [
+    21523.6,
+    1.154
+   ],
+   [
+    22147.3,
+    1.217
+   ],
+   [
+    22936.4,
+    1.297
+   ],
+   [
+    23676.3,
+    1.376
+   ],
+   [
+    24374.0,
+    1.453
+   ],
+   [
+    25200.2,
+    1.545
+   ],
+   [
+    25976.8,
+    1.635
+   ],
+   [
+    26710.8,
+    1.723
+   ],
+   [
+    27546.8,
+    1.824
+   ],
+   [
+    28336.2,
+    1.922
+   ],
+   [
+    29210.4,
+    2.031
+   ],
+   [
+    30156.0,
+    2.15
+   ],
+   [
+    31049.1,
+    2.263
+   ],
+   [
+    32003.4,
+    2.385
+   ],
+   [
+    33010.0,
+    2.513
+   ],
+   [
+    34060.7,
+    2.648
+   ],
+   [
+    35239.0,
+    2.797
+   ],
+   [
+    36440.3,
+    2.948
+   ],
+   [
+    37742.7,
+    3.11
+   ],
+   [
+    39131.9,
+    3.278
+   ],
+   [
+    40596.1,
+    3.453
+   ],
+   [
+    42195.0,
+    3.637
+   ],
+   [
+    43976.8,
+    3.834
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

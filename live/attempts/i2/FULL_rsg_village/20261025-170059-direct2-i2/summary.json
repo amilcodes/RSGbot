@@ -1,0 +1,900 @@
+{
+ "attempt_id": "20261025-170059-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-25T17:00:59",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 996,
+    "outcomes": {
+     "timeout": 19,
+     "ok": 958,
+     "provider_error": 19
+    },
+    "latency_s": 38042.3,
+    "tokens_in": 93523751,
+    "tokens_out": 521800
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-170059-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-170059-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 254637,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 254637,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 4356.15,
+ "igt_budget_s": 21600.0,
+ "rta_s": 59320.7,
+ "pauses": {
+  "count": 22311,
+  "paused_s": 45653.71,
+  "by_reason": {
+   "think_arbiter": 39013.44,
+   "aim_check": 6640.27
+  }
+ },
+ "agent_igt_estimate_s": 4360.85,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 1477,
+ "decisions": 1475,
+ "skills": {
+  "commander.reread": 36,
+  "direct.scan": 158,
+  "direct.pie_scan": 28,
+  "direct.prims": 1153,
+  "direct.block": 54
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 36,
+  "direct.scan:succeeded:core.ok": 158,
+  "direct.pie_scan:succeeded:core.ok": 24,
+  "direct.prims:succeeded:core.ok": 1031,
+  "direct.prims:failed:direct.damaged": 7,
+  "direct.block:succeeded:core.ok": 43,
+  "direct.block:failed:direct.too_many_blocks": 2,
+  "direct.prims:failed:motor.aim_not_converged": 1,
+  "direct.prims:failed:motor.blocked": 2,
+  "direct.prims:failed:motor.no_progress": 13,
+  "direct.prims:failed:motor.no_support": 22,
+  "direct.prims:failed:motor.hud_unreadable": 3,
+  "direct.prims:failed:direct.primitive_error": 4,
+  "direct.block:failed:direct.out_of_reach": 8,
+  "direct.prims:failed:direct.bridge_no_edge_target": 2,
+  "direct.prims:failed:direct.bridge_dropped": 1,
+  "direct.prims:failed:core.timeout": 2,
+  "direct.prims:cancelled:core.aborted": 1,
+  "direct.prims:failed:motor.break_timeout": 1,
+  "direct.prims:failed:motor.f3_unreadable": 7,
+  "direct.prims:failed:direct.bridge_blocked": 24,
+  "direct.prims:failed:direct.pillar_missed": 2,
+  "direct.prims:unverified:core.evidence_missing": 7,
+  "direct.pie_scan:failed:direct.primitive_error": 4,
+  "direct.prims:failed:motor.lava_ahead": 6,
+  "direct.prims:failed:motor.target_occluded": 2,
+  "direct.prims:failed:motor.opening_found": 9,
+  "direct.prims:failed:direct.held_unknown": 1,
+  "direct.prims:failed:direct.bridge_missed": 2,
+  "direct.prims:failed:direct.no_target": 1,
+  "direct.prims:failed:motor.fortress_ahead": 1,
+  "direct.prims:failed:motor.item_missing": 1,
+  "direct.block:failed:motor.break_timeout": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 362695,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 440348.358,
+  "igt_ticks": 254637,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -424.55474339443214,
+   56.0,
+   -146.49659640124563
+  ],
+  "yaw": 90.0,
+  "pitch": 52.79971694946289,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": true,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 35,
+  "screen": null,
+  "inventory": {
+   "minecraft:stone_axe": 1,
+   "minecraft:crafting_table": 1,
+   "minecraft:bread": 6,
+   "minecraft:netherrack": 551,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:oak_boat": 1,
+   "minecraft:nether_bricks": 28,
+   "minecraft:dirt": 72,
+   "minecraft:quartz": 22,
+   "minecraft:stone_sword": 1,
+   "minecraft:potato": 3,
+   "minecraft:oak_door": 1,
+   "minecraft:birch_log": 1,
+   "minecraft:gold_ingot": 1,
+   "minecraft:oak_planks": 1,
+   "minecraft:gravel": 17,
+   "minecraft:iron_ingot": 1,
+   "minecraft:stick": 3,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:bucket": 1,
+   "minecraft:furnace": 1,
+   "minecraft:rotten_flesh": 1,
+   "minecraft:white_bed": 1,
+   "minecraft:oak_sapling": 1,
+   "minecraft:birch_planks": 1,
+   "minecraft:coal": 9,
+   "minecraft:golden_boots": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 58015,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-170059-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 22311,
+  "frozen_s": 45681.73,
+  "oracle_calls": 58
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 82151,
+  "free_wall_s": 346.7,
+  "watchdog_freezes": 0,
+  "steps": 34998,
+  "step_wall_s": 7828.09,
+  "barrier_wall_s": 503.03,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 951,
+  "steps": 1430,
+  "verified": 34,
+  "failed": 2,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 814,
+   "action_failed": 131,
+   "loop_detected": 4,
+   "repair_failed": 26,
+   "yielded": 1,
+   "respawn": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 7,
+  "invalid_programs": 26,
+  "coded_decisions": 0,
+  "commander_decisions": 1429,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 996,
+    "outcomes": {
+     "timeout": 19,
+     "ok": 958,
+     "provider_error": 19
+    },
+    "tokens_in": 7868455,
+    "cache_read": 85655296,
+    "cache_write": 0,
+    "tokens_out": 521800,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 22.32,
+    "latency_p90_s": 52.25
+   }
+  },
+  "calls_by_role": {
+   "direct2": 996
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 39009.8,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 977,
+  "prefix_sha": "e3cc955b9ecb4539",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x2 (last: \"verify:fields_ok verify: fields_ok(f3): FAILED (f3 suspect)\")"
+  ],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 279,
+     "trail": 1443
+    },
+    "overworld": {
+     "cells": 51,
+     "trail": 436
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 66s; 16 blocks walked within 4 blocks of (-140, 192), 3 cells",
+     "center": [
+      -139.8,
+      192.4
+     ],
+     "radius": 3.8,
+     "cells": 3,
+     "path": 16.1,
+     "t": 1266.7,
+     "dim": "overworld"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 114s; 41 blocks walked within 10 blocks of (-433, -103), 9 cells",
+     "center": [
+      -433.4,
+      -102.7
+     ],
+     "radius": 10.2,
+     "cells": 9,
+     "path": 40.7,
+     "t": 3813.8,
+     "dim": "the_nether"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 71s; 30 blocks walked within 7 blocks of (-406, -109), 6 cells",
+     "center": [
+      -405.5,
+      -109.2
+     ],
+     "radius": 7.4,
+     "cells": 6,
+     "path": 30.0,
+     "t": 4051.4,
+     "dim": "the_nether"
+    }
+   ],
+   "loop_replans": 3,
+   "dead_end_rejections": 0,
+   "ascii_shown": 4,
+   "deaths": 1,
+   "stats": {
+    "observations": 359075,
+    "refused": 0,
+    "samples": 1879,
+    "sightings": 459957,
+    "outcomes": 45,
+    "spots": 0,
+    "transits": 2
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-170059-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.222
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "furnace",
+    "gold_boots",
+    "iron_ingots",
+    "iron_ore",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 5,
+   "last_death_igt_s": 1199.5,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "food"
+    ],
+    "done_milestones": [
+     "bed",
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "furnace",
+     "gold_boots",
+     "iron_ingots",
+     "iron_ore",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 27,
+    "ops_rejected": 3,
+    "stuck": 45,
+    "code_steers": 41,
+    "status_changes": 333,
+    "longest_same_reason_streak": 2,
+    "deaths": 1,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 1531,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 129,
+   "refreshed": 349,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 20,
+    "alarm": 44,
+    "safety_screen": 7,
+    "supervisor.clock": 16,
+    "stuck:L5": 17,
+    "stuck:L4": 4,
+    "stuck:L4 supervisor.stall": 12,
+    "death": 1,
+    "stuck:L2 spatial": 3,
+    "stuck:L5 watchdog": 2,
+    "stuck:L3 supervisor.loop": 3
+   },
+   "by_severity": {
+    "warn": 90,
+    "high": 14,
+    "info": 25
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=hotbar slot=7; attack ticks=30; look dpitch=-: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 10, targeting False",
+     "igt_s": 4113.9,
+     "count": 12,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "ANCHOR_STALL: 20s IGT within 1 b of -421,56,-146 with no gain and no block broken",
+     "why": "layered stuck detection, layer L4",
+     "options": [
+      "leave this spot: walk somewhere new (a frontier, another tree / hillside)",
+      "if digging, check the tool and the block"
+     ],
+     "evidence": "seconds 20.0, anchor -421,56,-146",
+     "igt_s": 4249.2,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 978,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 36,
+    "scan": 158,
+    "pie_scan": 28,
+    "look_at": 388,
+    "move": 275,
+    "use": 97,
+    "look": 204,
+    "sneak": 179,
+    "hotbar": 259,
+    "mine_at": 54,
+    "inventory": 102,
+    "mine_target": 66,
+    "wait_ticks": 111,
+    "stairs": 48,
+    "pillar": 6,
+    "click_slot": 401,
+    "retrace": 16,
+    "drop": 18,
+    "tunnel": 73,
+    "swap_hands": 6,
+    "seal": 2,
+    "shelter": 10,
+    "bridge": 46,
+    "fight": 6,
+    "hit": 5,
+    "attack": 8
+   },
+   "results": {
+    "OK": 1297,
+    "FAILED": 131,
+    "YIELDED": 1,
+    "DROPPED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 1038,
+     "FAILED": 114,
+     "YIELDED": 1,
+     "DROPPED": 1
+    },
+    "skill": {
+     "OK": 34,
+     "FAILED": 2
+    },
+    "v2": {
+     "OK": 225,
+     "FAILED": 15
+    }
+   },
+   "refusals": {
+    "direct.damaged": 7,
+    "direct.held_unknown": 1
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 96,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 1
+   },
+   "notes_chars": 749,
+   "notes": "Step975 feet-423.3,56,-146.5 HP20 food20 bread6 crouched facingW90. Removed tread -425,56,-147; F3 NOW VERIFIED support -425,55,-147: preserve it. Queue crouchedW20 then pitch23 inspection. Plan level cut beneath deck, never exposed bridge traversal. Possible spawner west seen968, unconfirmed coordinates. Iron7 only pick; table2 axe1 bread3 rack4/5/6 boat8 bricks9. Swordmain13 log1main17 plank1mai",
+   "last_actions": [
+    "#973 look dpitch=13 dyaw=0 -> OK | did not move; facing 90/35 -> 90/48; 0.0s IGT",
+    "#975 move keys=forward ticks=20; look dpitch=-25 dyaw=0 -> OK | moved 1.3b (dy +0.0) to -424.6 56.0 -146.5; facing 90/48 -> 90/23; inventory nether_bricks +1; 1.5s IGT",
+    "#976 mine_at target=crosshair expect=minecraft:nether_bricks max_blocks=1 -> OK | did not move; 0.8s IGT",
+    "#976 look dpitch=30 dyaw=0 -> OK | did not move; facing 90/23 -> 90/53; 0.3s IGT",
+    "#977 mine_at target=crosshair expect=minecraft:nether_bricks max_blocks=1 -> OK | did not move; inventory nether_bricks +1; 0.6s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 4356.3,
+    "think_wall_s": 39009.8,
+    "think_wall_s_per_decision": 39.89,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 13.5,
+    "think_wall_s_per_igt_min": 537.3
+   }
+  },
+  "direct2": {
+   "turns": 996,
+   "step_turns": 989,
+   "summary_turns": 44,
+   "repair_turns": 7,
+   "seed_turns": 80,
+   "chapters": 81,
+   "restarts": 37,
+   "restart_reasons": {
+    "timeout": 19,
+    "crash": 18
+   },
+   "api_retries": 1,
+   "compactions": 0,
+   "context_peak": 161713,
+   "tokens": {
+    "input": 7868455,
+    "cache_read": 85655296,
+    "cache_write": 0,
+    "output": 521800
+   },
+   "images": 2168,
+   "reflects": {
+    "start": 1,
+    "damaged": 16,
+    "new dimension minecraft:overworld": 1,
+    "stuck": 74,
+    "tree node food stuck": 1,
+    "periodic review": 25,
+    "tree node nether_secured stuck": 1,
+    "loop": 15,
+    "loop_detected": 4,
+    "tree node structure_bearing.bastion_first stuck": 1,
+    "tree node structure_bearing.fortress_first stuck": 1,
+    "respawn": 1,
+    "new dimension minecraft:the_nether": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 162
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 22.33,
+   "latency_p90_s": 52.25,
+   "tokens_per_turn": {
+    "input": 7900,
+    "cache_read": 85999,
+    "cache_write": 0,
+    "output": 524
+   },
+   "chapter_summaries": [
+    "Chapter began already in Nether without prior history, at -15.7,36,22.3 beside portal, crafting table and magma. Full health, crouched. Surveyed all directions: nether wastes with lava/magma, no visually confirmed fortress, bastion or warped forest. SURROUNDINGS structure/biome marks repeatedly labe",
+    "Chapter 3 continued from the underground Overworld portal, seeking essential surface wood before another Nether expedition. Main sub-goal remains: reach surface, gather at least8 logs/32planks plus wood for table/chest/boat, secure a recovery stash by portal bed, smelt gold and equip boots, obtain f",
+    "Chapter 4 continued the surface ascent to obtain wood before returning Nether. We remain in Overworld, not yet at surface. Main goal: surface wood (at least8 logs/32planks plus chest/boat/tool wood), food top-up, recovery stash by portal bed, smelt gold for boots and craft flint/steel before Nether.",
+    "Chapter5 reached the SURFACE safely, recovered the table, placed a bed with verified respawn, and began smelting gold. We are still in Overworld; do not follow TREE's premature nether_search stage into Nether without wood/equipment.\nCURRENT at step90: feet -134.6,84,193.5, facing west yaw90/pitch60,",
+    "Chapter6 completed essential sheltered equipment: crafted flint and steel (hotbar1), converted hay2 into bread6 (now bread15), smelted goldore5 using one coal, recovered gold5 and coal7, crafted gold boots and EQUIPPED them via player inventory hotbar3 slot38 shift-click. Armour1 on HUD confirms equ",
+    "Chapter7 remains OVERWORLD; essential goal still surface wood before Nether. Equipment ready: gold boots worn (armour1), shield visibly offhand despite reader shield0/unreadable slot45, flintsteel hotbar1, table3, emptybucket4, stoneaxe5, stonesword6, ironpick7, wornstonepick8, bread15 in9. Furnace ",
+    "Chapter8 still OVERWORLD; no wood collected yet. Main objective remains at least8 logs/32planks reserved for Nether PLUS chest/boat/sticks and recovery supplies. Equipment ready: gold boots worn, shield offhand visually confirmed despite reader shield0, flintsteel1, cobble2, table3, emptybucket4, st",
+    "Chapter9 finally reached ground-level trees and secured oak_log4. Still OVERWORLD. Immediate goal:12+logs total, keeping8logs/32planks forNether and using extras forboat,chest,sticks,spare picks/recovery stash. Then return tobed/base, bank recovery supplies, descend known route toportal and reset sp",
+    "Chapter10 stayed OVERWORLD and completed sheltered inventory cleanup, a chest and boat; TWO fresh stone picks are in progress. No Nether return yet. Main remaining goal: finish picks, survive current night sheltered, collect at least8logs/32planks RESERVED for Nether PLUS wood for recovery chest/pla",
+    "Chapter12 remains OVERWORLD and ends in an IMMEDIATE CREEPER EMERGENCY. Step220 feet -141.9,73,196.3, yaw-90/pitch-38.6, SNEAK ON, HP20 food20. Fresh 'Creeper hisses' RIGHT, bearing -30..90 (south/west from here); skeleton also shooting from north. CURRENT ANSWER faces bearing30 and use60 with axe5 ",
+    "Chapter18 harvested the required wood, then DIED to a zombie during a failed retreat and failed shelter. CURRENT step251: respawned EMPTY-HANDED at -139.5,83,192.5, HP20 food20, beside white bed -139,84,193 (other half -138,84,193). No recovery stash exists. Current actions: sneak true, face north18",
+    "Chapter19 remains OVERWORLD, empty-handed after death. Goal is recover dropped equipment safely, then bank recovery supplies before returning Nether. Death IGT1200 near -138.9,72,214.6; current IGT1261, so drops roughly61seconds old with about239seconds before despawn. Dropped kit includes birch8+oa",
+    "Chapter20 remains OVERWORLD and EMPTY-HANDED after death, but finally reached the protected ground-access route. Immediate goal: recover dropped equipment safely, then bank recovery supplies before returning Nether. Death IGT1200 near -138.9,72,214.6; currentIGT1274, so drops about74seconds old, rou",
+    "Chapter21 remains OVERWORLD but recovered MOST of the dropped kit safely. No damage this chapter; ate1bread, now HP20 food20. Death IGT1200 near -138.9,72,214.6; currentIGT1292, drops~92seconds old (~208seconds before despawn). Original killer zombie has NOT appeared in repeated scans. Skeleton last",
+    "Chapter22 remains OVERWORLD and COMPLETED ESSENTIAL RECOVERY, then harvested oak_log4 for a recovery chest and supplies. No damage this chapter. CURRENT step332 feet -140.4,71,218.0 (F3 block -141,71,217 due exact boundary), yaw-10.8 pitch26.4, standing, HP20 food20 armor1. CURRENT ANSWER ACTIONS: f",
+    "Chapter23 remains OVERWORLD and returned safely from wood clearing to the upper protected passage. NO damage, no food eaten, HP20 food20 throughout. Wood/recovery essentials remain secured, but NO table crafted and NO recovery stash banked yet. Immediate goal: reach surface bed, retrieve it, prepare",
+    "Chapter24 remains OVERWORLD and made concrete progress: retrieved the surface BED and crafted a TABLE plus CHEST, without damage or food use. HP20 food20, goldboots worn, shield visibly offhand. Reader falsely omits bed/shield and has stale oakplanks15; GUI conclusively shows bed player slot30, ches",
+    "Chapter25 remains OVERWORLD and made substantial safe return travel: TABLE pickup verified and descended from Y84 to Y62 on the existing enclosed staircase, no damage and no food used. HP20 food20, goldboots worn, shield visibly OFFHAND. Reader still omits shield/bed/chest but GUI confirmation is co",
+    "Chapter26 remains OVERWORLD and continued safe return toward the existing portal. NO damage, NO food consumed, NO inventory changes this chapter. HP20 food20 throughout; goldboots worn and shield visibly OFFHAND. NO recovery stash or new portal respawn established yet. Surface bed was removed in cha",
+    "Chapter27 remains OVERWORLD but FINALLY COMPLETED the portal recovery base. NO damage or food consumed; HP20 food20. Shield visibly restored OFFHAND; goldboots worn (armor reader unknown is not loss evidence). Respawn CONFIRMED by chat step426 at existing YELLOW BED -143/-142,11,182. Leave this bed ",
+    "Chapter28 remains OVERWORLD at the final observed frame, but reached genuine portal contact. NO DAMAGE or food consumption; HP20 food20 throughout. A creeper hiss at step449 was handled immediately: face bearing-30 and use40 with stonepick held/shield offhand; step450 SOUND explicitly Explosion + Sh",
+    "Chapter29 CONFIRMED NETHER RETURN and explored west safely. NO DAMAGE or food consumption; HP20 food20 throughout, shield visibly offhand, goldboots worn. CURRENT step475 BEFORE queued action: feet -70.687,38,37.500, block -71,38,37, yaw89.9 WEST,pitch63.6 down, SNEAK ON, cobblestone hotbar4 HELD. C",
+    "Chapter30 remained NETHER and moved safely farther WEST, with NO DAMAGE and NO FOOD CONSUMED. HP20 food20 throughout; shield visibly OFFHAND and goldboots worn. NO confirmed structure, pearls or rods. Current sub-goal: gain elevation through western hill, inspect for structures, continue safe reconn",
+    "Chapter47 remained NETHER, safely advanced WEST from -185.4 to -233.5 at Y66,z37.5, and is currently crafting TWO replacement stone picks. NO damage or food used: HP20 food20. Shield visibly offhand, goldboots worn. No confirmed structures, pearls or rods. Recovery base remains complete; do not redo",
+    "Chapter48 remained NETHER, completed TWO replacement stone picks, recovered the table, and safely advanced WEST from -233.5 to -280.4 at Y66,z37.5. NO damage or food used: HP20 food20, bread10. Shield visibly OFFHAND, goldboots worn. No confirmed structure, pearls or rods. Recovery base remains comp",
+    "Chapter49 remained NETHER, advanced safely from -280.4,66,37.5 to approximately -342,65,52.1, replaced the stone pick, and detected NEW CHESTS. NO damage; HP20 throughout, food dropped20->19 through travel, bread10 unchanged. Shield visibly OFFHAND and goldboots worn; whitebed still carried. NO conf",
+    "Chapter50 remained NETHER and safely moved NORTH from -342,65,50.1 across a ravine to crimson forest, reaching CURRENT -341.502,67,17.543. NO damage or food used: HP20 food19 bread10 throughout. Shield visibly OFFHAND, goldboots worn, whitebed carried. NO confirmed structure type, pearls or rods. Re",
+    "Chapter51 remained NETHER, advanced safely from -341.5,67,17.5 to CURRENT -376.5,77,-14.7, with NO DAMAGE and NO FOOD EATEN. HP20 throughout, food19->18, bread10. Shield visibly OFFHAND, goldboots worn, whitebed carried. NO confirmed structure, pearl or rod. Recovery base remains complete; ignore st",
+    "Chapter52 remained NETHER, safely handled two further lava approaches, crafted TWO replacement stone picks, restored hunger, and finally exited the hill EAST into crimson forest. NO DAMAGE: HP20 throughout. Food17 restored20 by eating ONE bread; bread9. Shield visibly OFFHAND, goldboots worn, WHITEB",
+    "Chapter53 stayed NETHER, safely bypassed forest obstacles, encountered TWO hoglins, and escaped onto a Y81 elevated route. Reported HP20 and food20 throughout, bread9 unchanged; shield visibly OFFHAND, goldboots worn, whitebed carried. No structure type, pearls, rods, or mob kill confirmed. Recovery",
+    "Chapter54 remained NETHER, made safe elevated WEST/NORTH progress, replaced the stone pick, and detected the FIRST CONFIRMED LOADED SPAWNER. NO DAMAGE or food consumed: HP20 food20 bread9 throughout. Shield visibly OFFHAND, goldboots worn, WHITEBED carried. No confirmed structure TYPE, pearls or rod",
+    "Chapter55 remained NETHER, safely finished the northern crossing, advanced WEST, descended, repaired a stone pick, and retreated from a NEW suspect lava approach. NO DAMAGE or food consumed: HP20 food20 bread9 throughout. Shield visibly OFFHAND, goldboots worn, WHITEBED carried. No pearls, rods, con",
+    "Chapter56 stayed NETHER, completed a safe8-block NORTH bypass and crafted TWO fresh stone picks. NO DAMAGE or food consumed: HP20 food20 bread9 throughout. Shield visibly OFFHAND, goldboots worn, WHITEBED main30 carried. No pearls, rods, confirmed structure TYPE or reliable bearing. Recoverybase rem",
+    "Chapter57 remained NETHER and reached an open cavern after tool/table maintenance and a successful western bypass. NO DAMAGE or food consumed: HP20 food20 bread9 throughout. Shield OFFHAND, goldboots worn, WHITEBED main30. NO pearls, rods, confirmed structure type or reliable bearing. Recoverybase r",
+    "Chapter58 remained NETHER, crossed a western cleft, handled a NEW sealed lava approach, installed the last fresh spare stone pick, and descended to Y66. NO DAMAGE or food eaten: HP20 food20 bread9 throughout. Shield OFFHAND, goldboots worn, WHITEBED main30 confirmed visually753. No pearls, rods, con",
+    "Chapter59 remained NETHER, made safe Y66 west/north/east progress, obtained THREE technically reliable but partly conflicting profiler bearings, repaired all3 stone picks into1, and began crafting TWO WOODEN PICKS because cobble/blackstone is absent. NO DAMAGE or food eaten: HP20 food20 bread9 throu",
+    "Chapter60 remained NETHER. Completed TWO wooden picks and recovered TABLE, then advanced EAST/SOUTH atY66 and opened a small chamber atY69. NO DAMAGE or food eaten: HP20 food20 bread9 throughout. Shield OFFHAND, goldboots worn, WHITEBED main30 visually confirmed790. NO pearls/rods or visually confir",
+    "Chapter61 remained NETHER. Completed TWO replacement wooden picks, recovered TABLE without the previous pickup struggle, made safe eastern/northern progress, obtained one NEW RELIABLE bearing but failed to triangulate, and safely SEALED another lava approach. NO DAMAGE or food eaten: HP20 food20 bre",
+    "Chapter62 remained NETHER. NO DAMAGE or food eaten: HP20 food20 bread9 throughout. Shield OFFHAND, goldboots worn, WHITEBED main30 previously visually confirmed813. No pearls, rods, visually confirmed structure type, or new profiler reading. Recoverybase complete; ignore stale TREE shield/bed/kit om",
+    "Chapter63 remained NETHER. NO DAMAGE or food eaten: HP20 food20 bread9. Shield OFFHAND and goldboots worn visually confirmed844; whitebed main30 visually confirmed844. No pearls, rods, actual structure blocks or renewable pick material found. Recoverybase complete; ignore stale TREE kit omissions. C",
+    "Chapter64 remained NETHER and finally VISUALLY FOUND A FORTRESS, then established a lower cavern approach. NO DAMAGE or food consumed: HP20 food20 bread9. Shield OFFHAND, goldboots worn, whitebed main30 visually confirmed878. No rods/pearls yet. Recoverybase remains complete; ignore stale TREE kit o",
+    "Chapter65 reached the fortress underside via a successful raised northern bridge, but CURRENT EMERGENCY: BURNING from blaze attack, first shelter FAILED and player knocked onto far ground. No rods/pearls/spawner position yet. CURRENT step900 BEFORE QUEUED ACTIONS: feet -411.540,50,-152.761, block-41",
+    "Chapter66 recovered safely from the blaze emergency, confirmed a roof and nearby fortress bricks, resolved a debug/mining loop, and moved a short distance out of the shelter. NO additional damage after initial lingering burn15HP; now HP20 food20 bread6. No rods/pearls/spawner position yet.\nCURRENT91"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 13.5,
+   "think_wall_s_per_igt_min": 537.3
+  },
+  "arbiter_tiers": {
+   "commander": 1429
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-170059-direct2-i2/video.mp4",
+  "bytes": 228665514,
+  "fps_out": 4.0,
+  "frames": 30336,
+  "duplicates": 8,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 127,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    480.7,
+    1.737
+   ],
+   [
+    617.6,
+    1.297
+   ],
+   [
+    801.9,
+    1.395
+   ],
+   [
+    1146.1,
+    1.492
+   ],
+   [
+    1307.0,
+    1.384
+   ],
+   [
+    1827.5,
+    1.236
+   ],
+   [
+    2021.4,
+    1.153
+   ],
+   [
+    2229.9,
+    1.022
+   ],
+   [
+    2698.9,
+    0.929
+   ],
+   [
+    3473.5,
+    0.875
+   ],
+   [
+    4570.5,
+    0.802
+   ],
+   [
+    6364.8,
+    0.736
+   ],
+   [
+    7017.1,
+    0.688
+   ],
+   [
+    8064.3,
+    0.641
+   ],
+   [
+    8437.5,
+    0.596
+   ],
+   [
+    12062.0,
+    0.563
+   ],
+   [
+    15899.0,
+    0.528
+   ],
+   [
+    16808.4,
+    0.496
+   ],
+   [
+    20676.2,
+    0.457
+   ],
+   [
+    22778.7,
+    0.432
+   ],
+   [
+    25554.8,
+    0.458
+   ],
+   [
+    27651.0,
+    0.431
+   ],
+   [
+    29320.8,
+    0.41
+   ],
+   [
+    31076.2,
+    0.39
+   ],
+   [
+    33537.3,
+    0.371
+   ],
+   [
+    37421.7,
+    0.353
+   ],
+   [
+    41506.1,
+    0.336
+   ],
+   [
+    45796.7,
+    0.319
+   ],
+   [
+    54818.7,
+    0.338
+   ],
+   [
+    58374.2,
+    0.358
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

@@ -1,0 +1,67 @@
+# Objective tree (IGT 6:22, decision 59)
+
+active: run > dragon > dragon_killed
+
+- **run** (AND) You are on the obsidian platform at the edge of the End (about 100, 49, 0), just: active
+  - **overworld_kit** (AND) Overworld and kit: done; supervisor phase dragon
+    - **logs** (LEAF) 3+ logs: pending
+    - **crafting_table** (LEAF) crafting table placed or held: pending
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: pending
+    - **cobblestone_3** (OR) first 3 cobblestone: pending; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: pending
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: pending
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: pending
+    - **stone_axe** (LEAF) stone axe: pending
+    - **iron_ore** (OR) 8 iron (ore or ingots): pending; route cave_walls by code (default route)
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: pending
+      - **iron_ore.strip_mine** (LEAF) staircase to Y 40-50 and strip-mine: pending
+    - **furnace** (LEAF) furnace placed: pending
+    - **iron_ingots** (LEAF) 8 iron ingots: pending
+    - **bucket** (LEAF) bucket: pending
+    - **flint** (LEAF) flint: pending
+    - **flint_and_steel** (LEAF) flint and steel: pending
+    - **iron_pickaxe** (LEAF) iron pickaxe: pending
+    - **shield** (LEAF) shield: pending
+    - **boat** (LEAF) boat: pending
+    - **food** (LEAF) food for an hour: pending
+    - **bed** (LEAF) bed: pending
+    - **cobblestone_64** (LEAF) 64 cobblestone: pending
+  - **portal** (AND) Portal: done; supervisor phase dragon
+    - **water_bucket** (LEAF) water bucket: pending
+    - **lava_found** (OR) lava pool found: pending; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: pending
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: pending
+    - **portal_lit** (LEAF) portal lit: pending
+    - **respawn_set** (LEAF) respawn set at the portal: pending
+    - **enter_nether** (LEAF) in the Nether: pending
+  - **nether_search** (AND) Nether search: done; supervisor phase dragon
+    - **nether_secured** (LEAF) arrival secured: pending
+    - **gold_boots** (LEAF) gold boots on: pending
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: done; supervisor phase dragon
+    - **pearls_12** (OR) 12 ender pearls: done; implied by eyes_12 @6:22; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: done; milestone pearls_12 done
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: done; supervisor phase dragon
+    - **blaze_rods_7** (LEAF) 7 blaze rods: done; implied by eyes_12 @6:22
+  - **exit_locate** (AND) Exit and location: done; supervisor phase dragon
+    - **eyes_12** (LEAF) 12+ eyes of ender: done; implied by back_overworld @6:22
+    - **back_overworld** (LEAF) back in the Overworld: done; implied by stronghold_estimate @6:22
+    - **stronghold_estimate** (LEAF) stronghold located: done; ledger exit.eye_sank @6:22 #59
+  - **stronghold** (AND) Stronghold: done; supervisor phase dragon
+    - **portal_room** (LEAF) portal room found: done; implied by in_the_end @6:22
+    - **in_the_end** (LEAF) in the End: done; dim the_end @0:05 #1
+  - **end_arrival** (AND) End arrival: done; supervisor phase dragon
+    - **on_island** (LEAF) on the island inside the pillars: done; ledger end.inside_ring @1:48 #8
+  - **dragon** (AND) Dragon: active
+    - **dragon_killed** (LEAF) dragon killed: active; unblocked: nothing else is ready; 56 ok / 9 failed (damaged x4, primitive_error x3, bridge_blocked x1, death:dragon x1)
+      - note: "Setup built; waiting for a perch at the east watch spot. A low swoop is not a perch: run_in only on PERCHED."
+      - note: "Waiting for a random perch; fireballs land on my spot every ~20s at ~30 out: dodge and shift spots, eat to stay 14+."
+      - note: "No perch in 5 min; fireball hits at each still spot. Plan: short waits, move 5+ blocks between, eat under 14."
+
+stats: ops_accepted 3, ops_rejected 0, stuck 2, code_steers 2, status_changes 41, longest_same_reason_streak 1, deaths 1, deadline_switches 0

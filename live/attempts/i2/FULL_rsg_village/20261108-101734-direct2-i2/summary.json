@@ -1,0 +1,1155 @@
+{
+ "attempt_id": "20261108-101734-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-11-08T10:17:34",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 1857,
+    "outcomes": {
+     "ok": 1847,
+     "timeout": 9,
+     "provider_error": 1
+    },
+    "latency_s": 16240.9,
+    "tokens_in": 186933441,
+    "tokens_out": 1430830
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261108-101734-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261108-101734-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1358644,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1358644,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 16059.1,
+ "igt_budget_s": 21600.0,
+ "rta_s": 137250.38,
+ "pauses": {
+  "count": 42423,
+  "paused_s": 99088.43,
+  "by_reason": {
+   "think_arbiter": 86037.65,
+   "aim_check": 13050.77
+  }
+ },
+ "agent_igt_estimate_s": 16065.65,
+ "deaths": 16,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 3690,
+ "decisions": 3648,
+ "skills": {
+  "direct.prims": 1961,
+  "commander.reread": 33,
+  "direct.scan": 231,
+  "direct.block": 54,
+  "direct.pie_scan": 3
+ },
+ "skill_results": {
+  "direct.prims:failed:direct.shelter_open": 6,
+  "commander.reread:succeeded:core.ok": 33,
+  "direct.scan:succeeded:core.ok": 228,
+  "direct.prims:succeeded:core.ok": 1716,
+  "direct.prims:failed:core.timeout": 31,
+  "direct.prims:failed:direct.pillar_missed": 12,
+  "direct.block:failed:direct.out_of_reach": 11,
+  "direct.prims:failed:motor.out_of_reach": 2,
+  "direct.block:succeeded:core.ok": 39,
+  "direct.prims:failed:direct.target_mismatch": 12,
+  "direct.prims:failed:direct.primitive_error": 43,
+  "direct.prims:failed:motor.no_support": 39,
+  "direct.prims:failed:motor.no_progress": 10,
+  "direct.prims:failed:motor.opening_found": 12,
+  "direct.pie_scan:succeeded:core.ok": 2,
+  "direct.prims:failed:direct.damaged": 43,
+  "direct.scan:failed:direct.primitive_error": 3,
+  "direct.prims:failed:direct.own_floor": 2,
+  "direct.prims:cancelled:core.aborted": 15,
+  "direct.prims:failed:motor.blocked": 2,
+  "direct.prims:failed:direct.no_target": 3,
+  "direct.prims:failed:motor.target_occluded": 4,
+  "direct.prims:failed:direct.bridge_dropped": 1,
+  "direct.prims:failed:motor.f3_unreadable": 1,
+  "direct.prims:failed:motor.lava_ahead": 2,
+  "direct.pie_scan:failed:direct.primitive_error": 1,
+  "direct.prims:failed:motor.unbreakable": 1,
+  "direct.prims:failed:direct.bridge_missed": 1,
+  "direct.block:failed:motor.target_occluded": 3,
+  "direct.block:failed:direct.low_air": 1,
+  "direct.prims:failed:direct.bridge_blocked": 1,
+  "direct.prims:failed:core.exception": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 859222,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 1703672.74,
+  "igt_ticks": 1358644,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -140.69999998807907,
+   11.911699998378753,
+   188.69776024757283
+  ],
+  "yaw": -93.74993896484375,
+  "pitch": -1.499995470046997,
+  "health": 19.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": false,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 132902,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261108-101734-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 42423,
+  "frozen_s": 99136.97,
+  "oracle_calls": 8
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 320650,
+  "free_wall_s": 22.21,
+  "watchdog_freezes": 0,
+  "steps": 131923,
+  "step_wall_s": 23869.28,
+  "barrier_wall_s": 1097.47,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 1820,
+  "steps": 2307,
+  "verified": 33,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 248,
+   "next": 1529,
+   "loop_detected": 3,
+   "repair_failed": 515,
+   "yielded": 15,
+   "respawn": 16,
+   "death": 8
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 27,
+  "invalid_programs": 515,
+  "coded_decisions": 0,
+  "commander_decisions": 2282,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 1857,
+    "outcomes": {
+     "ok": 1847,
+     "timeout": 9,
+     "provider_error": 1
+    },
+    "tokens_in": 7214,
+    "cache_read": 175749996,
+    "cache_write": 11176231,
+    "tokens_out": 1430830,
+    "usd_billed": 0.0,
+    "usd_shadow": 153.2053,
+    "shadow_estimated": true,
+    "latency_p50_s": 6.5,
+    "latency_p90_s": 14.4
+   }
+  },
+  "calls_by_role": {
+   "direct2": 1857
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 153.2053,
+  "think_wall_s": 86028.0,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 2335,
+  "prefix_sha": "62c12f12aaac0055",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 472,
+     "trail": 3261
+    },
+    "the_nether": {
+     "cells": 221,
+     "trail": 855
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 99s; 66 blocks walked within 16 blocks of (-34, 22), 9 cells",
+     "center": [
+      -34.2,
+      21.5
+     ],
+     "radius": 16.2,
+     "cells": 9,
+     "path": 66.3,
+     "t": 868.8,
+     "dim": "the_nether"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 102s; 16 blocks walked within 4 blocks of (-140, 187), 3 cells",
+     "center": [
+      -140.2,
+      187.3
+     ],
+     "radius": 3.8,
+     "cells": 3,
+     "path": 16.0,
+     "t": 2336.8,
+     "dim": "overworld"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 74s; 39 blocks walked within 9 blocks of (-137, 186), 6 cells",
+     "center": [
+      -137.5,
+      185.5
+     ],
+     "radius": 9.4,
+     "cells": 6,
+     "path": 38.9,
+     "t": 2428.6,
+     "dim": "overworld"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 68s; 22 blocks walked within 5 blocks of (-139, 188), 5 cells",
+     "center": [
+      -139.2,
+      187.8
+     ],
+     "radius": 5.1,
+     "cells": 5,
+     "path": 22.3,
+     "t": 5923.6,
+     "dim": "overworld"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 79s; 17 blocks walked within 3 blocks of (-141, 187), 2 cells",
+     "center": [
+      -141.0,
+      186.7
+     ],
+     "radius": 3.4,
+     "cells": 2,
+     "path": 17.3,
+     "t": 9480.5,
+     "dim": "overworld"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 91s; 19 blocks walked within 3 blocks of (-143, 186), 3 cells",
+     "center": [
+      -142.7,
+      185.8
+     ],
+     "radius": 3.2,
+     "cells": 3,
+     "path": 19.0,
+     "t": 12630.6,
+     "dim": "overworld"
+    }
+   ],
+   "loop_replans": 6,
+   "dead_end_rejections": 0,
+   "ascii_shown": 3,
+   "deaths": 16,
+   "stats": {
+    "observations": 856037,
+    "refused": 0,
+    "samples": 4116,
+    "sightings": 459599,
+    "outcomes": 61,
+    "spots": 0,
+    "transits": 4
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261108-101734-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.5
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "bucket",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 2,
+   "last_death_igt_s": 16052.75,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "stone_axe",
+     "stone_axe.g.gather_oak_log"
+    ],
+    "done_milestones": [
+     "bed",
+     "bucket",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 38,
+    "ops_rejected": 14,
+    "stuck": 64,
+    "code_steers": 44,
+    "status_changes": 817,
+    "longest_same_reason_streak": 7,
+    "deaths": 16,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 2459,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 575,
+   "refreshed": 2605,
+   "yields": 0,
+   "by_source": {
+    "alarm": 189,
+    "supervisor.clock": 103,
+    "stuck:L1": 50,
+    "stuck:L4": 10,
+    "stuck:L5": 47,
+    "stuck:L4 supervisor.stall": 96,
+    "stuck:L5 watchdog": 37,
+    "stuck:L2 spatial": 6,
+    "safety_screen": 20,
+    "death": 13,
+    "stuck:L3 supervisor.loop": 4
+   },
+   "by_severity": {
+    "warn": 411,
+    "high": 94,
+    "info": 70
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 1.1 blocks (margin 2)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 15984.9,
+     "count": 27,
+     "acted": ""
+    },
+    {
+     "source": "death",
+     "key": "death:core.death_recovery",
+     "severity": "high",
+     "what": "core.death_recovery recommends survival.death_recovery: recoverable death: corpse run inside the despawn window",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.death_recovery"
+     ],
+     "evidence": "",
+     "igt_s": 16008.2,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.low_health",
+     "severity": "high",
+     "what": "alarm.low_health: health 1 < 10",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "eat",
+      "shelter mode=seal_and_eat",
+      "retreat"
+     ],
+     "evidence": "",
+     "igt_s": 16006.5,
+     "count": 8,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: health 6 -> 3 within 1 s",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 16004.0,
+     "count": 14,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.falling",
+     "severity": "high",
+     "what": "alarm.falling: falling 26.0 blocks",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "wait for the landing, then check health",
+      "use_skill skill=reflex.water_bucket_save (needs a water bucket)"
+     ],
+     "evidence": "",
+     "igt_s": 16008.2,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.zombie_villager_groans",
+     "severity": "warn",
+     "what": "alarm.hostile.zombie_villager_groans: subtitle subtitles.entity.zombie_villager.ambient (none)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 16022.0,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hit_taken",
+     "severity": "warn",
+     "what": "alarm.hit_taken: health 20 -> 18 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the attacker",
+      "retreat",
+      "fight target_cls=<mob>"
+     ],
+     "evidence": "",
+     "igt_s": 16048.5,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.death_recovery",
+     "severity": "warn",
+     "what": "core.death_recovery: recoverable death: corpse run inside the despawn window",
+     "why": "a milestone deadline of the phase table expired (in guarded control its skill is forced only when it can run)",
+     "options": [
+      "its skill is offered as an option; take it, or keep your plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 16008.2,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 2335,
+   "opus_reasons": {},
+   "actions": {
+    "shelter": 13,
+    "reread": 35,
+    "scan": 231,
+    "inventory": 81,
+    "click_slot": 597,
+    "mine_target": 184,
+    "hotbar": 156,
+    "use": 164,
+    "wait_ticks": 140,
+    "look_at": 692,
+    "look": 464,
+    "move": 727,
+    "stairs": 162,
+    "pillar": 36,
+    "mine_at": 54,
+    "bridge": 5,
+    "sneak": 111,
+    "goto_cell": 65,
+    "tunnel": 78,
+    "fight": 49,
+    "hit": 48,
+    "retrace": 33,
+    "seal": 5,
+    "pie_scan": 3,
+    "attack": 19
+   },
+   "results": {
+    "FAILED": 248,
+    "OK": 2018,
+    "YIELDED": 15,
+    "DROPPED": 25
+   },
+   "results_by_kind": {
+    "prims": {
+     "FAILED": 229,
+     "OK": 1716,
+     "YIELDED": 15,
+     "DROPPED": 23
+    },
+    "skill": {
+     "OK": 33,
+     "DROPPED": 2
+    },
+    "v2": {
+     "OK": 269,
+     "FAILED": 19
+    }
+   },
+   "refusals": {
+    "direct.damaged": 43
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 184,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 15
+   },
+   "notes_chars": 696,
+   "notes": "Respawn: OW bed (-143..-142,12,185, head W) in a pocket with LAVA S/SW. A ZOMBIE VILLAGER now roams the pocket (killed me #11 at the column foot, IGT 16053); the skeleton is dead. Way up: the falling water column at (-137,12..26,190): from the nook (-138,11,192), forward+jump N over the redstone step (overhang removed) into the water at z~189-190, then hold jump. Lava at (-138,193), (-140,189), (-",
+   "last_actions": [
+    "#2330 look_at target=bearing:-57; move keys=forward ticks=9; move keys=forward ticks=9 -> OK | moved 2.6b (dy +0.0) to -141.7 12.0 187.7; facing 0/0 -> -57/10; 1.2s IGT",
+    "#2331 fight box=565/275/635/405 mob=zombie style=aggressive flee_hp=8 ticks=300 -> OK [\"fight: 0 swings (0 with a hurt flash on the mob), 18 ticks; ended: held back 8 swings: a cobblestone 0.8 blocks away is between you and the mob (a click would hit it): move for a clear line, then fight again; health 20 -> 20; mob ~1.9 blocks away at the end; 8 swings held back (F3 showed no entity under the crosshair)\"] | moved 1.7b (dy -1.0) to -140.3 11.0 188.7; facing -57/10 -> -40/-40; target stone -> cobblestone; 1.6s IGT",
+    "#2332 retrace n=2 -> OK [\"retrace: 2 of 2 trail points, 1.8 blocks from where it began, now at -141.5 12.0 187.8\"] | moved 1.4b (dy +1.0) to -141.4 12.0 187.9; facing -40/-40 -> 122/15; 0.5s IGT",
+    "#2333 look_at target=bearing:-60; look dpitch=-5 dyaw=0 -> OK | did not move; facing 122/15 -> -60/10; target cobblestone -> stone; 0.0s IGT",
+    "#2334 fight box=310/265/435/430 mob=zombie style=aggressive flee_hp=8 ticks=300 -> OK [\"fight: 3 swings (1 with a hurt flash on the mob), 77 ticks; ended: held back 8 swings: F3 names no entity under the crosshair (the box is not on the mob, or it is beyond the 3-block reach): look and fight again with a new box; health 20 -> 20; mob ~0.9 blocks away at the end; 27 swings held back (F3 showed no entity under the crosshair); turned 2x toward the edge the mob left the view by\"] | moved 0.5b (dy +0.0) to -141.5 12.0 188.3; facing -60/10 -> -36/0; 4.5s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 153.205,
+    "igt_s": 16059.9,
+    "think_wall_s": 86028.0,
+    "think_wall_s_per_decision": 36.84,
+    "usd_per_igt_min": 0.572,
+    "decisions_per_igt_min": 8.7,
+    "think_wall_s_per_igt_min": 321.4
+   }
+  },
+  "direct2": {
+   "turns": 1857,
+   "step_turns": 1830,
+   "summary_turns": 86,
+   "repair_turns": 27,
+   "seed_turns": 95,
+   "chapters": 96,
+   "restarts": 529,
+   "restart_reasons": {
+    "timeout": 9,
+    "open failed": 519,
+    "crash": 1
+   },
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 158161,
+   "tokens": {
+    "input": 7214,
+    "cache_read": 175749996,
+    "cache_write": 11176231,
+    "output": 1430830
+   },
+   "images": 3887,
+   "reflects": {
+    "start": 1,
+    "loop": 23,
+    "loop_detected": 3,
+    "tree node food stuck": 1,
+    "periodic review": 26,
+    "tree node lava_found.surface_lava stuck": 1,
+    "stuck": 297,
+    "tree node lava_found.cave_lava stuck": 1,
+    "damaged": 98,
+    "new dimension minecraft:the_nether": 3,
+    "new dimension minecraft:overworld": 3,
+    "tree node nether_secured stuck": 1,
+    "respawn": 16,
+    "tree node cobblestone_16.g.gather_oak_log stuck": 1,
+    "tree node cobblestone_16.g.gather_oak_log.s.step_down stuck": 1,
+    "death": 8,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "tree node iron_ore.cave_walls.s.staircase_to_y50 stuck": 1,
+    "tree node iron_ore.cave_walls.s.step_down stuck": 1,
+    "tree node iron_ore.cave_walls.s.aim stuck": 1,
+    "tree node iron_ore.strip_mine stuck": 1,
+    "tree node stone_axe.g.gather_oak_log stuck": 1,
+    "tree node stone_axe.g.gather_oak_log.s.place_table stuck": 1,
+    "tree node iron_ore.strip_mine.s.tunnel stuck": 1,
+    "tree node iron_ore.strip_mine.s.turn_and_tunnel stuck": 1,
+    "tree node iron_ore.strip_mine.s.step_down stuck": 1,
+    "tree node iron_ore.strip_mine.s.aim stuck": 1,
+    "tree node stone_axe.g.gather_oak_log.s.open_table stuck": 1,
+    "tree node stone_axe.g.craft_oak_planks stuck": 1,
+    "tree node stone_axe.g.craft_birch_planks stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 228
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 6.5,
+   "latency_p90_s": 14.4,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 94642,
+    "cache_write": 6018,
+    "output": 771
+   },
+   "chapter_summaries": [
+    "SUB-GOAL: get food, wood and a water bucket at dawn, then bucket-cast a nether portal at surface lava.\nSTATE (IGT 218s, day time 20280, night): sealed in a 1x1 cell at (-197.5,62,127.5) (block -198 62 127). Roof cobble at y64, south plug cobble at (-198,62/63,128) (the stair down), other sides dirt/",
+    "SUB-GOAL: get food (none carried) and cast a nether portal at surface lava with the water bucket. STATE (IGT 413s, day time ~180, early morning): at (-194.3,70,131.7) in a forest just east of the river. Health 20, food 20. INVENTORY: hotbar 1 oak_planks 2, 2 sticks 4, 3 stone_sword, 4 stone_axe, 5 W",
+    "SUB-GOAL: get food (none carried), then find lava and bucket-cast a nether portal. STATE (IGT 495s, day time ~1830, morning): at (-176.6,72,162.7) in a steep terraced forest hillside. Health 14, food 17 (no regen until food \u226518 \u2192 need to eat). INVENTORY: hotbar 1 oak_planks 2, 2 sticks 4, 3 stone_sw",
+    "SUB-GOAL: reach the OLD LIT PORTAL at Overworld (-145..-144,12..14,183) (linked to Nether (-18,35,22)) instead of casting a new one; food is still missing. STATE (IGT 707s, day time ~6070, day): underground at (-137.4,25,174.5) on my own staircase, facing east. Health 14, food 16, NO food items (no ",
+    "SUB-GOAL: go back through the portal to the Overworld to get FOOD (none carried) and gold for boots, then return to the Nether for pearls and rods. STATE (IGT 861s, day time ~9140, day; dusk at ~12000): Nether at (-20.6,36,21.5), 2 blocks west of the Nether portal (-18,35,21..22, axis z, lit). Healt",
+    "SUB-GOAL: (1) finish crafting 2 STONE PICKAXES at the table I placed at (-141,12,187) (the iron pickaxe broke while tunnelling); (2) get through the night safely (sleep in the bed by the portal or seal in); (3) at dawn go up and get FOOD (none carried; health 13, food 15, so no regen); then gold for",
+    "SUB-GOAL: FOOD (none carried; health 13, food 15, no regen). Kill the zombie in the portal room (rotten flesh), then go up to the surface by day and hunt pigs/cows/sheep, cook with coal in the furnace, eat to 20, get 6+ cooked meat. Then gold for boots (4 ingots) and back to the Nether for pearls/ro",
+    "SUB-GOAL: survive and recover (health 3, food 15), then FOOD on the surface by day (cows/pigs/sheep, cook with coal in the furnace, 6+ cooked meat, eat to 20), then gold for boots, then back to the Nether for pearls and rods. STATE (IGT 1614s, day time ~216, morning): Overworld underground at (-139.",
+    "SUB-GOAL: FOOD (none carried; health 5, food 14, no regen). Find and kill animals on the surface by day, cook them (furnace + 20 coal carried; furnace: input 0, fuel 1, output 2, main 3-29, hotbar 30-38), eat to 20, then carry 6+ cooked meat. Then gold for boots, then the Nether (pearls, rods). STAT",
+    "SUB-GOAL: FOOD (none carried; health 5, food 13, no regen). A SHEEP is right in front of me (hit once already) at about (-68,71,249) on a beach/forest edge by a small lake. Kill it, pick up the mutton (and wool: 3 wool of one colour + 3 planks = a bed), place the furnace, cook (furnace screen: input",
+    "SUB-GOAL: FOOD and recovery. Health 10 (regenerating; food 19). Cook the 1 raw mutton I carry at my FURNACE at (-69,71,244), kill more sheep and animals around the lake (meat for 6+ items, plus 1 more WHITE wool for a bed: 3 wool + 3 planks at a table), then gold for boots, then the Nether (pearls, ",
+    "SUB-GOAL: FOOD. No food items are carried (food 17, health 20). Hunt sheep, pigs or cows by day, cook them at my FURNACE (-69,71,244) (coal 19 carried), and get 1 more WHITE wool for a bed (3 wool + 3 planks at a table; I have 2 wool and 4 planks). Then gold for boots (4 ingots), then the Nether (pe",
+    "SUB-GOAL: CORPSE RUN. I died (slain by a spider) at IGT 2110 at (-48,65,242), on the sand bank N of a kelp lake east of my furnace. Everything dropped there: stone pickaxe, stone sword, stone axe, water bucket, empty bucket, flint and steel, 2 crafting tables, ~444 cobblestone, coal 19, white wool 2",
+    "SUB-GOAL: restart the kit from nothing. I have an EMPTY inventory, health 20, food 20. It's night (day time ~13700); sleep in the bed by the portal, then by day: wood \u2192 crafting table \u2192 wooden pickaxe \u2192 stone pickaxe/sword/axe \u2192 food (animals, cook in a furnace with coal) \u2192 iron \u2192 etc.\nWHAT HAPPENED",
+    "SUB-GOAL: survive the night with an EMPTY inventory, then rebuild the kit by day. STATE (IGT 2337, day time 14662, night): Overworld cave at (-138.9,12,188.9), by my respawn bed and the portal. Health 6, food 17, no items at all. Lava lies ~1 block WEST/SW of me (around (-140..-142,12..13,188..190))",
+    "SUB-GOAL: get out of the portal cave to the surface by DAY with an EMPTY inventory, then rebuild: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 food. STATE (IGT 2364): Overworld (-145.6,14.2,184.7), standing in falling water just west of the portal's west frame and in front of it (the portal is x -1",
+    "SUB-GOAL: get out of the portal/bed cave to the surface with an EMPTY inventory, by day, then rebuild: punch logs \u2192 planks \u2192 table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe/sword/axe \u2192 food (sheep/pigs/cows; cook) \u2192 regen to 18+ food. STATE (IGT 2419): Overworld (-136.7,12,186.0), in the ca",
+    "SUB-GOAL: get from the bed/portal cave up to the surface with an EMPTY inventory, then rebuild: punch logs \u2192 planks \u2192 crafting table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe/sword/axe \u2192 food (sheep/pigs/cows, cook in a furnace) \u2192 eat to 18+ to regen. Then leave a chest by the bed (spare pi",
+    "SUB-GOAL: get from the bed/portal cave up to the surface with an EMPTY inventory, then rebuild: punch logs \u2192 planks \u2192 crafting table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe/sword/axe \u2192 food (sheep/pigs/cows, cook in a furnace) \u2192 eat to 18+ to regen. Then leave a chest by the bed (spare pi",
+    "SUB-GOAL: get from the bed/portal cave up to the surface with an EMPTY inventory, then rebuild: punch logs \u2192 planks \u2192 table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe/sword/axe \u2192 food (animals, cook) \u2192 eat to 18+ to regen. Then leave a chest by the bed (spare pickaxe, sticks, food), get iron",
+    "SUB-GOAL: get from the bed/portal cave up to the surface with an EMPTY inventory, then rebuild: punch logs \u2192 planks \u2192 table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe/sword/axe \u2192 food (animals, cook) \u2192 eat to 18+ to regen. Then leave a chest by the bed (spare pickaxe, sticks, food), get iron",
+    "SUB-GOAL: reach the surface from the bed/portal cave with an (almost) empty inventory, then rebuild: punch logs \u2192 planks \u2192 crafting table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe/sword/axe \u2192 food (animals, cook in a furnace) \u2192 eat to 18+ to regen. Then leave a chest by the bed (spare stone",
+    "SUB-GOAL: rebuild the kit on the surface: birch logs \u2192 planks \u2192 crafting table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe/sword/axe \u2192 food (a pig was seen east of the birches; cook it in a furnace) \u2192 eat to 18+ to regen. Then leave a chest by the bed (spare stone pickaxe, sticks, food), get ",
+    "SUB-GOAL: finish the stone kit on the surface, then food: stone axe \u2192 stone sword \u2192 8+ more cobble for a furnace \u2192 kill the pig (heard nearby, east/south of the stone hill) \u2192 cook (furnace + planks/coal as fuel) \u2192 eat to 18+ to regen. Then leave a chest by the bed (spare stone pickaxe, sticks, food)",
+    "SUB-GOAL: food, then iron. Kill the pig (heard E/SE of the stone hill around (-98,64,240)), place the furnace, cook the pork with planks/logs as fuel, eat to 18+ to regen. Then iron: ore at (-128,230) near my stair top (also (-128,196), (-134,192), (-140,194), (-128,184), (-150,184)); smelt \u2192 bucket",
+    "SUB-GOAL: FOOD first (hunger 13, health 18, no food items), then iron. Kill an animal (a sheep heard nearby E/SE of (-51,68,209); a pig heard earlier N of the terraces around (-82,71,245)), place the furnace, cook with planks/logs (furnace: input 0, fuel 1, output 2, main 3-29, hotbar 30-38), eat to",
+    "SUB-GOAL: rebuild from an EMPTY inventory after death #N (IGT 4239, slain by a zombie group at (-44,66,205); the kit dropped there despawns ~IGT 4540 and is not worth chasing). Respawned at the bed (-143.4,12,185.6) with 20/20 HP and food, by day (day time ~4750). STEPS: 1) Climb out by the known ro",
+    "SUB-GOAL: rebuild the kit after death (IGT 4239, zombie group at (-44,66,205); that kit is lost). Wood \u2192 planks \u2192 table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe, sword and axe \u2192 furnace \u2192 FOOD (a pig was seen near the stone cut around (-100,64,238); cook it with planks as fuel) \u2192 eat to 18",
+    "SUB-GOAL: finish the stone kit, then FOOD, then iron. STATE (IGT 4424, day time ~8400, DAY; dusk ~12000): Overworld (-98.5,62,239.3), standing in my own 1x2 tunnel at y62 running along x-99 from z232 to z239 (its entrance is a 3-step stair down from the grass at (-99,65,229)). The crafting table is ",
+    "SUB-GOAL: FOOD (no food items; health 20, food 20 for now), then iron. STATE (IGT 4446, day time ~8840, DAY; dusk ~12000): Overworld (-84,63,229.5), forest with grass terraces, under an oak canopy, facing south. Inventory: hotbar 1 dirt 8, 2 cobblestone 1, 3 furnace, 4 stone_axe (held), 5 stone_swor",
+    "SUB-GOAL NOW: survive and heal (health 6, food 17, NO food items, unless the rotten flesh from the zombie I just killed got picked up; reread fields=inventory), sealed underground, then iron. STATE (IGT 4542, day time ~10760; dusk ~12000, mobs from ~13000): Overworld (-103.2,61,229.3), inside my own",
+    "SUB-GOAL: SURVIVE (health 1, food 17, NO food items, so no regen), then food at dawn, then iron. STATE (IGT 4602, day time ~11975, dusk now, night from ~13000): Overworld (-103.7,61,228.7), in a small dug pocket at y61 just west of my 1-wide stair that runs up east to the surface at (-100,64,229). A",
+    "SUB-GOAL: recover the dropped kit, then FOOD, then iron. DEATH at IGT 4603: a zombie hit me through the corner of my dug pocket at (-104,61,228) and killed me there. The kit lies there: stone axe, stone sword, stone pickaxe, wooden pickaxe, furnace, crafting table, 26 dirt, 13 birch planks, 3 oak lo",
+    "SUB-GOAL: FOOD (no real food: 1 rotten flesh in hotbar 8; health 12, food 17, so no regen), then a table, a furnace, iron. STATE (IGT 4798): Overworld (-111.7,68,223.3), wooded hills, heading NW (bearing ~132) toward the terraces around (-200,68,139) where cows were seen long ago; scanning on the wa",
+    "SUB-GOAL: FOOD (none carried except 1 rotten flesh in hotbar 8; health 14, food 16, so no regen). Then iron.\n\nSTATE (IGT 4948): Overworld (-173.5,83,205.1), inside my own 1-wide staircase dug NORTH up through a stone/gravel hill (forest biome). Ahead (north) a gravel column keeps falling into the ce",
+    "SUB-GOAL: COOK AND EAT the porkchop (health 12, food 16, so no regen yet), then dig in before dusk, then iron. STATE (IGT 5016): Overworld (-174.6,90,207), on a grass terrace in the forest hills, INVENTORY SCREEN OPEN (inventory ids: result 0, grid 1-4, main 9-35, hotbar 36-44). The last actions pic",
+    "SUB-GOAL: IRON (pickaxe broke; making a new one), then smelt \u2192 bucket, flint and steel, iron pickaxe; more FOOD at day. STATE (IGT 5164, dawn by F3 23207; F3 day time may be unreliable, so check the sky): Overworld (-184.4,79,207.5), inside my own 1-wide stair dug WEST down through stone from the su",
+    "SUB-GOAL: recover the dropped kit, then FOOD and IRON. DEATH at IGT 5444: slain by a spider at (-174,77,210), a sunlit gully at the foot of the steep drop south of my stair top (-175,89,207). Cause: I sprint-jumped SE from the stair top, flew off the terrace edge and fell 12 blocks (20\u219210 HP), waite",
+    "SUB-GOAL: restart the kit from scratch (EMPTY inventory except 11 dirt): wood \u2192 wooden pickaxe and sword \u2192 cobble \u2192 stone tools \u2192 FOOD \u2192 iron. STATE (IGT 5570, day by the sky; F3's day-time field is unreliable): Overworld (-142.8,72,194.2), a stone nook in the wooded hills above the bed cave. Health",
+    "SUB-GOAL: restart the kit from scratch with an EMPTY inventory: SLEEP now (dusk), then by day: wood \u2192 wooden pickaxe and sword \u2192 cobble \u2192 stone tools \u2192 FOOD \u2192 iron \u2192 bucket, flint and steel \u2192 portal.\n\nSTATE (IGT 5857, F3 day time 13075 = dusk; F3's day time IS reliable, it matched a purple dusk sky)",
+    "SUB-GOAL: get from the bed cave up to the surface by DAY and restart the kit from scratch (EMPTY inventory): wood \u2192 table, wooden pickaxe and sword \u2192 cobble \u2192 stone tools \u2192 food \u2192 iron \u2192 bucket, flint and steel \u2192 portal. STATE (IGT 5921): Overworld (-136.2,12,189.7) in the bed cave, 20 HP, 20 food, ",
+    "SUB-GOAL: restart the kit from scratch. I carry ONLY 1 rotten flesh (hotbar 1); health 20, food 18. Order: wood \u2192 table, wooden pickaxe and wooden sword \u2192 cobble \u2192 stone tools \u2192 food \u2192 iron \u2192 bucket, flint and steel \u2192 portal. STATE (IGT 6041): Overworld (-75.3,70.1,197.3), near the TOP of my old dug",
+    "SUB-GOAL: stone tools, then FOOD and IRON \u2192 bucket, flint and steel \u2192 portal. STATE (IGT 6407, day; F3 day time 58): Overworld (-86.2,80,203.2), forest hilltop. Health 20, food 18. The CRAFTING TABLE SCREEN IS OPEN (table at (-86,80,206); table ids: result 0, grid 1-9, main 10-36, hotbar 37-45). My ",
+    "SUB-GOAL: get underground for the NIGHT by my known stair, sleep in the bed (skips the night), then mine the known IRON near the bed cave \u2192 smelt \u2192 bucket, flint and steel, iron pickaxe. FOOD is a standing need: no food items except 1 rotten flesh; food 17, health 20.\nSTATE (IGT 6530): Overworld (-8",
+    "SUB-GOAL: IRON (3 for a bucket, 1 for flint and steel, 3 for an iron pickaxe) \u2192 smelt \u2192 craft; FOOD is the standing need (none carried now; food bar 20 after eating the rotten flesh). STATE (IGT 6645): Overworld (-140.5,11,188.6), inside a creeper blast crater in the bed cave, health 13 (regeneratin",
+    "SUB-GOAL: IRON \u2192 smelt \u2192 bucket (3), iron pickaxe (3), flint and steel (1 + flint; I HAVE 2 FLINT). Then FOOD (none carried; food bar 16, health 15) and lava for the portal. STATE (IGT 7366, night, F3 day time 19253): Overworld (-137.9,13,97.5) in my own y13 strip-mine tunnel, facing south at IRON O",
+    "SUB-GOAL: get FOOD on the surface (none carried; health 14, food 15), then wood, then go to the Nether through my EXISTING LIT portal at (-145..-144,12..14,183) (Nether side (-18,35,21..22)), next to my respawn bed (head (-143,12,185), foot (-142,12,185)). No need to build a portal. STATE (IGT 7754,",
+    "SUB-GOAL: SURVIVE, then FOOD (none carried; health 5, food 15), then wood/table, then the Nether via my EXISTING LIT portal (-145..-144,12..14,183) (Nether (-18,35,21..22)) beside the respawn bed (head (-143,12,185), foot (-142,12,185)). STATE (IGT 7882, day time ~5560 = day; F3 day time has been un",
+    "SUB-GOAL: SURVIVE at HEALTH 1 and get FOOD (none carried; food bar 14, so health won't regenerate until food reaches 18+). Then wood/table, then the Nether via my EXISTING LIT portal (-145..-144,12..14,183) (Nether (-18,35,21..22)) beside the respawn bed (head (-143,12,185), foot (-142,12,185)).\nSTA",
+    "SUB-GOAL: survive the night underground while strip-mining for IRON, then at DAWN get FOOD (none carried). Health 4, food 17. Health won't regenerate until food is 18+. STATE (IGT 8253, F3 day time 12980 = night start): Overworld (-191.5,55,150.7), sealed in my own stair/tunnel in stone under a fore",
+    "SUB-GOAL: FOOD first (none carried; health 4, food 16, so no regen until food 18+). Then iron (an iron pickaxe needs 3 more; I have 1 ingot), wood, and the Nether via my EXISTING LIT portal (-145..-144,12..14,183) (Nether (-18,35,21..22)) beside the respawn bed (head (-143,12,185), foot (-142,12,185",
+    "SUB-GOAL: SURVIVE the night, then FOOD (none carried; health 4, food 16, so no regen until food 18+). Then iron (an iron pickaxe needs 3; I have 1 ingot), and the Nether via my EXISTING LIT portal (-145..-144,12..14,183) (Nether (-18,35,21..22)) beside the respawn bed (head (-143,12,185), foot (-142",
+    "SUB-GOAL: survive the night in the bed cave with NO ITEMS (health 20, food 20, empty inventory after a death), then rebuild from scratch by day: wood \u2192 crafting table \u2192 wooden pickaxe \u2192 stone tools \u2192 FOOD \u2192 iron. STATE (IGT 9447, F3 day time 12863 = night starting; F3 DAY TIME IS CORRECT, my old 'mi",
+    "SUB-GOAL: get out of the underground bed cave to the surface with an EMPTY inventory (health 20, food 20), then rebuild by day: punch logs \u2192 planks \u2192 crafting table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe/sword/axe \u2192 FOOD (none carried; top priority) \u2192 iron. STATE (IGT 9995, day time 2383",
+    "SUB-GOAL: get out of the underground bed cave to the surface with an EMPTY inventory, then rebuild by day: punch logs \u2192 planks \u2192 crafting table \u2192 sticks \u2192 wooden pickaxe \u2192 cobble \u2192 stone pickaxe/sword/axe \u2192 FOOD (none; top priority) \u2192 iron. STATE (IGT 10032, day time ~580 = morning): I just DIED fro",
+    "SUB-GOAL: get out of the underground bed pocket with an EMPTY inventory (health 20, food 20, morning, day time ~1100) and build tools. Stone can't be mined by hand and the pocket is boxed in by stone, water and lava, so the plan is to go through the lit portal into the Nether, punch crimson/warped s",
+    "SUB-GOAL: in the NETHER with almost nothing (only a crafting table, hotbar 1), health 15, food 14, no food items. Find warped/crimson STEMS \u2192 planks \u2192 sticks \u2192 wooden pickaxe \u2192 then stone tools (blackstone, from basalt deltas or the bastion). Then a way home: the Nether portal at (-18,35..37,21..22)",
+    "SUB-GOAL: in the NETHER with almost nothing (only a crafting table in hotbar 1), health 14, food 7 (sprinting stops at 6), no food items. Find warped or crimson STEMS (punch by hand ~3 s each, mine_target works) \u2192 planks (inventory 2x2: grid 1-4, result 0, main 9-35, hotbar 36-44) \u2192 place the table ",
+    "SUB-GOAL: in the NETHER with almost nothing: a crafting table (hotbar 1), soul_soil 9 (hotbar 2), soul_sand 7 (hotbar 3). The soul blocks work as building blocks for plugging and pillaring. Health 14, food 6 (no sprinting; no food items; on Easy, starvation stops at 5 HP). Find warped or crimson STE",
+    "SUB-GOAL: in the NETHER with almost nothing: crafting table (hotbar 1), soul_soil 8 (hotbar 2), soul_sand 8 (hotbar 3), gravel 3 (hotbar 4). Health 14, food 6 (no sprint; no food; on Easy hunger damage stops at 5 HP). Find warped/crimson STEMS (punch by hand ~3 s each; mine_target) \u2192 planks (invento",
+    "SUB-GOAL: in the NETHER with almost nothing: crafting table (hotbar 1), soul_soil 22 (hotbar 2), soul_sand 8 (hotbar 3), gravel 3 (hotbar 4). Health 9 (after a fall), food 6 (no sprinting; no food items; on Easy hunger damage stops at 5 HP, and health won't regenerate below hunger 18). Goal chain: f",
+    "SUB-GOAL: in the NETHER with almost nothing: crafting table (hotbar 1), soul_soil 22 (hotbar 2), soul_sand 10 (hotbar 3), gravel 3 (hotbar 4). Health 9, food 5 (no sprinting; no food items; on Easy hunger damage stops at 5 HP; no regen below hunger 18). Goal chain: find warped/crimson STEMS (punch b",
+    "SUB-GOAL: in the NETHER with almost nothing: crafting table (hotbar 1), soul_soil 25 (hotbar 2), soul_sand 12 (hotbar 3), gravel 3 (hotbar 4). Health 9, food 5 (no sprinting; no food items; on Easy hunger damage stops at 5 HP; no regen below hunger 18). Goal chain: find warped/crimson STEMS (punch b",
+    "SUB-GOAL: restart the Overworld kit from nothing. I just respawned in the OW bed pocket with an EMPTY inventory, health 20, food 20, IGT 12545, day time ~2800 (day). Get to the surface (biome wooded_hills), punch 8+ logs, make planks, a table, sticks, a wooden pickaxe, then stone tools; food (animal",
+    "SUB-GOAL: get out of the OW bed pocket to the surface with an EMPTY inventory (health 20, food 20, day time ~3700, day), then wood \u2192 planks \u2192 table \u2192 sticks \u2192 wooden pickaxe \u2192 stone tools; food (animals); iron (pickaxe, bucket, flint and steel); only then a new Nether trip. BACKGROUND: the long tool",
+    "SUB-GOAL: dig my way out of the deep OW bed pocket to the surface with an almost EMPTY inventory (2 dirt), then wood \u2192 planks \u2192 table \u2192 sticks \u2192 wooden pickaxe \u2192 stone tools; food (animals); iron (pickaxe, bucket, flint and steel); only then a new Nether trip. BACKGROUND: the long tool-less Nether t",
+    "SUB-GOAL: on the SURFACE again (forest, birch and oak, around (-190,87,178)), rebuilding the kit from nothing: 6-8 logs \u2192 planks (inventory: result 0, 2x2 grid 1-4, main 9-35, hotbar 36-44) \u2192 crafting table \u2192 sticks \u2192 wooden pickaxe (table: result 0, grid 1-9, main 10-36, hotbar 37-45; pickaxe = pla",
+    "SUB-GOAL: rebuilding the Overworld kit after an earlier death. Stone tools now, then food, a furnace, iron (pickaxe, bucket, flint and steel), then a portal. STATE (IGT 14832, day time ~570, day): (-189.5,78,195.7) at the bottom of a short staircase I dug S from the forest surface (-190,87,186). Hea",
+    "SUB-GOAL: FOOD first (health 12, food 14, no food items; regeneration needs hunger 18+), then a furnace, iron (pickaxe, bucket, flint and steel), then a portal. STATE (IGT 14879, day time ~1500, day): (-207.8,87,197.3) in a forest on a hillside, facing S. A PIG is very close (it was 1.6 blocks away ",
+    "SUB-GOAL: FOOD first (health 10, food 14, NO food items; regeneration needs hunger 18+), then a furnace (8 cobble, have 12), cook meat, iron (pickaxe, bucket, flint and steel; I already have 1 flint), then a portal. STATE (IGT 14908, day time ~2090, morning): (-220.5,80.8,183.3) in a forest of hills",
+    "SUB-GOAL: IRON now (the stalled milestone), food whenever an animal shows. Health 10, food 12, NO food items (regeneration needs hunger 18+). STATE (IGT 14972, day time ~3370, day; the sky renders dark but F3 says day): (-199.1,70.8,143.5) on the grassy terraces (the old 'cow terraces'), facing E. T",
+    "SUB-GOAL: craft a BUCKET (3 iron) and FLINT AND STEEL (1 iron + flint) from the 4 iron ingots I just smelted, then fill water at a still river source, get food, and bucket-cast a nether portal at surface lava. STATE (IGT 15203, day time ~8000, day): OW (-216.7,52,155.7), in a 1-deep hole in my y53 s",
+    "SUB-GOAL: fill the bucket with water at the river, get FOOD (health 10, food 11, no food items), then bucket-cast a nether portal at surface lava (-175,166)/(-178,163)/(-170,167). STATE (IGT 15256, day time ~9050, day): OW (-199.5,69,142.5) on the grassy terraces just E of and above the river (the r",
+    "SUB-GOAL: FOOD (health 10, food 11, NO food items; regeneration needs hunger 18+), then bucket-cast a nether portal at surface lava ~(-175,166). STATE (IGT 15303, day time ~9990, day; the sky renders black but F3 says day): OW (-210.5,71,153.7) on grassy dirt terraces on the E side of a river canyon",
+    "SUB-GOAL: get out of the respawn bed pocket to the surface with NO items, then rebuild: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 food \u2192 iron (bucket, flint and steel) \u2192 portal. Night is near (day time ~10870; monsters from ~13188): if the surface is reached late, dig into a hillside/stone and s",
+    "SUB-GOAL: get out of the respawn bed pocket to the surface with NO items (health 20, food 20, empty inventory), then rebuild: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 food \u2192 iron (bucket, flint and steel) \u2192 portal. Night is near (day time ~11310; monsters from ~13188). If the surface is reached",
+    "SUB-GOAL: get out of the respawn bed pocket to the surface with NO items (health 20, food 20, empty inventory), then rebuild: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 food \u2192 iron (bucket, flint and steel) \u2192 portal. STATE (IGT 15458, day time ~13080 = NIGHT starting; a thunderstorm): OW (-143.1,",
+    "SUB-GOAL: get out of the respawn bed pocket to the surface with NO items (health 20, food 20, empty inventory), then rebuild: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 food \u2192 iron (bucket, flint and steel) \u2192 portal. STATE (IGT 15533): OW (-140.2,12,187.3), block (-141,12,187), just E of the bed ",
+    "SUB-GOAL: get from the respawn bed pocket up to the surface with almost nothing (dirt 5 in hotbar slot 1), then rebuild: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 food \u2192 iron (bucket, flint and steel) \u2192 portal. STATE (IGT 15580, F3 day time ~15530 'night', which is unreliable): OW (-123.5,12,178",
+    "SUB-GOAL: get from the respawn bed pocket up to the surface with NO items (health 20, food 20, empty inventory), then rebuild: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 food \u2192 iron (bucket, flint and steel) \u2192 portal. STATE (IGT 15655, F3 day time ~17025 'night', which is unreliable): OW (-141.0,",
+    "SUB-GOAL: get from the respawn bed pocket (-143,12,185) up to the surface with NO items (health 20, food 20 after the respawn), then rebuild: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 food \u2192 iron (bucket, flint and steel) \u2192 portal. STATE (IGT 15686): just died (#8, 'shot by Skeleton') at (-140.8",
+    "SUB-GOAL: get away from the skeleton in the respawn bed pocket, either through the lit portal to the Nether (to wait it out, or punch crimson/warped stems by hand for wood \u2192 table \u2192 wooden pickaxe) or up the water column, then rebuild from nothing: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 food ",
+    "SUB-GOAL: in the Nether with NOTHING (empty inventory, health 10, food 17, so no regeneration), find crimson/warped stems and punch 4+ by hand \u2192 planks, a crafting table, sticks, a wooden pickaxe \u2192 mine blackstone (or cobblestone from my old structures) \u2192 stone pickaxe, axe and sword. Then food (hog",
+    "SUB-GOAL: rebuild from nothing. No items except 7 gravel; health 1 and burning at the end of this chapter, so death #10 is likely (respawn at the OW bed (-143.5,12,185.5), empty-handed; nothing worth recovering, so ignore the death-recovery advisories). STATE (IGT 16006): Nether (-57.4,38,55.5), in ",
+    "SUB-GOAL: get from the OW respawn pocket up to the surface (empty-handed except 2 bones; health 6, food 17, so no regeneration until food \u226518), then rebuild: wood \u2192 table \u2192 wooden pickaxe \u2192 stone tools \u2192 FOOD (animals) \u2192 iron (bucket, flint and steel) \u2192 portal. STATE (IGT 16039, day): OW (-137.7,11,"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 8.7,
+   "think_wall_s_per_igt_min": 321.4
+  },
+  "arbiter_tiers": {
+   "commander": 2282
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261108-101734-direct2-i2/video.mp4",
+  "bytes": 469695594,
+  "fps_out": 4.0,
+  "frames": 54797,
+  "duplicates": 21,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 229,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.6,
+    0.893
+   ],
+   [
+    325.7,
+    0.74
+   ],
+   [
+    650.4,
+    0.496
+   ],
+   [
+    1132.7,
+    0.606
+   ],
+   [
+    1530.6,
+    0.322
+   ],
+   [
+    2273.6,
+    0.25
+   ],
+   [
+    10911.6,
+    0.265
+   ],
+   [
+    11816.6,
+    0.283
+   ],
+   [
+    12664.7,
+    0.301
+   ],
+   [
+    13462.7,
+    0.319
+   ],
+   [
+    14216.2,
+    0.336
+   ],
+   [
+    15644.2,
+    0.371
+   ],
+   [
+    16937.4,
+    0.406
+   ],
+   [
+    18119.8,
+    0.441
+   ],
+   [
+    19209.5,
+    0.475
+   ],
+   [
+    21232.7,
+    0.413
+   ],
+   [
+    21813.6,
+    0.374
+   ],
+   [
+    22456.0,
+    0.336
+   ],
+   [
+    23170.5,
+    0.315
+   ],
+   [
+    24692.2,
+    0.291
+   ],
+   [
+    30470.7,
+    0.274
+   ],
+   [
+    31348.3,
+    0.254
+   ],
+   [
+    57794.8,
+    0.271
+   ],
+   [
+    60448.4,
+    0.288
+   ],
+   [
+    62950.3,
+    0.305
+   ],
+   [
+    65315.0,
+    0.321
+   ],
+   [
+    67555.1,
+    0.339
+   ],
+   [
+    70390.0,
+    0.362
+   ],
+   [
+    73041.9,
+    0.386
+   ],
+   [
+    75530.4,
+    0.409
+   ],
+   [
+    77878.1,
+    0.434
+   ],
+   [
+    80091.8,
+    0.459
+   ],
+   [
+    82184.4,
+    0.484
+   ],
+   [
+    84166.6,
+    0.51
+   ],
+   [
+    86518.8,
+    0.543
+   ],
+   [
+    88728.4,
+    0.577
+   ],
+   [
+    90809.9,
+    0.611
+   ],
+   [
+    92775.5,
+    0.645
+   ],
+   [
+    94636.2,
+    0.68
+   ],
+   [
+    96754.2,
+    0.723
+   ],
+   [
+    98746.8,
+    0.766
+   ],
+   [
+    101253.0,
+    0.72
+   ],
+   [
+    103587.1,
+    0.681
+   ],
+   [
+    106053.2,
+    0.642
+   ],
+   [
+    107174.4,
+    0.601
+   ],
+   [
+    110366.6,
+    0.557
+   ],
+   [
+    113810.8,
+    0.524
+   ],
+   [
+    114726.8,
+    0.494
+   ],
+   [
+    116668.7,
+    0.464
+   ],
+   [
+    119252.9,
+    0.44
+   ],
+   [
+    121437.0,
+    0.416
+   ],
+   [
+    128360.8,
+    0.389
+   ],
+   [
+    128977.9,
+    0.365
+   ],
+   [
+    129635.5,
+    0.339
+   ],
+   [
+    131760.8,
+    0.309
+   ],
+   [
+    132538.2,
+    0.288
+   ],
+   [
+    134204.7,
+    0.271
+   ],
+   [
+    135972.8,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

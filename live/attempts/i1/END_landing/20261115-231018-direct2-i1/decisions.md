@@ -1,0 +1,45 @@
+# END_landing attempt 20261115-231018-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   17.1s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   17.1s` **MILESTONE** ow.bucket (overworld_kit)
+- `   17.1s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   17.1s` **MILESTONE** ow.shield (overworld_kit)
+- `   17.1s` **MILESTONE** ow.bed (overworld_kit)
+- `   17.1s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   17.1s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   17.1s` **MILESTONE** end.arrived (end_arrival)
+- `   18.4s` SESSION chapter 1 opened in 0.9s
+- `   27.5s` COMMANDER.DIRECT2 [start] claude-opus-5-5 8.9s in 34.0k out 809, 1 img -> ok: Dig stairs up to the surface, then end_route, goto_cell 1,2, landing_setup, then wait_perch in the c | hotbar slot=7 ; look_at target=bearing:0 ; stairs dy=10
+- `   27.5s` DECIDE #1 claude-opus-5-5 8.9s ~$0.078 ch1.1 saw "Arrived on the obsidian platform at 100.5 49 0.5, boxed in by end stone (the platform is buried). Full health and food. The dragon's bar is full. Wearing a p..." why "The platform is underground, so I have to dig straight up to the surface before the dragon first perches, or it may never see me. I'll dig stairs south, towa..." -> hotbar slot=7; look_at target=bearing:0; stairs dy=10
+- `   27.5s` STEP #1 prims: hotbar slot=7; look_at target=bearing:0; stairs dy=10
+- `   27.5s` DIRECTIVE d-34de431d9962 from commander:direct2: accepted (ok)
+- `   27.5s` PICK [commander] direct.prims (ok, 9 ms)
+- `   27.5s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"look_abs","yaw":0.0},{"do":"stairs","dy":10}],"hazard_gate":true,"drop_li... (by arbiter)
+- `  241.6s` ALARM alarm.health_drop -> pause: health 20 -> 14 within 1 s
+- `  241.6s` ALARM alarm.hit_taken -> pause: health 20 -> 14 within 1 s
+- `  241.6s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 14 within 1 s
+- `  242.7s` END direct.prims: failed direct.damaged (815 ticks)
+- `  242.7s` ACT #1 hotbar slot=7; look_at target=bearing:0; stairs dy=10 -> FAILED (direct.damaged) ["stairs dy=10 -> direct.damaged (stairs stopped: hit (lava or fire could not be ruled out: backed out 12 ticks the way you came) (health 20.0 -> 14.0)); done before: hotbar slot=7, look_abs yaw=0"] | moved 16.8b (dy +8.4) to 101.1 57.4 17.3; facing 90/0 -> 0/30; health 20 -> 15; 40.7s IGT
+- `  249.3s` COMMANDER.DIRECT2 [action_failed{hotbar slot=7; look_at target=bearing:0; stairs dy=10 -> FAILED (direct.damaged)}] claude-opus-5-5 6.4s in 38.0k out 570, 2 img -> ok: Get clear of the cloud, then end_route west toward the fountain. | look_at target=bearing:90 ; move keys=forward,sprint ticks=30 ; breath_check 
+- `  249.4s` DECIDE #2 claude-opus-5-5 6.4s ~$0.050 ch1.2 saw "I'm on the surface at 101,57.4,17. A dragon fireball burst just ahead of me (south): purple particles lie in front, and health dropped to 15. The dragon is b..." why "The breath cloud is south of me and will grow. I'll sprint west, across its line and toward the fountain, out of the purple. Then breath_check, which costs n..." -> look_at target=bearing:90; move keys=forward,sprint ticks=30; breath_check
+- `  249.4s` STEP #2 prims: look_at target=bearing:90; move keys=forward,sprint ticks=30; breath_check
+- `  249.4s` DIRECTIVE d-accb47ddf8b7 from commander:direct2: accepted (ok)
+- `  249.4s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 14 within 1 s; health 20 -> 14 within 1 s
+- `  249.4s` PICK [commander] direct.prims (ok, 53 ms)
+- `  249.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"move","keys":["forward","sprint"],"ticks":30},{"do":"breath_check"}],... (by arbiter)
+- `  251.7s` **MILESTONE** exit.throw_1 (exit_locate)
+- `  260.9s` **MILESTONE** exit.throw_2 (exit_locate)
+- `  261.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  262.0s` ADVISE [high] alarm: alarm.low_health: health 5 < 10
+- `  269.2s` END direct.prims: cancelled core.aborted (60 ticks)
+- `  269.2s` ACT #2 look_at target=bearing:90; move keys=forward,sprint ticks=30; breath_check -> YIELDED (guard core.dead) ["abort condition core.dead {}"] | moved 2.0b (dy -0.8) to 99.3 57.5 17.5; facing 0/30 -> 90/70; health 15 -> 5; 3.0s IGT
+- `  269.4s` **DEATH** dragon in minecraft:the_end (recoverable True)
+- `  279.4s` COMMANDER.DIRECT2 [yielded{look_at target=bearing:90; move keys=forward,sprint ticks=30; breath_check ended after 3s: you DIED (the death screen); whatever the last frames show, respawn and rethink}] claude-opus-5-5 10.1s in 41.8k out 918, 2 img -> ok: Get out of the cloud, eat back to full, then wait for the cloud to clear before end_route. | retrace n=6 ; hotbar slot=9 ; use ticks=35
+- `  279.4s` DECIDE #3 claude-opus-5-5 10.1s ~$0.056 ch1.3 saw "Health 5, standing in a purple breath cloud at 99.3,57.5,17.5. The westward sprint moved only 2 blocks. The death message has appeared, but the HUD still sho..." why "If I'm still alive, I must leave the cloud at once. Retracing goes back down the stairs I just cut, which drops my feet below the cloud's disk along ground I..." -> retrace n=6; hotbar slot=9; use ticks=35
+- `  279.4s` STEP #3 prims: retrace n=6; hotbar slot=9; use ticks=35
+- `  279.4s` DIRECTIVE d-2b06330ae40b from commander:direct2: accepted (ok)

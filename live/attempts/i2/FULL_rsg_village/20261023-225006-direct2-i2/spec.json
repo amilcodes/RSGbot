@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "ZERO DEATHS. A winning run never dies, and a death counts as a failed run: no time saved is worth one. Before each step ask what could kill you in the next minute. (1) AVOID FIGHTS. When a hostile mob comes for you, do not fight it: get where it cannot reach you first: shelter where you stand (walls and a roof in one action), or dig two down and put a block over your head, or by day walk away from it. Fight only when there is no safe way out (it is already on you in the open with no time to wall in, a corridor you cannot leave) or when the goal needs that kill (blazes, an enderman for pearls); then one mob, at 16+ health, from a cell or behind the shield. (2) NIGHTS in the Overworld: by day time 11500 be inside a closed box (shelter, or a hole with a block over your head) or deep underground with the way in sealed, or asleep in a bed, and stay until day time 23500. No travel, chopping, hunting or item recovery at night. (3) HURT: at health under 14, when something is hitting you, or with two or more hostiles near: stop the task, wall in at once, eat to hunger 18+, and wait_ticks inside until health is back to 20; then go on. (4) Never let a creeper within 7 blocks; never stand in a skeleton's open line of sight (a wall between you); dark caves, cobweb mineshafts and the surface at night are where mobs spawn: do not linger there. (5) Go back for dropped items only by day, at full health, when the spot is safe. Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), left (F3 yaw -90): Spruce/taiga village houses: spruce-wood and cobblestone buildings with pitched roofs across the water in front, a lamp post with a torch, and a campfire. More houses are visible in the right view, and houses plus a campfire show through the trees in the left view. The 'behind' view also has a dirt  YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#1 saw: Fresh start, taiga. Crosshair is on spruce_log -222 64 161 at reach, about 2.7 blocks away. Health 20, food 20, inventory empty, day time 114. | why: The log is in reach and targeted. mine_target by hand, then look up for the next log. EFFECTS should show spruce_log +1 or +2. Earlier notes say breaking wen...\n#2 saw: A zombie is right beside me on the left (front-left), and I took 2 damage (now 18 HP). The log still hasn't broken after a long hold. I have nothing in my in... | why: I can't fight barehanded (1 damage per hit against 20 HP) and have no blocks to wall in. It's daytime, so the rule is to walk away. I'll turn the opposite wa...\n\nPINNED NOTES: Village ~-156 70 228 (campfire), bearing -41 from spawn, about 84 blocks. World spawn -221 64 164. Earlier death at -158 70 229 (creeper); those items are probably gone. Lesson: keep away from creepers, and wall in at low HP."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

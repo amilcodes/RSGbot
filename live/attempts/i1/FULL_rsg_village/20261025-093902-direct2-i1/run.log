@@ -1,0 +1,50 @@
+2026-10-25 09:39:05,985 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-25 09:40:07,906 INFO root: Loaded checkpoint sucessfully
+2026-10-25 09:40:08,048 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-25 09:40:08,125 INFO root: Computing image embeddings for the provided image...
+2026-10-25 09:40:09,759 INFO root: Image embeddings computed.
+2026-10-25 10:01:39,526 ERROR rsg.core.skill: skill direct.scan raised
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct2_skill.py", line 433, in run
+    for row in await fn(mc, yaws, p.pitch):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/sweep.py", line 194, in instant_sweep
+    sw = await quick_sweep(mc, plan, channels=(F3,), start=start) if start is not None else None
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/sweep.py", line 153, in quick_sweep
+    await turns()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/sweep.py", line 146, in turns
+    frame = await port.view(wrap_degrees(f.yaw - cur.yaw), pitch - cur.pitch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/sweep.py", line 113, in view
+    frame = await self.capture.grab_after(ack_ms + self.frame_period_ms())
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/capture.py", line 225, in grab_after
+    px, ms, geo = await asyncio.to_thread(work) if self._use_thread else work()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/capture.py", line 222, in work
+    px = fn(geo.content_pt, float(min_wall_ms))
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_frames.py", line 593, in grab_after
+    f = self._fresh_get(region)
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_frames.py", line 542, in _fresh_get
+    f = self._get_newer(region, scale=scale, resample=resample)
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_frames.py", line 559, in _get_newer
+    f = self.client.get(region=region, scale=scale, fmt="bgr", resample=resample, max_age_ms=self.max_age_ms, after_seq=after, timeout_ms=self.timeout_ms)
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_frames.py", line 413, in get
+    hdr, payload = self.call("frame.get", args)
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_frames.py", line 385, in call
+    msg, payload = self._request(op, args or {})
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_frames.py", line 368, in _request
+    raise ModFrameError(str(err.get("code") or "error"), str(err.get("message") or ""), err.get("detail"))
+rsg.shell.mod_frames.ModFrameError: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)

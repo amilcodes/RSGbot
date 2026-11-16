@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "ZERO DEATHS. A winning run never dies, and a death counts as a failed run: no time saved is worth one. Before each step ask what could kill you in the next minute. (1) AVOID FIGHTS. When a hostile mob comes for you, do not fight it: get where it cannot reach you first: shelter where you stand (walls and a roof in one action), or dig two down and put a block over your head, or by day walk away from it. Fight only when there is no safe way out (it is already on you in the open with no time to wall in, a corridor you cannot leave) or when the goal needs that kill (blazes, an enderman for pearls); then one mob, at 16+ health, from a cell or behind the shield. (2) NIGHTS in the Overworld: by day time 11500 be inside a closed box (shelter, or a hole with a block over your head) or deep underground with the way in sealed, or asleep in a bed, and stay until day time 23500. No travel, chopping, hunting or item recovery at night. (3) HURT: at health under 14, when something is hitting you, or with two or more hostiles near: stop the task, wall in at once, eat to hunger 18+, and wait_ticks inside until health is back to 20; then go on. (4) Never let a creeper within 7 blocks; never stand in a skeleton's open line of sight (a wall between you); dark caves, cobweb mineshafts and the surface at night are where mobs spawn: do not linger there. (5) Go back for dropped items only by day, at full health, when the spot is safe. Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Savanna village buildings made of acacia wood and terracotta, with roofs and torches, sit in the distance. In the front view they are on the left of the horizon. In the left view they are on the right, along with paths. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#200 saw: Feet at (36.3,56.8). Diorite at (35,57,2) is a step ahead, and sandstone at (35,58,2) above it blocks the headroom. | why: To step up onto the diorite at (35,57) I need (35,58) and (35,59) clear. Mine the sandstone at (35,58) (targeted at pitch -35 earlier), then look again.\n#201 saw: Looking straight up, an open vertical shaft rises from me to acacia_wood at (36,63,2), 7 blocks above (part of the village house floor or frame). Sandstone a... | why: Reflect: hand-climbing west keeps getting blocked. The shaft above is open, so pillaring up with dirt is a direct way out, and the acacia wood at the top is ...\n#202 saw: I'm on the dirt pillar at (36.3,61,2.5). The acacia wood should be directly overhead at (36,63,2). | why: Look up and check that F3 names acacia_wood, then mine it with the axe. That gives fuel and opens the way. Nothing liquid is above, only the house.\n#203 saw: F3 targets acacia_wood at (36,63,2) straight overhead. Dirt still looks selected, but mine_target picks the best tool itself. | why: Mine the wood (fuel), then look at the opening; the next frame should show the inventory with acacia_wood +1.\n#204 saw: The acacia wood is gone. Directly above at (36,64,2) is a red_bed (foot part) in the house above, and the shaft is open up to it. The wood drop hasn't shown ... | why: A bed is a key item (spawn point and night skip). Mine it from below; it drops as an item, which may fall to me or land on the house floor. Then reread.\n\nPINNED NOTES: Respawn point (-20.5,73,1.5) in savanna. Village farm (25-32,63-64,-3..6) harvested; webbed houses next to it. Endermen around the village: look down. Avoid the desert pit (55-62,60-63,-28..-20) and the hole (2,61,27). Iron mine: a cut from (31,64,2) east down to (39.5,56,2.5). FLINT GOT (IGT 9:07). Next: logs for fuel -> furnace -> smelt 5 iron -> bucket + flint and steel. Lava (60,?,-28) by the pit; underground lava (136-141,12-16,101-106). Rule: by day time 11500 hole in (3 down, roof with dirt). A move resets the pitch to ~15. Forward moves false-stop here: face away and move back. Inventory reads lag: reread after pickups. A hotbar switch right after use in the same answer doesn't take.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (IGT 8:40, day time ~5030 on day 3, morning; about 6500 ticks of daylight left before the 11500 hole-in rule). Sub-goal: FLINT (the blocker for flint and steel), then smelt the iron, then a bucket and flint and steel, then lava and the portal. Inventory: hotbar 1 dirt x20, 2 bread x4, 3 cobblestone x15, 4 gravel x1 (currently placed in the world at (37,55,2)), 5 stone_axe, 6 stone_pickaxe, 7 wooden_pickaxe, 8 stick x2, 9 acacia_planks x1. Main: crafting_table, melon_slice 11, wheat_seeds 34, sand 9, melon_seeds 7, iron_ore 5, sandstone 5, diorite 1. Health 20, food 20.\n\nWhat happened: I'm underground in the iron cut at (38.4,55,2.5), desert biome, under the village. I've run the gravel flint trick about 14 times, with gravel every time and no flint yet (~10% chance per break). The working loop: stand at (38.4,55,2.5) facing west (yaw 90), pitch 54.7, so F3 targets the stone (37,54,2). hotbar 4 -> use (the gravel lands at (37,55,2), F3 shows gravel) -> hotbar 6 -> mine_target -> wait_ticks 15 -> reread fields=inventory (the drop is picked up automatically from here). Pitfalls: (a) if use fails silently and mine_target runs, it mines the stone instead (that happened once and opened the cell (38,55,2), where I now stand), so verify that F3 names gravel before mining; (b) a hotbar switch right after use in the same answer sometimes doesn't take, so check the held slot; (c) a drop that falls 2+ blocks away needs a walk. Forward moves false-stop with DROP AHEAD in this cut, so face the opposite way and use keys=back.\n\nNEXT: (1) Keep the loop until flint +1. The last action broke the gravel placed at (37,55,2); reread and continue. (2) Then climb out west/up along the cut (the cut runs from (31,64,2) east and down to (39,56,2); steps of sand/sandstone, so use jump moves or stairs dy=+8 facing west; falling sand is possible). (3) Place the crafting table on a top face away from me, craft a furnace (8 cobblestone ring; table screen: grid 1-9, main 10-36, hotbar 37-45; result 0). Fuel: only 1 plank, so chop acacia logs (trees near the village ~(34,?,2), ~(50,64,0)). 5 ore needs ~4 planks/3 logs. Smelt 5 iron ore (10 s each) -> bucket (3 ingots in a V: slots 1,3,5 of the grid... i.e. left, right, bottom-middle rows) + flint and steel (iron + flint) + 1 spare. Make sticks from planks. (4) Water: farm water (27,64,0). Lava: (60,?,-28) is next to the deadly desert pit (55-62,60-63,-28..-20), where a skeleton snipes, so approach very carefully or not at all; underground lava at (136-141,12-16,101-106); better to look for a surface pool from height. (5) Beds from the village (cobwebs in the houses: break them with the axe) by day.\n\nAvoid: looking at enderman heads (several around the village; keep the pitch low); the desert pit; night on the surface (by day time 11500 hole in: 3 down plus a dirt roof; wait_ticks \u22642400 per call); mining under my own feet. Quirks: mine_at reach 4.5; look dpitch \u00b190 max; a move resets the pitch to ~15; pillar fails under a ceiling; stairs fails on falling sand (mine the sand and retry)."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

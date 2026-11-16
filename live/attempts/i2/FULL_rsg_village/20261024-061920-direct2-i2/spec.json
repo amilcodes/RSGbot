@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. If 5 minutes of game time bring no new item or milestone, change the approach. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), left (F3 yaw -90): Spruce/taiga village houses: spruce-wood and cobblestone buildings with pitched roofs across the water in front, a lamp post with a torch, and a campfire. More houses are visible in the right view, and houses plus a campfire show through the trees in the left view. The 'behind' view also has a dirt  YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#850 saw: F3 confirms solid dirt at -150,69,225 beneath the cleared north cell. I remain at y71 inside the shelter, with full health. | why: The adjacent floor supports a one-block lower passage, but my own floor still blocks the descent. I\u2019ll aim at that grass block first and verify it again befo...\n#851 saw: F3 now confirms the grass block beneath me at -150,70,226. The cleared north cell has confirmed dirt support at y69. I am at full health in daylight. | why: The cobblestone and inventory routes failed, while the adjacent dirt passage is open. I\u2019ll crouch and remove this grass to descend, then stop and inspect the...\n#852 saw: The grass floor broke. My feet are at y70.5 and F3 targets dirt at y69 beneath me; health remains 20. Sneak is on. | why: The landing appears supported, but I am still settling and facing away from the north opening. I\u2019ll wait briefly, then face north to inspect the cleared pass...\n#853 saw: I settled at y70 on solid dirt, still at 20 health. Facing north, F3 sees dirt at -150,70,224 beyond the cleared cell at z225. Sneak is on. | why: The cleared z225 cell has a confirmed dirt floor at y69, and the upper cobblestone leaves room at this lower height. A short crouched move should put me bene...\n#854 saw: The crouched move reached -149.6,70,225.5 beneath the north wall without damage. F3 targets a grass block at -150,71,224 ahead; the passage remains dark. | why: The next cell is blocked at head height. I\u2019ll break the verified grass block, then inspect the lower block and floor before advancing. The stale stall adviso...\n\nPINNED NOTES: Closed cobblestone shelter at -149.6,71,226.5; F3 confirms roof at -150,73,226, light 0. Day17992, health20, hunger17; zombie audible outside. Keep waiting until daylight. Cooked pork x2, cobblestone x18.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter 34, steps 811\u2013835. Goal remains a safe Overworld portal kit; food and a usable pickaxe are immediate needs. No damage or death this chapter. Current F3: -149.6,71.0,226.5 in a closed cobblestone shelter, facing west yaw90 and looking up pitch -80. F3 confirms cobblestone roof at -150,73,226; light 0, sky 0. Health20, hunger17, day time17992 (night). Zombie groans and footsteps were heard outside, with no mob or damage inside. Pending action waits 2200 ticks. Remain enclosed until daylight; about 5500 ticks remain to day23500. A wait_ticks=12000 attempt advanced only 2400 ticks then returned core.timeout, so use intervals around 2200 ticks. At dawn, allow daylight to burn exposed undead, then inspect through a small opening before leaving; shaded taiga may shelter zombies.\n\nFood progress: A lit village campfire is at -154,71,225. Earlier uses with raw pork failed because the aim hit flame/grass or was too far. From -151.4,72,224.2, aim at the campfire log base (yaw about52, pitch43); F3 confirmed campfire, and three separate use ticks=1 placed all 3 raw porkchops. After wait_ticks=610, three cooked pork drops were ejected. I circled safely on the campfire\u2019s east side, descended one block to the lower village path, and collected two drops. Hotbar slot3 now has cooked porkchop x2. The third drop was left near the fire because dusk approached; it may despawn during the night. Do not walk into the campfire trying to recover it. I did not eat; full health and hunger17 made preserving two food items reasonable. A repeated eat advisory was therefore deferred.\n\nShelter: Moved east from the campfire to the village path, centered within block -150,71,226, then used hotbar4 cobblestone and shelter window=false roof=true. Count fell from x27 to x18. The shelter report oddly said 0 blocks placed and roof uncertain, but the frame became fully enclosed, F3 named a cobblestone wall at -151,72,226 and a roof at -150,73,226, and light/sky became 0. Stay inside while the nearby zombie is audible at night. Current known hotbar: 1 furnace x1, 2 purple bed visually confirmed though text calls ?, 3 cooked porkchop x2, 4 cobblestone x18, 5 stone axe, 6 spruce logs x8, 7 sweet berries x1, 8 crafting table, 9 eggs x2. A wooden pickaxe (38/59 durability) was previously visible in main inventory but inaccessible because inventory and crafting-table click_slot attempts repeatedly fail pixel.widget_not_visible; inventory reread also failed twice. Old stone pickaxe broke. No verified iron, bucket, flint and steel, shield, portal, or accessible pickaxe. TREE jumped to 17/19 during the night, but its inventory data is unknown and it still lists food and wooden pickaxe; trust actual hotbar and F3 evidence.\n\nAfter safe exit, seek a new food source and iron, and find a genuinely new way to access the pickaxe or craft one. Avoid repeating failed GUI clicks unchanged, blind mining without a pickaxe, the farm\u2019s water and wall trap, and the campfire edge. Village houses lie around -152,71\u201372,209\u2013213 and -142,73,235; the latter was scanned and appeared empty. Surface travel only in daylight, and prepare another shelter or bed before day tick11500."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

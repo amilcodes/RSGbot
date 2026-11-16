@@ -1,0 +1,90 @@
+{
+ "id": "FULL_rsg_nether_rods_pearls",
+ "title": "Continue a run in the Nether with the kit: 12 ender pearls from warped-forest endermen, 7 blaze rods from under the fortress",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first). You are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer the goal (keep it for bartering if a bastion comes up). IN THIS ORDER: (1) tools: two stone pickaxes and a spare (wood from warped or crimson stems with the axe, a crafting table, sticks; heads from blackstone or cobblestone); (2) food to heal with (see below); only then (3) pearls and (4) rods. Never go to the fortress without a pickaxe and food. PEARLS: hunt endermen in warped forests (blue-green fungus, many endermen) instead of mining. Boat-trap one: set your boat on flat ground where it walks, look at its head so it comes for you, keep the boat between you; seated in the boat it cannot teleport: hit it until it dies. Or fight one alone with the shield up. Never look at an enderman's head unless you want it to come, and never take on two. RODS: approach the fortress from UNDER it, never along its bridges, roofs or open corridors (skeletons and wither skeletons shoot and hit there, and arrows knock you off edges; a wither skeleton's hit gives the wither effect on every difficulty: health drains and does not regenerate for ~10 s; blaze fireballs set the ground on fire). Find the blaze spawner's bearing with pie_scan, tunnel to below the fortress at a safe height (well above the lava sea at Y 31), get under the spawner, and mine up toward it from below, so you reach the spawner room through its floor with netherrack around you. Blazes spawn within a few blocks of the spawner: from a pocket under or beside it, open one block, fight the blaze that comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace cooks with stems or planks as fuel), or go back through your portal for Overworld animals. In the Overworld (after a death, or for food): at night wall yourself in (shelter) and wait_ticks until day; never keep chopping or mining while a mob hits you (fight it or shelter first). If you die you respawn without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld 43 64..66 -13..-12; Nether -11 84..86 8..9\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#385 saw: Back in the world, the table is targeted at -260,16,130, and I'm holding the new stone pickaxe. There should be 3 stone picks now. | why: I'll mine the table, step E to pick it up, and reread to confirm the table and the pickaxes. Next I'll keep tunnelling W past x-261 (the old x-259 tunnel lie...\n#386 saw: The table is recovered, and I have 3 stone pickaxes. I'm at -259.2,16,130.5, facing E. | why: I'll turn W and tunnel 32 blocks into fresh stone (the map shows W 90% new), then reread for iron_ore.\n#387 saw: 32 more blocks W, now at -291.3,16,130.5 (mountains biome). Only granite and cobble, no iron. The tunnel is dark, so ore in the side walls goes unseen. The s... | why: The stall advisory is right to push a change. The tunnel only collects ore that sits exactly in the cut, while ore exposed in the side walls stays invisible ...\n#388 saw: The torch lights the tunnel E: granite walls, with grey stone beyond. No iron ore is visible in the lit stretch. | why: I'll keep going W with a torch at each stop and a look back at the walls. One tunnel run is 16 blocks; then a torch, and the next frame shows the walls of th...\n#389 saw: At -307.5,16,130.5, facing back E down a dark tunnel. The torch wasn't placed because tunnel switched to the pickaxe (torch count back to 8, the old one appa... | why: Select the torch and place it on the floor 2 blocks E (the crosshair targets stone -305,15,130). The next frame will show this stretch of walls lit; I'll che...\n#390 saw: The lit stretch E shows only plain stone walls, with no iron. Torches add little here at the cost of extra steps. | why: The wall check found nothing in this stretch. Tunnelling at Y16 is still the dependable source (3 ore so far), and the surface is ~90 blocks up. I'll keep tu...\n#391 saw: The tunnel stopped at -320.5,16,130.5: gravel at -323,17,130 is filling the cut ahead. \\\"Lava pops\\\" was heard 4 s ago from ahead (W). No iron. | why: The rule is never to dig toward an unseen lava sound, so I'll stop going W. I'll walk back E 4 blocks and branch N into fresh stone, away from the sound. Tun...\n\nPINNED NOTES: Respawned at world spawn -176,67,66 with nothing; old kit lost. Skeleton cave below -189,59,62. Gravel: pond -177,61,127, bank -204,63,111. Wolves near -220,67,98. Staircase S along x=-259 from Y65 to Y16 at z110; tunnels at Y16: x-259 z110->142; z142 x-259->-210; x-213 z142->120 (water floods z116-123); z130 x-213->-321 (gravel+LAVA POPS heard W of -321,16,130: do not dig W there). Have BUCKET 1, flint 1, table, furnace, coal 24, torches 7, 3 stone picks. Need 1 iron (flint&steel), ideally +3 (2nd bucket), lava, food.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter 16 summary. Situation: an earlier death left me rebuilding in the Overworld. Sub-goals in order: 1 more IRON for flint and steel (I have flint 1); ideally 3 more for a second bucket, so the portal can be cast water-first (one bucket carries water, the other lava); then lava and the portal; then the Nether. Food is low: food 16, health 10, no food items, and health regenerates only at food 18+. No animals were seen near spawn.\n\nState: underground at Y16 at -212.5,16,120.3 (biome river, under the river). It's day (time ~1950). Flowing water from a source near -213,16,~116 runs down the tunnel I just dug N. I'm turning W to tunnel.\n\nInventory: hotbar 1 stone_pickaxe, 2 oak_log 2, 3 dirt 14, 4 stone_sword, 5 torch 8, 6 crafting_table, 7 BUCKET (empty), 8 cobblestone 64, 9 stone_pickaxe. Main: cobblestone ~270, diorite 25, andesite 27, granite 8, flint 1, sticks 3, wooden_pickaxe, coal 5, furnace (slot 22), gravel 2, oak_planks 3, stone_axe.\n\nThis chapter: finished the staircase down to Y16 at -259,16,110. Tunnelled S along x=-259 to z142 (nothing), then E along z142 to x-210. That run gave 3 iron_ore somewhere between x-243 and -210, and one stone pickaxe broke. In the inventory 2x2 grid I crafted planks, sticks and 8 torches (coal over stick). I placed the table at -212,16,142, crafted a stone pickaxe, and placed the furnace on the ceiling face (above the table). Smelted 3 iron with 1 coal (30 s), crafted the BUCKET (ingots in grid 1, 3, 5), then mined the table and furnace back. Tunnelled N along x=-213 from z142 to z120, where I broke into water (tunnel stopped: no_progress).\n\nUseful mechanics:\n- tunnel n=16 works well horizontally (about 50 s per 16 blocks). Reread fields=inventory afterwards, because the list lags.\n- In a 1-wide tunnel, place blocks on the floor ahead (pitch ~50) or on the ceiling bottom face (pitch ~-10 to -27).\n- Table screen ids: grid 1-9, main 10-36, hotbar 37-45. Furnace: input 0, fuel 1, output 2, main 3-29, hotbar 30-38. Inventory screen: grid 1-4, main 9-35, hotbar 36-44.\n- The lava_in_view alarm fires falsely on a lit furnace's fire.\n\nNext:\n1. Tunnel W (or another fresh direction) at Y16 and reread for iron_ore. With 1 ore: place the furnace and smelt it with coal, place the table, and craft flint and steel (iron + flint in the 2x2 grid works too). With 4+ ore, also make a second bucket.\n2. Water source: the tunnel near -213,16,116, or river water at the surface (~-207,62,110).\n3. Lava: lava lakes at Y10-11 underground (look into caves, never dig toward lava sounds), or surface pools by day. Build the portal water-first per the guide; that needs 2 buckets. With only 1 bucket, consider pouring water onto lava-pool sources to make obsidian in place (a mould at a pool).\n4. Food: look for animals on the surface by day.\n\nAvoid: digging toward lava sounds, fighting at low HP, the wolves near -220,67,98, the skeleton cave below -189,59,62, wait_ticks above 2400, the stairs skill (1/5 success), the wooden pickaxe in the hotbar."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE)."
+}

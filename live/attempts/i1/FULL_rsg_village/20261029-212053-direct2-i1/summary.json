@@ -1,0 +1,663 @@
+{
+ "attempt_id": "20261029-212053-direct2-i1",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-29T21:20:53",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 820,
+    "outcomes": {
+     "ok": 820
+    },
+    "latency_s": 7131.1,
+    "tokens_in": 78967591,
+    "tokens_out": 661185
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-212053-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-212053-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 73126,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 73126,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 3611.65,
+ "igt_budget_s": 21600.0,
+ "rta_s": 21181.04,
+ "pauses": {
+  "count": 14739,
+  "paused_s": 12700.95,
+  "by_reason": {
+   "think_arbiter": 7231.84,
+   "aim_check": 5469.11
+  }
+ },
+ "agent_igt_estimate_s": 3617.15,
+ "deaths": 2,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 1095,
+ "decisions": 1092,
+ "skills": {
+  "direct.prims": 985,
+  "direct.block": 36,
+  "commander.reread": 14,
+  "direct.scan": 51,
+  "direct.pie_scan": 5
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 902,
+  "direct.block:succeeded:core.ok": 29,
+  "direct.prims:failed:motor.out_of_reach": 2,
+  "commander.reread:succeeded:core.ok": 14,
+  "direct.prims:unverified:core.evidence_missing": 6,
+  "direct.scan:succeeded:core.ok": 51,
+  "direct.block:failed:direct.too_many_blocks": 3,
+  "direct.prims:failed:direct.target_mismatch": 9,
+  "direct.prims:failed:motor.face_not_hit": 1,
+  "direct.prims:failed:motor.target_occluded": 7,
+  "direct.prims:failed:motor.no_support": 19,
+  "direct.prims:failed:direct.primitive_error": 3,
+  "direct.prims:failed:motor.opening_found": 6,
+  "direct.prims:failed:core.timeout": 2,
+  "direct.prims:failed:direct.bridge_blocked": 4,
+  "direct.prims:failed:motor.hud_unreadable": 6,
+  "direct.prims:failed:direct.pillar_missed": 2,
+  "direct.prims:failed:motor.blocked": 1,
+  "direct.prims:failed:motor.lava_ahead": 2,
+  "direct.prims:failed:motor.no_progress": 2,
+  "direct.pie_scan:succeeded:core.ok": 5,
+  "direct.prims:failed:motor.unbreakable": 1,
+  "direct.prims:failed:direct.held_unknown": 1,
+  "direct.prims:failed:direct.bridge_missed": 1,
+  "direct.prims:failed:direct.damaged": 5,
+  "direct.prims:cancelled:core.aborted": 2,
+  "direct.block:failed:direct.damaged": 1,
+  "direct.block:failed:motor.target_occluded": 1,
+  "direct.block:failed:direct.out_of_reach": 2
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 116618,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 763402.776,
+  "igt_ticks": 73126,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   188.643422077801,
+   72.0,
+   235.5191780463481
+  ],
+  "yaw": 73.051025390625,
+  "pitch": 27.749996185302734,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": {
+   "server_handler": "minecraft:crafting",
+   "sync_id": 2,
+   "slots": 46
+  },
+  "inventory": {
+   "minecraft:birch_planks": 1,
+   "minecraft:dirt": 18,
+   "minecraft:wheat_seeds": 1,
+   "minecraft:cobblestone": 15,
+   "minecraft:diorite": 3,
+   "minecraft:white_wool": 1,
+   "minecraft:mutton": 1,
+   "minecraft:stick": 6,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:egg": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 20642,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-212053-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 14739,
+  "frozen_s": 12721.71,
+  "oracle_calls": 12
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 71563,
+  "free_wall_s": 46.52,
+  "watchdog_freezes": 0,
+  "steps": 35820,
+  "step_wall_s": 4228.77,
+  "barrier_wall_s": 322.73,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 814,
+  "steps": 1094,
+  "verified": 14,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 724,
+   "action_failed": 81,
+   "loop_detected": 3,
+   "yielded": 2,
+   "respawn": 2,
+   "death": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 6,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 1091,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 820,
+    "outcomes": {
+     "ok": 820
+    },
+    "tokens_in": 3210,
+    "cache_read": 74638407,
+    "cache_write": 4325974,
+    "tokens_out": 661185,
+    "usd_billed": 0.0,
+    "usd_shadow": 62.772,
+    "shadow_estimated": true,
+    "latency_p50_s": 6.78,
+    "latency_p90_s": 14.75
+   }
+  },
+  "calls_by_role": {
+   "direct2": 820
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 62.772,
+  "think_wall_s": 7228.7,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 814,
+  "prefix_sha": "b20269b5a839d039",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 225,
+     "trail": 1328
+    },
+    "the_nether": {
+     "cells": 44,
+     "trail": 298
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 3,
+   "deaths": 2,
+   "stats": {
+    "observations": 116071,
+    "refused": 0,
+    "samples": 1626,
+    "sightings": 125323,
+    "outcomes": 33,
+    "spots": 0,
+    "transits": 1
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-212053-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.385
+  },
+  "progression": {
+   "achieved": [
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 12,
+   "last_death_igt_s": 3489.3,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "stone_axe",
+     "stone_axe.g.craft_stick"
+    ],
+    "done_milestones": [
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 21,
+    "ops_rejected": 1,
+    "stuck": 18,
+    "code_steers": 13,
+    "status_changes": 289,
+    "longest_same_reason_streak": 2,
+    "deaths": 2,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 1172,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 74,
+   "refreshed": 225,
+   "yields": 0,
+   "by_source": {
+    "stuck:L5": 16,
+    "supervisor.clock": 8,
+    "alarm": 32,
+    "stuck:L4 supervisor.stall": 8,
+    "stuck:L1": 6,
+    "stuck:L4": 1,
+    "safety_screen": 2,
+    "death": 1
+   },
+   "by_severity": {
+    "warn": 42,
+    "info": 22,
+    "high": 10
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": []
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 814,
+   "opus_reasons": {},
+   "actions": {
+    "look_at": 326,
+    "move": 228,
+    "mine_at": 36,
+    "mine_target": 101,
+    "look": 287,
+    "reread": 14,
+    "inventory": 77,
+    "click_slot": 454,
+    "hotbar": 143,
+    "use": 148,
+    "scan": 51,
+    "attack": 3,
+    "stairs": 28,
+    "retrace": 5,
+    "tunnel": 71,
+    "sneak": 54,
+    "wait_ticks": 21,
+    "bridge": 10,
+    "pillar": 4,
+    "seal": 2,
+    "pie_scan": 5,
+    "shelter": 3,
+    "drop": 3,
+    "fight": 3
+   },
+   "results": {
+    "OK": 1007,
+    "FAILED": 81,
+    "YIELDED": 2,
+    "DROPPED": 3
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 908,
+     "FAILED": 74,
+     "YIELDED": 2,
+     "DROPPED": 3
+    },
+    "skill": {
+     "OK": 14
+    },
+    "v2": {
+     "OK": 85,
+     "FAILED": 7
+    }
+   },
+   "refusals": {
+    "direct.held_unknown": 1,
+    "direct.damaged": 6
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 95,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 2
+   },
+   "notes_chars": 1188,
+   "notes": "DIED twice: 1) IGT 3408 to piglins in the Nether at ~57,36,-1.5 (crimson forest; angry gold-sword piglins; no gold armour). ALL THE KIT lies there (iron pickaxe, 2 stone pickaxes, stone axe, table, 820 cobble, 160 netherrack, bread 13, apples 5, flint and steel, 2 buckets, 12 sticks, torches, coal, furnace). 2) IGT 3490: a creeper in the Overworld (nothing lost). Overworld crafting table at 185,71",
+   "last_actions": [
+    "#812 use ticks=1; click_slot slot=37 button=left shift=False; click_slot slot=2 button=right shift=False -> OK [\"use: opened crafting_table; the cursor was moved off its slots\"] | did not move; inventory egg +1; 0.1s IGT",
+    "#812 click_slot slot=5 button=right shift=False -> OK | did not move; 0.1s IGT",
+    "#813 click_slot slot=37 button=left shift=False; click_slot slot=0 button=left shift=True; click_slot slot=40 button=left shift=False -> OK | did not move; 0.1s IGT",
+    "#813 click_slot slot=1 button=right shift=False -> OK | did not move; 0.1s IGT",
+    "#814 click_slot slot=2 button=right shift=False; click_slot slot=3 button=right shift=False; click_slot slot=40 button=left shift=False -> OK | did not move; 0.2s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 62.772,
+    "igt_s": 3612.3,
+    "think_wall_s": 7228.7,
+    "think_wall_s_per_decision": 8.88,
+    "usd_per_igt_min": 1.043,
+    "decisions_per_igt_min": 13.5,
+    "think_wall_s_per_igt_min": 120.1
+   }
+  },
+  "direct2": {
+   "turns": 820,
+   "step_turns": 814,
+   "summary_turns": 34,
+   "repair_turns": 6,
+   "seed_turns": 34,
+   "chapters": 35,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 155438,
+   "tokens": {
+    "input": 3210,
+    "cache_read": 74638407,
+    "cache_write": 4325974,
+    "output": 661185
+   },
+   "images": 1519,
+   "reflects": {
+    "start": 1,
+    "tree node logs stuck": 1,
+    "periodic review": 28,
+    "tree node wooden_pickaxe.g.craft_stick stuck": 1,
+    "loop": 11,
+    "stuck": 34,
+    "tree node stone_pickaxe.g.craft_stick stuck": 1,
+    "tree node cobblestone_16 stuck": 1,
+    "loop_detected": 3,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "tree node iron_ore.strip_mine stuck": 1,
+    "tree node food stuck": 1,
+    "new dimension minecraft:the_nether": 1,
+    "tree node nether_secured stuck": 1,
+    "damaged": 11,
+    "respawn": 2,
+    "new dimension minecraft:overworld": 1,
+    "death": 1,
+    "tree node cobblestone_16.g.gather_oak_log stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 51
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 6.78,
+   "latency_p90_s": 14.75,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 91022,
+    "cache_write": 5276,
+    "output": 806
+   },
+   "chapter_summaries": [
+    "Chapter 1 (IGT 0:00-1:12). Spawned 160,69,244 plains, raining, day. Chopped oak at 172,256 -> 5 logs -> 20 planks, crafting table, 4 sticks, wooden pickaxe (crafted manually via click_slot: table grid 1-9, hotbar 37-45; inventory 2x2 grid 1-4, hotbar 36-44). Picked the table back up. Walked south to",
+    "Chapter 1-2 (IGT 0:00-1:55). Spawned at 160,69,244, plains, raining, day. Oak logs from 172,256 gave planks, a crafting table, sticks and a wooden pickaxe. Village at ~140-170, 295-315. Mined cobble from the foundation of the tall house (~165,300), then crafted a stone pickaxe and 4 more sticks at t",
+    "Chapters 1-3 (IGT 0:00-2:58). Spawned at 160,69,244 in plains; it's raining and daytime. Got oak logs at 172,256 and made planks, a table, sticks and a wooden pickaxe. The village is at ~135-170, 295-315. Mined cobble from the tall house's foundation (~165,300) and made a stone pickaxe. Made 4 hay b",
+    "Chapters 1-4 (IGT 0:00-6:39). Spawned at 160,69,244 in plains, raining, daytime (day time ~9800 at IGT 399s; dusk at 12000, beds work from 12500). Village at ~135-170,295-315, already looted: 12 bread from hay, apples and bread from a chest, a yellow bed (hotbar 3). Stone tools done.\nRoute so far: a",
+    "Chapters 1-5 (IGT 0:00-10:21). Spawned at 160,69,244 in plains. The village at ~135-170,295-315 is looted: bread from hay, apples, a yellow bed (hotbar 3). Stone tools done.\nRoute so far: stairs from 139,69,307 north to 139,61,299 (a gravel deposit stopped them), then east down to 163,37,298, a tunn",
+    "Chapters 1-6 (IGT 0:00-16:56). Spawned at 160,69,244 in plains. The village at ~135-170,295-315 is looted: bread, apples, a yellow bed (hotbar 3). Stone tools done. Earlier route: stairs from 139,69,307 down to 139,61,299, east down to 163,37,298, a tunnel to 181,37,298, stairs S to 179,34,301 (the ",
+    "Chapters 1-7 (IGT 0:00-19:40). Spawned at 160,69,244 in plains. The village at ~135-170,295-315 is looted: bread, apples, a yellow bed (hotbar 3). Stone tools done. Earlier route: stairs from 139,69,307 down to 139,61,299, east down to 163,37,298, a tunnel to 181,37,298, stairs S to 179,34,301 (the ",
+    "Chapters 1-8 (IGT 0:00-23:21). Spawned at 160,69,244 in plains. The village at ~135-170,295-315 is looted: bread, apples, a yellow bed (hotbar 3). Stone tools done. Earlier route: stairs from 139,69,307 down to 139,61,299, then east down to 163,37,298; a tunnel to 181,37,298; stairs S to 179,34,301,",
+    "Chapters 1-9 (IGT 0:00-24:25). Spawned at 160,69,244 in plains. The village at ~135-170,295-315 is looted (bread, apples, a yellow bed in hotbar 3). Earlier tunnels at Y19: z=275 row x=178-194 (an iron vein at 194,18-19,274, mined out); x=178 from z=275 to z=291, now extended SOUTH to 178,19,301, th",
+    "Chapters 1-10 (IGT 0:00-26:47). Spawned at 160,69,244 in plains. The village at ~135-170,Y69,295-315 is looted (bread, apples, a yellow bed in hotbar 3). Kit: IRON PICKAXE (hotbar 4), FLINT AND STEEL (main inventory), an empty BUCKET (hotbar 8), 1 iron ingot (hotbar 9), stone_axe (2), stone_pickaxe ",
+    "Chapters 1-11 (IGT 0:00-28:24). Spawned at 160,69,244 in plains. The village at ~135-170,Y69,295-315 is looted (bread, apples, a yellow bed in hotbar 3). Kit: IRON PICKAXE (hotbar 4), FLINT AND STEEL (main inventory), BUCKET (hotbar 8), 1 iron ingot (9), stone_axe (2), stone_pickaxe (7), cobblestone",
+    "Chapters 1-12 (IGT 0:00-30:36). Spawned at 160,69,244 in plains. The village at ~135-170,Y69,295-315 is looted. Kit: IRON PICKAXE (hotbar 4), WATER BUCKET (hotbar 8, filled at the pond source 78,61,260 this chapter), FLINT AND STEEL (main inv), 1 iron ingot (9), stone_axe (2), yellow bed (3), bread ",
+    "Chapters 1-13 (IGT 0:00-36:09). Spawned at 160,69,244 in plains. The village at ~135-170,Y69,295-315 is looted. Kit: IRON PICKAXE (hotbar 4, my only pickaxe; the stone one broke), WATER BUCKET (hotbar 8, my only bucket), FLINT AND STEEL (main inv), 1 iron ingot (9), stone_axe (2), yellow bed (3; the",
+    "Chapters 1-14 (IGT 0:00-39:27). Spawned at 160,69,244 in plains. The village at ~135-170,Y69,295-315 is looted. KIT NOW: IRON PICKAXE (hotbar 7, freshly crafted), stone pickaxe (4, fresh), WATER BUCKET (8), EMPTY BUCKET (9, freshly crafted: 2 buckets now!), FLINT AND STEEL (main inventory), stone_ax",
+    "Chapters 1-15 (IGT 0:00-44:00). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7; my only pickaxe now, the stone one broke at ~166,11,360), WATER BUCKET (8), LAVA BUCKET (9, full, scooped from the only source at 173,24,319), FLINT AND STEEL ",
+    "Chapters 1-16 (IGT 0:00-45:17). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7, my only pickaxe; the stone one broke), WATER BUCKET (8), LAVA BUCKET (9, full), FLINT AND STEEL (main inv), crafting table and furnace (inv), stone_axe (2), ye",
+    "Chapters 1-17 (IGT 0:00-45:32). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7, the only pickaxe), LAVA BUCKET (8, full), WATER BUCKET (9), FLINT AND STEEL (main inv), crafting table and furnace (inv), stone_axe (2), yellow bed (3; the use",
+    "Chapters 1-18 (IGT 0:00-45:43). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7, the only pickaxe), 2 buckets (8 = water bucket now, 9 = empty), FLINT AND STEEL (main inventory: move it to the hotbar via the inventory screen before lighting",
+    "Chapters 1-19 (IGT 0:00-45:55). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7, the only pickaxe), 2 EMPTY buckets (8, 9: no water bucket now!), FLINT AND STEEL (main inventory: move it to the hotbar via the inventory screen before lightin",
+    "Chapters 1-20 (IGT 0:00-46:25). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7, the only pickaxe), 2 EMPTY buckets (8, 9; no water or lava now), FLINT AND STEEL (main inventory: move it to the hotbar via the inventory screen before lightin",
+    "Chapters 1-21 (IGT 0:00-46:56). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7, the only pickaxe), 2 EMPTY buckets (8, 9), FLINT AND STEEL (main inventory: move it to the hotbar via the inventory screen before lighting), crafting table, fu",
+    "Chapters 1-22 (IGT 0:00-47:17). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7, the only pickaxe), 2 EMPTY buckets (8, 9), FLINT AND STEEL (main inventory: move it to the hotbar via the inventory screen before lighting), crafting table, fu",
+    "Chapters 1-23 (IGT 0:00-47:35). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7, the only pickaxe), 2 EMPTY buckets (8, 9), FLINT AND STEEL (main inventory: move it to the hotbar via the inventory screen before lighting), crafting table, fu",
+    "Chapters 1-24 (IGT 0:00-47:50). Spawned at 160,69,244 in plains; the village at ~135-170,Y69,295-315 is looted. KIT: IRON PICKAXE (hotbar 7, the only pickaxe), 2 EMPTY buckets (8, 9), FLINT AND STEEL (main inventory: move it to the hotbar via the inventory screen; slots: 2x2 grid 1-4, main 9-35, hot",
+    "Chapters 1-25 (IGT 0:00-49:20). Spawned at 160,69,244 in plains; the village (~135-170,Y69,295-315) is looted. OVERWORLD PORTAL LIT (this chapter): underground at 155,11-13,375-376 (plane x=155, obsidian frame Y10-14), entered from the front room x=154 (Y12 walkway). The inside water drained after t",
+    "Chapters 1-26 (IGT 0:00-54:06). Spawned at 160,69,244 in plains; the village (~135-170,Y69,295-315) is looted. OVERWORLD PORTAL: underground at 155,11-13,375-376 (plane x=155), entered from the front room x=154 (Y12 walkway). NETHER PORTAL: 29,40,30 (crimson forest, axis x, obsidian frame x26-30, Y3",
+    "Chapters 1-27 (IGT 0:00-54:52). Spawned at 160,69,244 in plains; the village (~135-170,Y69,295-315) is looted. OVERWORLD PORTAL: underground at 155,11-13,375-376 (plane x=155), entered from the front room x=154 (Y12 walkway). NETHER PORTAL: 29,40,30 (crimson forest, axis x, frame x26-30), in a nethe",
+    "Chapters 1-28 (IGT 0:00-54:56). Spawned at 160,69,244 in plains; the village (~135-170,Y69,295-315) is looted. OVERWORLD PORTAL: underground at 155,11-13,375-376 (plane x=155), entered from the front room x=154 (Y12 walkway). NETHER PORTAL: 29,40,30 (crimson forest, axis x, frame x26-30) in a nether",
+    "Chapters 1-29 (IGT 0:00-55:29). Spawned at 160,69,244 in plains; the village (~135-170,Y69,295-315) is looted. OVERWORLD PORTAL: underground at 155,11-13,375-376 (plane x=155), entered from the front room x=154 (Y12 walkway). NETHER PORTAL: 29,40,30 (crimson forest, axis x, frame x26-30) in a nether",
+    "Chapters 1-30 (IGT 0:00-56:04). Spawned at 160,69,244 in plains; the village (~135-170,Y69,295-315) is looted. OVERWORLD PORTAL: underground at 155,11-13,375-376 (plane x=155), entered from the front room x=154 (Y12 walkway). NETHER PORTAL: 29,40,30 (crimson forest, axis x, frame x26-30) in an enclo",
+    "Chapters 1-31 (IGT 0:00-56:15). Spawned at 160,69,244 in plains; the village (~135-170,Y69,295-315) is looted. OVERWORLD PORTAL: underground at 155,11-13,375-376 (plane x=155), entered from the front room x=154 (Y12 walkway). NETHER PORTAL: 29,40,30 (crimson forest, axis x, frame x26-30) in an enclo",
+    "Chapters 1-32 (IGT 0:00-58:04). Spawned at 160,69,244 in plains; the village (~135-170,Y69,290-315) was looted earlier. OVERWORLD PORTAL: underground at 155,11-13,375-376 (plane x=155), entered from the front room x=154 (Y12 walkway). NETHER PORTAL: 29,40,30 (crimson forest, axis x, frame x26-30) in",
+    "Chapters 1-33 (IGT 0:00-58:38). Spawned at 160,69,244 in plains; the village (~135-170,Y69,290-315) was looted earlier. OVERWORLD PORTAL: underground at 155,11-13,375-376 (plane x=155), entered from the front room x=154 (Y12 walkway). NETHER PORTAL: 29,40,30 (crimson forest, axis x, frame x26-30) in",
+    "Chapters 1-34 (IGT 0:00-60:15). Spawned at 160,69,244 in plains; the village (~135-170,Y69,290-315) was looted earlier. OVERWORLD PORTAL: underground at 155,11-13,375-376 (plane x=155), entered from the front room x=154 (Y12 walkway). NETHER PORTAL: 29,40,30 (crimson forest, axis x, frame x26-30) in"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 13.5,
+   "think_wall_s_per_igt_min": 120.1
+  },
+  "arbiter_tiers": {
+   "commander": 1091
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-212053-direct2-i1/video.mp4",
+  "bytes": 104958176,
+  "fps_out": 4.0,
+  "frames": 5523,
+  "duplicates": 9,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 24,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    61.0,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

@@ -1,0 +1,28 @@
+2026-11-10 03:53:05,021 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-10 03:53:39,041 INFO root: Loaded checkpoint sucessfully
+2026-11-10 03:53:39,220 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-10 03:53:39,328 INFO root: Computing image embeddings for the provided image...
+2026-11-10 03:53:43,726 INFO root: Image embeddings computed.
+2026-11-10 04:10:26,071 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1168, 528, 1196, 552) nearest=(1190, 550)
+2026-11-10 04:10:41,780 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1168, 516, 1192, 540) nearest=(1190, 538)
+2026-11-10 04:11:07,655 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-41.9) eye=1.62 plane 1.00 -> 1.00 bbox=(1168, 516, 1192, 540) nearest=(1190, 538)
+2026-11-10 04:11:34,827 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1136, 508, 1156, 520) nearest=(1152, 518)
+2026-11-10 04:11:57,956 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1008, 528, 1024, 544) nearest=(1014, 542)
+2026-11-10 04:16:09,976 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-41.9) eye=1.62 plane 1.00 -> 1.00 bbox=(1168, 516, 1192, 540) nearest=(1190, 538)
+2026-11-10 04:16:27,674 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-41.9) eye=1.62 plane 1.00 -> 1.00 bbox=(1168, 516, 1192, 540) nearest=(1190, 538)
+2026-11-10 04:16:44,523 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-41.9) eye=1.62 plane 1.00 -> 1.00 bbox=(1168, 516, 1192, 540) nearest=(1190, 538)
+2026-11-10 04:16:58,671 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-41.9) eye=1.62 plane 1.00 -> 1.00 bbox=(988, 536, 1000, 552) nearest=(992, 550)
+2026-11-10 04:17:15,107 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-41.9) eye=1.62 plane 1.00 -> 1.00 bbox=(988, 536, 1000, 552) nearest=(992, 550)
+2026-11-10 04:17:20,137 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-41.9) eye=1.62 plane 1.00 -> 1.00 bbox=(988, 536, 1000, 552) nearest=(992, 550)
+2026-11-10 04:17:41,836 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.529, y=61.0, z=2.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1048, 560, 1068, 572) nearest=(1064, 570)
+2026-11-10 04:24:31,804 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.625, y=62.0, z=4.592) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(748, 160, 760, 176) nearest=(754, 174)
+2026-11-10 04:26:14,131 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-10 04:26:14,340 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-10 04:26:14,554 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-10 04:26:14,736 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-10 04:26:19,983 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details

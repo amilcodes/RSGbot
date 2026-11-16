@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), behind (F3 yaw -180), left (F3 yaw -90): Front and left show cobblestone houses with wooden roofs and torch-lit doors. Behind shows a house uphill. Right shows part of a wooden village roof beyond the path. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#226 saw: Eight dirt bridge blocks placed successfully; feet(-252.5,61,-228.3), crouched and facing back. Iron is now6 blocks away. Health20. Dirt count is flagged sus... | why: The bridge worked, so the stall advisory is contradicted by movement and eight placements. Keep the direct ore plan despite the kit deadline. Refresh the fla...\n#227 saw: The northward view confirms the iron directly across the remaining gap. We are stable at(-252.5,61,-228.4); dirt9 is visible in the hotbar, with cobblestone1... | why: The protected approach and first bridge segment succeeded without damage, so continue this concrete route. Four more checked bridge blocks should bring the v...\n#228 saw: The crossing reached(-252.5,61,-232.4), with reachable iron(-253,61,-234) under the crosshair. A fresh skeleton rattle comes from the right-hand sector. Heal... | why: Act on the fresh skeleton warning: avoid lingering or retreating along the exposed bridge. Cut a two-block-high recess into the wall directly ahead for cover...\n#229 saw: Both blocks broke: head-height stone and the confirmed iron. F3 verifies stone(-253,60,-234), topY61, beneath the recess. More iron is exposed inside. Health... | why: The recess now has verified level support. Move one crouched block inside, collecting the ore, then close the exposed sides with a roofed shelter. This addre...\n#230 saw: Entered the recess at(-252.5,61,-233.4), unharmed. Shelter placed two blocks, but reports an unfilled east foot-level side and no roof built. Fresh skeleton,... | why: The shelter is incomplete, so do not treat it as fully protected. Dig two blocks farther north into the solid wall to leave the exposed face behind, then ver...\n#231 saw: The pocket is now two blocks deeper inside solid stone. Inventory reread confirms iron_ore1 and cobblestone20. All four scan views show walls or the dirt-clo... | why: Cover is working despite fresh hostile sounds outside. The scan found no ore at eye level, while additional ore was visible above the original recess. Move b...\n#232 saw: At(-252.5,61,-234.1), facing south inside the ore-wall corridor. Iron_ore1 and cobblestone20 are confirmed. Upper-wall scans show stone; the original recess ... | why: The extra vein blocks seen earlier may lie southeast above the original recess, hidden from cardinal scans by the corridor wall. Stay crouched and inspect th...\n#233 saw: The southeast upper corner is stone(-252,62,-234), not iron. We remain crouched inside the corridor, health20. Recent skeleton sounds persist outside; no mob... | why: Repeated looks have not exposed more ore. Change to one controlled excavation beside the original vein, staying on existing support. The skeleton warning war...\n#234 saw: The stone break opened a view into the deep ravine, revealing no nearby iron. We remain crouched and unharmed, but the east opening now offers less cover. | why: Do not enlarge the exposed opening or keep searching this corner. Act on the skeleton warning by withdrawing north into the verified corridor. Then inspect a...\n#235 saw: Safely inside the corridor at(-252.5,61,-235.3). F3 targets the north end wall at(-253,61,-237), not the floor. Cobblestone21; health20. The visible held ite... | why: The end wall leaves no free cell for the table. Remove its foot-height block to create a workstation alcove without moving or breaking our support. Nearby ho...\n#236 saw: The alcove is clear. F3 now confirms its stone floor(-253,60,-237), providing a top face for the table. Health20; no movement or damage. | why: Place the table on this verified floor while remaining inside cover. Reselect slot5 because the frame still shows the pickaxe. Success should show a crafting...\n#237 saw: The table is placed at(-253,61,-237) and confirmed under the crosshair. We remain unharmed inside the corridor. Slot5 is now empty. | why: Turn crouching off so use opens the table. Start the furnace recipe with cobblestone from table-screen hotbar slot39. Expect the crafting screen with one cob...\n\nPINNED NOTES: HP20 food20 armour9; iron helmet/leggings/boots worn. Current(-252.5,61,-234.1), inside north-wall corridor, pending crouch+SE yaw-45 pitch-35 inspection. Iron_ore1 main9, bread1 main35; cobble20 slot3, dirt3 slot1, pick2 axe4 table5 logs6 slot6 sticks2 slot7 plank1 slot8 woodenpick9. Original ore(-253,61,-234) mined; additional ore was visible above/right. Recess has east foot-level gap; shelter placed dirt at south exit(-253,61/62,-233), roof not built. Deep ravine outside; never jump down. Dirt bridge12 north along X=-253,Y60 from south bank nearZ-221 toZ-233. Return tunnel mouth(-252.5,61,-220.4), east tunnel to(-247.5,61,-219.3), stairs NORTH up5 to surface(-247.5,66,-224.7). No furnace/shield/bucket/bed yet; food urgent. Fresh skeleton/zombie/spider sounds outside, no damage.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Goal remains kill dragon and enter exit portal safely. THIS CHAPTER finally found a deep ravine, reached a verified iron vein via protected excavation and a checked bridge, and collected FIRST IRON ORE. HP20 hunger20 throughout; no damage. Equipped iron helmet/leggings/boots, armour9. Still NO bed, furnace, shield, iron ingots, bucket, flint, portal, or new food. Food search found no animals/berries/buildings; only bread1 remains. Immediate work: locate adjacent iron from cover, gather ~8 total, craft furnace, smelt and make shield/bucket/pick/F&S, then urgently resume food search.\nCURRENT before pending actions: IGT744s, daytime8905(day), feet(-252.492,61,-234.064), yaw-0.3 pitch15, standing inside narrow stone corridor looking SOUTH at dirt closure(-253,62,-233). PENDING: sneakON, face bearing-45(SE), look dpitch-50 (expected pitch-35). These inspect the diagonal upper east/south corner near the original vein WITHOUT movement. Verify F3 next frame before mining. Extra iron was visibly exposed above/right after first ore break, but cardinal scans at pi"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

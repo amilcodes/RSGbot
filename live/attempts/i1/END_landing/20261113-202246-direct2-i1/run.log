@@ -1,0 +1,21 @@
+2026-11-13 20:22:49,613 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-13 20:23:03,394 WARNING rsg.live.video: attempt video skipped: only 3.9 GB free (< 5 GB): not recording
+2026-11-13 20:23:17,014 INFO root: Loaded checkpoint sucessfully
+2026-11-13 20:23:17,159 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-13 20:23:17,247 INFO root: Computing image embeddings for the provided image...
+2026-11-13 20:23:19,275 INFO root: Image embeddings computed.
+2026-11-13 20:52:59,250 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.425, y=63.0, z=2.7) facing=Facing(yaw=166.0, pitch=-41.9) eye=1.62 plane 1.00 -> 1.00 bbox=(996, 256, 1108, 300) nearest=(1074, 298)
+2026-11-13 20:56:29,298 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.7, y=63.0, z=2.527) facing=Facing(yaw=-107.3, pitch=49.2) eye=1.62 plane 1.00 -> 1.00 bbox=(768, 160, 796, 172) nearest=(782, 170)
+2026-11-13 20:56:43,590 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.7, y=63.0, z=2.3) facing=Facing(yaw=-156.0, pitch=49.2) eye=1.62 plane 1.00 -> 1.00 bbox=(744, 284, 756, 304) nearest=(746, 302)
+2026-11-13 21:01:04,745 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.644, y=63.0, z=-1.3) facing=Facing(yaw=-30.1, pitch=68.0) eye=1.62 plane 1.00 -> 1.00 bbox=(864, 112, 880, 120) nearest=(872, 118)
+2026-11-13 21:01:22,153 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.445, y=63.0, z=0.415) facing=Facing(yaw=-27.1, pitch=87.9) eye=1.62 plane 1.00 -> 1.00 bbox=(500, 456, 596, 468) nearest=(542, 466)
+2026-11-13 21:01:27,930 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.403, y=63.0, z=-1.7) facing=Facing(yaw=170.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 428, 1180, 612) nearest=(908, 610)
+2026-11-13 21:01:32,988 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.915, y=63.0, z=-1.7) facing=Facing(yaw=-179.2, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(224, 456, 368, 468) nearest=(296, 466)
+2026-11-13 21:01:38,052 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.915, y=63.0, z=-1.7) facing=Facing(yaw=-179.2, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(224, 456, 368, 468) nearest=(296, 466)
+2026-11-13 21:01:43,155 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.915, y=63.0, z=-1.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(600, 424, 856, 572) nearest=(602, 570)
+2026-11-13 21:01:48,261 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=5.317, y=64.7532, z=-5.23) facing=Facing(yaw=-140.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(848, 344, 912, 352) nearest=(888, 350)
+2026-11-13 21:01:53,271 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=5.317, y=64.7532, z=-5.23) facing=Facing(yaw=-140.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(848, 344, 912, 352) nearest=(888, 350)
+2026-11-13 21:01:58,336 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=8.976, y=64.4952, z=-9.557) facing=Facing(yaw=-140.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(524, 588, 560, 600) nearest=(530, 598)
+2026-11-13 21:02:03,452 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=8.976, y=64.4952, z=-9.557) facing=Facing(yaw=-140.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(524, 588, 560, 600) nearest=(530, 598)
+2026-11-13 21:02:16,118 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=9.57, y=64.0, z=-10.266) facing=Facing(yaw=-140.1, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(524, 520, 680, 600) nearest=(530, 598)
+2026-11-13 21:02:21,165 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=9.57, y=64.0, z=-10.266) facing=Facing(yaw=-140.1, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(524, 520, 680, 600) nearest=(530, 598)

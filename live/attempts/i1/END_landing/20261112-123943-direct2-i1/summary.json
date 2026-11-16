@@ -1,0 +1,705 @@
+{
+ "attempt_id": "20261112-123943-direct2-i1",
+ "segment": "END_landing",
+ "started": "2026-11-12T12:39:43",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 76,
+    "outcomes": {
+     "ok": 76
+    },
+    "latency_s": 501.3,
+    "tokens_in": 7112120,
+    "tokens_out": 47351
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/END_landing/20261112-123943-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/END_landing/20261112-123943-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "end.arrival",
+  "variant": 0,
+  "run_id": "sc-20261112-123948-end.arrival-v0"
+ },
+ "outcome": "failed",
+ "failure_cause": "death",
+ "detail": "death",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 6249,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": true,
+      "health": 200.0,
+      "phase": "holding_pattern",
+      "crystals": 10,
+      "seen_alive": true
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 6250,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": true,
+      "health": 200.0,
+      "phase": "holding_pattern",
+      "crystals": 10,
+      "seen_alive": true
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 299.75,
+ "igt_budget_s": 1200.0,
+ "rta_s": 1466.34,
+ "pauses": {
+  "count": 1791,
+  "paused_s": 750.08,
+  "by_reason": {
+   "think_arbiter": 512.33,
+   "aim_check": 237.75
+  }
+ },
+ "agent_igt_estimate_s": 309.9,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "dragon",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "end.arrived",
+   "end.inside_ring",
+   "exit.eye_sank",
+   "exit.throw_1",
+   "exit.throw_2",
+   "ow.bed",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.food_hour",
+   "ow.iron_pickaxe",
+   "ow.shield",
+   "ow.stone_pickaxe"
+  ]
+ },
+ "executive_steps": 89,
+ "decisions": 88,
+ "skills": {
+  "direct.scan": 9,
+  "direct.prims": 79
+ },
+ "skill_results": {
+  "direct.scan:succeeded:core.ok": 9,
+  "direct.prims:failed:motor.no_support": 1,
+  "direct.prims:succeeded:core.ok": 69,
+  "direct.prims:cancelled:core.aborted": 1,
+  "direct.prims:failed:direct.damaged": 4,
+  "direct.prims:failed:direct.breath_under": 1,
+  "direct.prims:failed:direct.primitive_error": 2,
+  "direct.prims:cancelled:core.preempted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 9347,
+  "violations": [],
+  "declared": [
+   "inventory: 19 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 1922018.101,
+  "igt_ticks": 6250,
+  "paused": false,
+  "dimension": "minecraft:the_end",
+  "pos": [
+   29.69999998807907,
+   61.75271975197222,
+   -26.535229992222995
+  ],
+  "yaw": -89.9990234375,
+  "pitch": 19.949932098388672,
+  "health": 0.0,
+  "food": 19,
+  "sneaking": false,
+  "on_ground": false,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": "success",
+  "scenario_deaths": 0,
+  "error": null,
+  "dragon": {
+   "dragon_alive": true,
+   "health": 200.0,
+   "phase": "holding_pattern",
+   "crystals_alive": 10,
+   "pos": [
+    35.825679890126295,
+    62.27704916304606,
+    -34.661154715246
+   ],
+   "head_pos": [
+    40.9792534031573,
+    62.20771100527304,
+    -38.619819132512845
+   ]
+  }
+ },
+ "oracle_samples": 1428,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/END_landing/20261112-123943-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 1791,
+  "frozen_s": 753.05,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 5974,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 1933,
+  "step_wall_s": 275.1,
+  "barrier_wall_s": 17.18,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 76,
+  "steps": 88,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 64,
+   "action_failed": 8,
+   "phase_change": 1,
+   "loop_detected": 2
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 88,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 76,
+    "outcomes": {
+     "ok": 76
+    },
+    "tokens_in": 298,
+    "cache_read": 6753656,
+    "cache_write": 358166,
+    "tokens_out": 47351,
+    "usd_billed": 0.0,
+    "usd_shadow": 5.1643,
+    "shadow_estimated": true,
+    "latency_p50_s": 6.18,
+    "latency_p90_s": 9.3
+   }
+  },
+  "calls_by_role": {
+   "direct2": 76
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 5.1643,
+  "think_wall_s": 512.0,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 76,
+  "prefix_sha": "62c12f12aaac0055",
+  "mode": "commander",
+  "landmarks": 20,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_end": {
+     "cells": 82,
+     "trail": 199
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 2,
+   "deaths": 0,
+   "stats": {
+    "observations": 9340,
+    "refused": 0,
+    "samples": 199,
+    "sightings": 1731,
+    "outcomes": 1,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/END_landing/20261112-123943-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.1
+  },
+  "progression": {
+   "achieved": [
+    "back_overworld",
+    "bed",
+    "blaze_rods_7",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "eyes_12",
+    "food",
+    "in_the_end",
+    "iron_pickaxe",
+    "logs",
+    "on_island",
+    "pearls_12",
+    "portal_room",
+    "shield",
+    "stone_axe",
+    "stone_pickaxe",
+    "stronghold_estimate",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 1,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "dragon",
+     "dragon_killed"
+    ],
+    "done_milestones": [
+     "back_overworld",
+     "bed",
+     "blaze_rods_7",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "eyes_12",
+     "food",
+     "in_the_end",
+     "iron_pickaxe",
+     "logs",
+     "on_island",
+     "pearls_12",
+     "portal_room",
+     "shield",
+     "stone_axe",
+     "stone_pickaxe",
+     "stronghold_estimate",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 3,
+    "ops_rejected": 0,
+    "stuck": 1,
+    "code_steers": 1,
+    "status_changes": 40,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 94,
+     "tree.md": 2
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 15,
+   "refreshed": 37,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 1,
+    "stuck:L4 supervisor.stall": 1,
+    "alarm": 8,
+    "safety_screen": 3,
+    "stuck:L4": 1,
+    "stuck:L5": 1
+   },
+   "by_severity": {
+    "warn": 11,
+    "info": 1,
+    "high": 3
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: health 8 -> 4 within 1 s; health 8 -> 4 within 1 s",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 107.5,
+     "count": 8,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.low_health",
+     "severity": "high",
+     "what": "alarm.low_health: health 7 < 10",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "eat",
+      "shelter mode=seal_and_eat",
+      "retreat"
+     ],
+     "evidence": "",
+     "igt_s": 302.8,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.falling",
+     "severity": "high",
+     "what": "alarm.falling: falling 9.0 blocks",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "wait for the landing, then check health",
+      "use_skill skill=reflex.water_bucket_save (needs a water bucket)"
+     ],
+     "evidence": "",
+     "igt_s": 302.8,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.6 blocks (margin 2)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 288.6,
+     "count": 4,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.health_drop",
+     "severity": "warn",
+     "what": "alarm.health_drop, alarm.hit_taken: health 8 -> 4 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the cause (mob, fall, fire)",
+      "retreat",
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 231.9,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "safety_screen",
+     "key": "safety:safety.low_health",
+     "severity": "warn",
+     "what": "safety rule safety.low_health: low_health: would pick survival.eat",
+     "why": "the coded safety screen's rule holds on this view",
+     "options": [
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 304.7,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=sneak on=False; look_at target=bearing:-90; l: nothing changed (position, facing, F3 target, inventory) for 0.9s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 17, targeting False",
+     "igt_s": 10.8,
+     "count": 16,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hit_taken",
+     "severity": "warn",
+     "what": "alarm.hit_taken: health 20 -> 17 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the attacker",
+      "retreat",
+      "fight target_cls=<mob>"
+     ],
+     "evidence": "",
+     "igt_s": 301.4,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 76,
+   "opus_reasons": {},
+   "actions": {
+    "scan": 9,
+    "hotbar": 6,
+    "look_at": 33,
+    "stairs": 1,
+    "pillar": 2,
+    "bridge": 6,
+    "sneak": 9,
+    "look": 9,
+    "move": 32,
+    "breath_check": 27,
+    "wait_perch": 20,
+    "use": 4,
+    "goto_cell": 3,
+    "landing_setup": 1,
+    "landing_strike": 2,
+    "wait_ticks": 16,
+    "run_in": 1,
+    "attack": 1
+   },
+   "results": {
+    "OK": 78,
+    "FAILED": 8,
+    "YIELDED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "FAILED": 8,
+     "OK": 69,
+     "YIELDED": 1
+    },
+    "skill": {},
+    "v2": {
+     "OK": 9
+    }
+   },
+   "refusals": {
+    "direct.damaged": 4
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 6,
+   "loop_takeovers": 0,
+   "yields": {
+    "phase_change": 1
+   },
+   "notes_chars": 543,
+   "notes": "End: fountain pillar 0,0; pit stance cell 1,58,2 (pit floor Y58); my obsidian wall at 1,58-59,1 is built; an armed bed waits at 1,61,0. Craters east of the ring (x~3-6, z 0-3) from bed blasts: dodge N/NNE, not east. Safe waiting spot about 6,62,-6 (NNE). Platform at 100,49,0; obsidian towers ~x33-38 z19-26 and ~x13 z36. Beds 7 (hotbar 5,8 + inventory), obsidian 2 slot 6, pearls slot 1, beef slot 9",
+   "last_actions": [
+    "#72 look dpitch=-70 dyaw=0; move keys=forward,sprint ticks=30 -> OK | moved 2.0b (dy +0.0) to 17.7 61.0 -26.4; facing -135/35 -> -135/-35; target end_stone -> none; health 6 -> 7; 0.9s IGT",
+    "#73 sneak on=False; look_at target=bearing:-90; look dpitch=50 dyaw=0 -> OK | did not move; facing -135/-35 -> -90/90; target none -> end_stone; 1.0s IGT",
+    "#73 move keys=forward,sprint ticks=30 -> OK | moved 9.2b (dy +1.3) to 27.0 62.3 -26.4; 0.9s IGT",
+    "#74 look dpitch=-70 dyaw=0; move keys=forward,sprint ticks=30 -> OK | moved 2.7b (dy -0.8) to 29.7 61.4 -26.4; facing -90/90 -> -90/20; target end_stone -> obsidian; 1.4s IGT",
+    "#75 wait_perch ticks=100 -> OK [\"wait_perch: HURT: health 7 -> 2 (purple cloud? sprint 6+ blocks out of it at once, toward a clear side or away from the dragon (each breath tick knocks you away from it too); not pillar: a breath tick during the jump knocks you off the block) after 20 ticks; heard Dragon flaps (right) [flap ages by poll: 0.47,1.10]; breath_check: no breath around; clear: north, east, south, west (north 0.0%; east 0.0%; south 0.0%; west 0.0%; below 0.0% of each view purple); health 7 -> 2 during the call (already being hurt when it was decided: not stopped)\"] | did not move; health 7 -> 2; 1.4s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 5.164,
+    "igt_s": 299.8,
+    "think_wall_s": 512.0,
+    "think_wall_s_per_decision": 6.74,
+    "usd_per_igt_min": 1.034,
+    "decisions_per_igt_min": 15.2,
+    "think_wall_s_per_igt_min": 102.5
+   }
+  },
+  "direct2": {
+   "turns": 76,
+   "step_turns": 76,
+   "summary_turns": 2,
+   "repair_turns": 0,
+   "seed_turns": 2,
+   "chapters": 3,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 152018,
+   "tokens": {
+    "input": 298,
+    "cache_read": 6753656,
+    "cache_write": 358166,
+    "output": 47351
+   },
+   "images": 148,
+   "reflects": {
+    "start": 1,
+    "periodic review": 1,
+    "phase_change": 1,
+    "damaged": 7,
+    "loop": 2,
+    "loop_detected": 2,
+    "tree node dragon_killed stuck": 1,
+    "stuck": 3
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 9
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 6.19,
+   "latency_p90_s": 9.3,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 88864,
+    "cache_write": 4713,
+    "output": 623
+   },
+   "chapter_summaries": [
+    "CHAPTER SUMMARY (End, IGT ~113s). Goal: kill the dragon in one landing with beds (landing_setup at pit cell x1 z2, then wait_perch 60 crouched there, landing_strike when LANDING). Arrival: obsidian platform at 100,49,0 sits in a deep gully; south edge has no floor. I pillared up from 100,49,2 to Y59",
+    "CHAPTER SUMMARY (End, IGT ~232s). GOAL: kill the dragon during a LANDING with beds (landing_strike from pit cell x1 z2 behind the obsidian wall). Inventory: 7 white beds (hotbar 5 and 8 + inventory; landing_strike loads them by pick block), obsidian 2 (slot 6), pearls 4 (slot 1), cobble 14 (slot 3),"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 15.2,
+   "think_wall_s_per_igt_min": 102.5
+  },
+  "arbiter_tiers": {
+   "commander": 88
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/END_landing/20261112-123943-direct2-i1/video.mp4",
+  "bytes": 33146647,
+  "fps_out": 4.0,
+  "frames": 5813,
+  "duplicates": 41,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 25,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [],
+  "skipped": null,
+  "source": "live"
+ }
+}

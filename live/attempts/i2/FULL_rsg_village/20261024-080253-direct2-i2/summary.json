@@ -1,0 +1,622 @@
+{
+ "attempt_id": "20261024-080253-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-24T08:02:53",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 105,
+    "outcomes": {
+     "ok": 105
+    },
+    "latency_s": 5390.2,
+    "tokens_in": 9721256,
+    "tokens_out": 104348
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-080253-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-080253-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 198697,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 198697,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 108.3,
+ "igt_budget_s": 21600.0,
+ "rta_s": 6203.8,
+ "pauses": {
+  "count": 1265,
+  "paused_s": 5702.16,
+  "by_reason": {
+   "think_arbiter": 5394.13,
+   "aim_check": 308.03
+  }
+ },
+ "agent_igt_estimate_s": 113.45,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 139,
+ "decisions": 139,
+ "skills": {
+  "direct.prims": 115,
+  "direct.scan": 19,
+  "commander.reread": 1,
+  "direct.block": 3
+ },
+ "skill_results": {
+  "direct.prims:failed:direct.primitive_error": 8,
+  "direct.prims:succeeded:core.ok": 106,
+  "direct.scan:succeeded:core.ok": 19,
+  "commander.reread:succeeded:core.ok": 1,
+  "direct.block:succeeded:core.ok": 3,
+  "direct.prims:failed:motor.face_not_hit": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 36404,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 268545.279,
+  "igt_ticks": 198697,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -189.01121196982126,
+   64.5,
+   219.68471683451133
+  ],
+  "yaw": 93.44140625,
+  "pitch": 14.999902725219727,
+  "health": 20.0,
+  "food": 19,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:furnace": 1,
+   "minecraft:purple_bed": 2,
+   "minecraft:cooked_porkchop": 2,
+   "minecraft:cobblestone": 13,
+   "minecraft:stone_axe": 1,
+   "minecraft:spruce_log": 13,
+   "minecraft:sweet_berries": 11,
+   "minecraft:crafting_table": 1,
+   "minecraft:pumpkin_seeds": 2,
+   "minecraft:spruce_stairs": 2,
+   "minecraft:spruce_sapling": 6,
+   "minecraft:wheat_seeds": 8,
+   "minecraft:dirt": 146,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:mossy_cobblestone": 1,
+   "minecraft:cobblestone_stairs": 1,
+   "minecraft:wheat": 1,
+   "minecraft:diorite": 15,
+   "minecraft:sand": 1,
+   "minecraft:gravel": 11,
+   "minecraft:leather": 2,
+   "minecraft:andesite": 10,
+   "minecraft:rotten_flesh": 2,
+   "minecraft:flint": 2,
+   "minecraft:mutton": 2,
+   "minecraft:white_wool": 1,
+   "minecraft:granite": 6,
+   "minecraft:potato": 23,
+   "minecraft:pumpkin": 2,
+   "minecraft:spruce_fence": 1,
+   "minecraft:torch": 1,
+   "minecraft:bread": 3,
+   "minecraft:spruce_sign": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 6129,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-080253-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 1265,
+  "frozen_s": 5703.78,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 2166,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 984,
+  "step_wall_s": 272.53,
+  "barrier_wall_s": 26.47,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 104,
+  "steps": 138,
+  "verified": 0,
+  "failed": 1,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 10,
+   "next": 94
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 1,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 138,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 105,
+    "outcomes": {
+     "ok": 105
+    },
+    "tokens_in": 758952,
+    "cache_read": 8962304,
+    "cache_write": 0,
+    "tokens_out": 104348,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 44.56,
+    "latency_p90_s": 85.43
+   }
+  },
+  "calls_by_role": {
+   "direct2": 105
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 5393.7,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 104,
+  "prefix_sha": "2007152cdfa7595b",
+  "mode": "commander",
+  "landmarks": 3,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x1 (last: \"verify:fields_ok verify: fields_ok(inventory): FAILED (inventory unknown)\")"
+  ],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 36,
+     "trail": 108
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 104s; 80 blocks walked within 13 blocks of (-197, 223), 20 cells",
+     "center": [
+      -197.0,
+      222.8
+     ],
+     "radius": 13.2,
+     "cells": 20,
+     "path": 79.6,
+     "t": 108.0,
+     "dim": "overworld"
+    }
+   ],
+   "loop_replans": 1,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 36404,
+    "refused": 0,
+    "samples": 108,
+    "sightings": 6842,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-080253-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.186
+  },
+  "progression": {
+   "achieved": [
+    "bed"
+   ],
+   "auto_landmarks": 2,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "flint"
+    ],
+    "done_milestones": [
+     "bed"
+    ],
+    "ops_accepted": 3,
+    "ops_rejected": 1,
+    "stuck": 3,
+    "code_steers": 1,
+    "status_changes": 10,
+    "longest_same_reason_streak": 3,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 147,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 4,
+   "refreshed": 0,
+   "yields": 0,
+   "by_source": {
+    "stuck:L5": 1,
+    "safety_screen": 1,
+    "stuck:L1": 1,
+    "stuck:L2 spatial": 1
+   },
+   "by_severity": {
+    "warn": 4
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L2 spatial",
+     "key": "stuck:L2",
+     "severity": "warn",
+     "what": "stuck: no progress for 104s; 80 blocks walked within 13 blocks of (-197, 223), 20 cells",
+     "why": "the spatial memory sees the path circling or stuck in one area",
+     "options": [
+      "go somewhere new (MAP frontier)",
+      "change the target"
+     ],
+     "evidence": "",
+     "igt_s": 108.0,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=hotbar slot=7; look dpitch=-60 dyaw=0; use ti: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 10, targeting False",
+     "igt_s": 38.5,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "safety_screen",
+     "key": "safety:safety.eat",
+     "severity": "warn",
+     "what": "safety rule safety.eat: hungry: would pick survival.eat",
+     "why": "the coded safety screen's rule holds on this view",
+     "options": [
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 37.6,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L5",
+     "key": "stuck:L5",
+     "severity": "warn",
+     "what": "NO_EFFECT_DECISIONS: 3 decisions in a row changed nothing observable",
+     "why": "layered stuck detection, layer L5",
+     "options": [
+      "change the approach for the current milestone (NEXT / TREE)",
+      "say in your reasoning what will be different"
+     ],
+     "evidence": "decisions 3",
+     "igt_s": 31.9,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 105,
+   "opus_reasons": {},
+   "actions": {
+    "look": 19,
+    "inventory": 7,
+    "click_slot": 7,
+    "hotbar": 12,
+    "scan": 19,
+    "look_at": 80,
+    "move": 63,
+    "reread": 1,
+    "use": 8,
+    "sneak": 12,
+    "drop": 2,
+    "mine_target": 5,
+    "wait_ticks": 5,
+    "attack": 2,
+    "pillar": 2,
+    "mine_at": 3,
+    "retrace": 1
+   },
+   "results": {
+    "FAILED": 10,
+    "OK": 128
+   },
+   "results_by_kind": {
+    "prims": {
+     "FAILED": 9,
+     "OK": 106
+    },
+    "skill": {
+     "FAILED": 1
+    },
+    "v2": {
+     "OK": 22
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 16,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 756,
+   "notes": "Current -188.4,64,216.5 Overworld, day7724, health20 food19. House door -189,64,218 (upper65) opened; interior fully scanned: benches/windows/torch, NO chest or useful workstation; do not revisit. Entered by pillar1 at -191,63,219 then east over torch posts; cobble now13. Pending retrace4 then scan8 to leave this cluster; spatial loop warning valid. Crowded house door -200,64,211 remains uninspect",
+   "last_actions": [
+    "#102 look dpitch=-70 dyaw=0; move keys=left ticks=2; move keys=forward ticks=18 -> OK | moved 1.2b (dy -0.5) to -188.4 64.0 218.5; facing 180/90 -> 180/20; target cobblestone_stairs -> cobblestone; 1.8s IGT",
+    "#103 sneak on=False; move keys=forward ticks=10 -> OK | moved 2.0b (dy +0.0) to -188.4 64.0 216.5; 1.3s IGT",
+    "#103 scan views=8 pitch=15 -> OK | did not move; 0.2s IGT",
+    "#104 retrace n=4 -> OK [\"retrace: 3 of 3 trail points, 3.4 blocks from where it began, now at -189.0 64.5 219.7\"] | moved 3.3b (dy +0.5) to -189.0 64.5 219.7; facing 180/20 -> 93/15; target cobblestone -> grass_block; 3.5s IGT",
+    "#104 scan views=8 pitch=10 -> OK | did not move; 0.2s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 109.0,
+    "think_wall_s": 5393.7,
+    "think_wall_s_per_decision": 51.37,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 57.8,
+    "think_wall_s_per_igt_min": 2967.6
+   }
+  },
+  "direct2": {
+   "turns": 105,
+   "step_turns": 104,
+   "summary_turns": 4,
+   "repair_turns": 1,
+   "seed_turns": 4,
+   "chapters": 5,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 157798,
+   "tokens": {
+    "input": 758952,
+    "cache_read": 8962304,
+    "cache_write": 0,
+    "output": 104348
+   },
+   "images": 217,
+   "reflects": {
+    "start": 1,
+    "tree node logs stuck": 1,
+    "stuck": 24,
+    "tree node food stuck": 1,
+    "loop": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 19
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 44.56,
+   "latency_p90_s": 85.43,
+   "tokens_per_turn": {
+    "input": 7228,
+    "cache_read": 85355,
+    "cache_write": 0,
+    "output": 994
+   },
+   "chapter_summaries": [
+    "Chapter steps 1\u201322, IGT 4\u201326 seconds after a restart, continuing an older attempt with an existing kit. Goal remains beat Minecraft safely. Immediate goals: obtain accessible pickaxe, replenish food, then iron/shield/buckets/portal. No death or damage this chapter. VITALS show health20, food18, armo",
+    "Chapter 2, steps23\u201344, IGT28\u201347s after restart. Goal remains beat Minecraft safely; immediate blockers are access to a pickaxe and working inventory controls, then iron/shield/buckets/flint/portal. No damage or death. Health reads20, latest food19, armor0; VITALS are labelled uncalibrated, so prefer",
+    "Chapter 3, steps45\u201365, IGT51\u201374s after restart. Goal remains beat Minecraft safely. Immediate blocker is accessing the existing wooden pickaxe and crafting/inventory controls, then iron, shield, buckets, flint, food and portal. No death or damage. Health reads20, food19, armor0; VITALS remain labell",
+    "Chapter 4, steps66\u201384, IGT74\u201391s after restart. Goal remains beat Minecraft safely. Immediate blocker remains an accessible pickaxe and working inventory/crafting controls, followed by iron, shield, buckets, flint, food and portal. No damage or death. Health reads20, food19, armor0; VITALS remain un"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "xhigh",
+   "decisions_per_igt_min": 57.8,
+   "think_wall_s_per_igt_min": 2967.6
+  },
+  "arbiter_tiers": {
+   "commander": 138
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-080253-direct2-i2/video.mp4",
+  "bytes": 18266402,
+  "fps_out": 4.0,
+  "frames": 1914,
+  "duplicates": 10,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 8,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.4,
+    0.592
+   ],
+   [
+    461.5,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

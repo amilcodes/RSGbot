@@ -1,0 +1,90 @@
+{
+ "id": "FULL_rsg_nether_rods_pearls",
+ "title": "Continue a run in the Nether with the kit: 12 ender pearls from warped-forest endermen, 7 blaze rods from under the fortress",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first). You are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer the goal (keep it for bartering if a bastion comes up). IN THIS ORDER: (1) tools: two stone pickaxes and a spare (wood from warped or crimson stems with the axe, a crafting table, sticks; heads from blackstone or cobblestone); (2) food to heal with (see below); only then (3) pearls and (4) rods. Never go to the fortress without a pickaxe and food. PEARLS: hunt endermen in warped forests (blue-green fungus, many endermen) instead of mining. Boat-trap one: set your boat on flat ground where it walks, look at its head so it comes for you, keep the boat between you; seated in the boat it cannot teleport: hit it until it dies. Or fight one alone with the shield up. Never look at an enderman's head unless you want it to come, and never take on two. RODS: approach the fortress from UNDER it, never along its bridges, roofs or open corridors (skeletons and wither skeletons shoot and hit there, and arrows knock you off edges; a wither skeleton's hit gives the wither effect on every difficulty: health drains and does not regenerate for ~10 s; blaze fireballs set the ground on fire). Find the blaze spawner's bearing with pie_scan, tunnel to below the fortress at a safe height (well above the lava sea at Y 31), get under the spawner, and mine up toward it from below, so you reach the spawner room through its floor with netherrack around you. Blazes spawn within a few blocks of the spawner: from a pocket under or beside it, open one block, fight the blaze that comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace cooks with stems or planks as fuel), or go back through your portal for Overworld animals. In the Overworld (after a death, or for food): at night wall yourself in (shelter) and wait_ticks until day; never keep chopping or mining while a mob hits you (fight it or shelter first). If you die you respawn without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld 43 64..66 -13..-12; Nether -11 84..86 8..9\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#102 saw: Still in the shallow stream at -215.3,61.9,59.7. Forward moves keep stopping after 3-6 ticks because the water trips the motor's ground/progress check. | why: This time I change the approach: sideways moves aren't checked. Facing yaw 165, a 'right' strafe goes toward bearing -105 (the portal direction), with jump t...\n#103 saw: Out of the water on the bank at -213.3,63,58.3. I'm looking up into leaves (pitch -50, a mistake). | why: Face bearing -105, level my view and sprint-jump. The open grass E seen earlier should let me make 20+ blocks.\n#104 saw: An oak trunk at -213,64,58 blocks the way E, with water to the right. | why: Chop through it with the axe: I need the logs anyway (sticks and planks for spare tools). Mine the log at head height and the one at feet, then walk on. EFFE...\n#105 saw: The upper log broke (the drop is just ahead); the stump below is a log too. The way E toward the open grass is clear past it. | why: Walk forward over the drop and continue at bearing -105. I'll skip the stump: the step is only 1 block and I can jump it.\n#106 saw: I got the log (hotbar 2 shows 2). The stump at -213,63,58 is still right ahead at feet level and is what blocks the move; it's targeted now. | why: The stump is the blocker, so mine it (another log), then sprint at bearing -100. The next frame should show real progress E.\n#107 saw: The stump top (oak_log at -213,63,58) is right below-ahead at around px 700/500. mine_target failed because the pitch had reset to level (targeting grass far... | why: Aim directly with mine_at on the stump, then level the view and sprint E. EFFECTS: oak_log +1, then movement.\n#108 saw: At -210.3,63,58.3; got 3 oak logs. A tree trunk ahead at bearing -100 blocks the way; open grass and a pond are to the right (bearing ~-75). | why: Go around the trunk on the open right side at bearing -75 for a few seconds, then turn back toward bearing -105. The next frame should show 10+ blocks of pro...\n\nPINNED NOTES: Kit done (IGT 330): 2 stone pickaxes (hotbar 3, 7), wooden pickaxe (8), stone axe (5), cobble 19, dirt 26, sticks 4, planks 3, log 1, table, iron_ore 1. Out of the pit at -227.5,65,53. Next: food, then the LIT portal at Overworld 43,64..66,-13 (bearing ~-104 from here; Nether side -11,84,8). Wolves near -220,67,98. Gravel: pond -177,61,127, bank -204,63,111. Avoid the trench maze at x-225..-232, z40-50.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter 3 summary. Sub-goal: finish rebuilding the kit in the Overworld, then food, then walk to the LIT nether portal at Overworld 43,64..66,-13..-12 (Nether side -11,84..86,8..9) and enter. No flint and steel or lava is needed. The GOAL order in the Nether: tools, food, then pearls (warped forest endermen, boat trap), then blaze rods (approach the fortress from below).\nWhat happened this chapter (IGT 228 to 318): at -227,65,54 (forest) I crafted planks, a table and sticks, then a wooden pickaxe at the table. I dug a staircase S from -227.5,65,54.8 down to Y62. The stairs skill stopped (no_progress) with the wooden pickaxe, so I mined the stone by hand-aimed mine_at and dropped into the pit. Drops collect only when you walk over them. The forward-move drop check refused 1-block steps down, but a back move (face the other way) works. I placed the crafting table at -228,61,57 (against granite, in the pit; I stand on floor Y60 at -228.7,60,57.3). I crafted a stone pickaxe and a stone axe, then tunnelled S at Y60 from z57 to z73 (16 blocks, the tunnel skill works well with the stone pickaxe, collects drops). That gave cobble 22, dirt +8, 1 iron_ore and andesite. I came back with retrace 16 and crafted a spare stone pickaxe, and was crafting 4 sticks from planks at the last step (then close the screen).\nInventory (approx): hotbar 1 dirt 23, 2 oak_log 1, 3 stone_pickaxe, 4 cobblestone 19, 5 stone_axe, 6 granite, 7 stone_pickaxe, 8 wooden_pickaxe, 9 planks ~3 (after the stick craft); main: sticks ~4 (wherever the shift-click put them), andesite, diorite, iron_ore 1. Health 20, food 18, NO food items. Time: day ~6350.\nNext: (1) mine the crafting table at -228,61,57 (stone axe or pickaxe; mine_target expect=crafting_table) and pick it up. (2) Climb out of the pit: it's ~5 deep (surface Y65). The pillar skill failed twice before. Use stairs dy=5 facing N (the staircase I dug comes down from the N side, from -227.5,65,54.8 S to Y62), or cut steps. (3) Food: look for animals on the surface (scan). Plains/open areas are better than this forest; a river is visible W of here. Kill 3-5 animals, cook in a furnace (8 cobble) with planks/log as fuel, or eat raw if needed. (4) Get ~30+ more cobble on the way if cheap (tunnel n=10 gives ~20). (5) Walk to the portal at 43,64,-13: about 270 blocks E and 70 N of here. Note the iron ore: 1 more could make flint and steel later (not needed now, the portal is lit).\nAvoid: the trench maze around -225..-232, z40-50 (old dug trenches; the forward drop check stalls there). mine_target expect= must name the TARGETED block (stone), not the drop (cobblestone): mismatch fails. Don't hand-mine stone. Don't go underground or fight at low health without food. When a zombie hits, fight at once with the axe (fight with mob=zombie). Old items at -318,16,100 are gone (despawned)."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE)."
+}

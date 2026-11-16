@@ -1,0 +1,1244 @@
+2026-10-27 10:50:58,414 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-27 10:50:59,082 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-284, 10, -93),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=15.0, pitch=47.3) eye=1.62 plane 1.00 -> 1.00 bbox=(288, 476, 544, 548) nearest=(478, 546)
+2026-10-27 10:51:04,434 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-284, 10, -93),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-75.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(672, 480, 744, 612) nearest=(696, 610)
+2026-10-27 10:51:09,434 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-284, 10, -93),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-75.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(672, 480, 744, 612) nearest=(696, 610)
+2026-10-27 10:51:14,519 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-284, 10, -93),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-75.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(672, 480, 744, 612) nearest=(696, 610)
+2026-10-27 10:51:20,663 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-284, 10, -93),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-75.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(672, 480, 744, 612) nearest=(696, 610)
+2026-10-27 10:51:25,757 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-284, 10, -93),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-75.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(672, 480, 744, 612) nearest=(696, 610)
+2026-10-27 10:51:31,109 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-284, 10, -93),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-75.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(672, 480, 744, 612) nearest=(696, 610)
+2026-10-27 10:51:32,872 INFO root: Loaded checkpoint sucessfully
+2026-10-27 10:51:32,993 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-27 10:51:33,061 INFO root: Computing image embeddings for the provided image...
+2026-10-27 10:51:35,144 INFO root: Image embeddings computed.
+2026-10-27 10:51:41,601 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(500, 560, 568, 612) nearest=(536, 610)
+2026-10-27 10:51:46,708 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-284, 10, -93),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-30.0, pitch=45.0) eye=1.62 plane 1.00 -> 1.00 bbox=(568, 448, 636, 504) nearest=(610, 502)
+2026-10-27 10:51:51,763 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-54.3, pitch=60.3) eye=1.62 plane 1.00 -> -1.11 bbox=(608, 284, 680, 416) nearest=(646, 414)
+2026-10-27 10:51:56,912 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-54.3, pitch=60.3) eye=1.62 plane 1.00 -> -1.11 bbox=(608, 284, 680, 416) nearest=(646, 414)
+2026-10-27 10:52:02,044 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-54.3, pitch=60.3) eye=1.62 plane 1.00 -> -1.11 bbox=(608, 284, 680, 416) nearest=(646, 414)
+2026-10-27 10:52:07,170 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-54.3, pitch=60.3) eye=1.62 plane 1.00 -> -1.11 bbox=(608, 284, 680, 416) nearest=(646, 414)
+2026-10-27 10:52:12,202 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=-54.3, pitch=60.3) eye=1.62 plane 1.00 -> -1.11 bbox=(608, 284, 680, 416) nearest=(646, 414)
+2026-10-27 10:52:23,547 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(880, 644, 1012, 720) nearest=(946, 718)
+2026-10-27 10:52:28,551 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=180.0, pitch=60.3) eye=1.62 plane 1.00 -> 1.00 bbox=(880, 644, 1012, 720) nearest=(946, 718)
+2026-10-27 10:52:33,629 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.598, y=13.0, z=-95.3) facing=Facing(yaw=180.0, pitch=60.3) eye=1.62 plane 1.00 -> 1.00 bbox=(880, 644, 1012, 720) nearest=(946, 718)
+2026-10-27 10:52:58,915 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.598, y=13.0, z=-97.299) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(616, 192, 680, 232) nearest=(648, 230)
+2026-10-27 10:54:38,160 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.495, y=11.0, z=-95.729) facing=Facing(yaw=0.4, pitch=30.0) eye=1.62 plane 1.00 -> 0.89 bbox=(480, 344, 508, 368) nearest=(490, 366)
+2026-10-27 10:54:43,243 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.495, y=11.0, z=-95.709) facing=Facing(yaw=0.4, pitch=30.0) eye=1.62 plane 1.00 -> 0.89 bbox=(480, 344, 508, 368) nearest=(490, 366)
+2026-10-27 10:54:48,265 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.495, y=11.0, z=-95.699) facing=Facing(yaw=-29.6, pitch=15.0) eye=1.62 plane 1.00 -> -0.11 bbox=(808, 376, 1136, 428) nearest=(1078, 426)
+2026-10-27 10:54:53,369 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.495, y=11.0, z=-95.699) facing=Facing(yaw=-29.6, pitch=15.0) eye=1.62 plane 1.00 -> -0.11 bbox=(808, 376, 1136, 428) nearest=(1078, 426)
+2026-10-27 10:54:58,379 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.495, y=11.0, z=-95.693) facing=Facing(yaw=-64.5, pitch=20.0) eye=1.62 plane 1.00 -> 1.00 bbox=(760, 388, 796, 424) nearest=(766, 422)
+2026-10-27 10:55:03,398 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.495, y=11.0, z=-95.693) facing=Facing(yaw=-64.5, pitch=20.0) eye=1.62 plane 1.00 -> 1.00 bbox=(760, 388, 796, 424) nearest=(766, 422)
+2026-10-27 10:55:08,514 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.495, y=11.0, z=-95.693) facing=Facing(yaw=-64.5, pitch=20.0) eye=1.62 plane 1.00 -> 1.00 bbox=(760, 388, 796, 424) nearest=(766, 422)
+2026-10-27 10:55:13,556 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.495, y=11.0, z=-95.69) facing=Facing(yaw=25.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(308, 420, 368, 432) nearest=(338, 430)
+2026-10-27 10:55:18,704 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-282, 11, -95),) feet=Vec3(x=-282.495, y=11.0, z=-95.69) facing=Facing(yaw=25.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(308, 420, 368, 432) nearest=(338, 430)
+2026-10-27 10:55:23,756 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-285, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=Facing(yaw=25.0, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 380, 720) nearest=(178, 718)
+2026-10-27 10:55:28,877 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-285, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=Facing(yaw=25.0, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 380, 720) nearest=(178, 718)
+2026-10-27 10:55:33,988 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 456, 720) nearest=(198, 718)
+2026-10-27 10:55:39,053 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=Facing(yaw=13.6, pitch=38.4) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 456, 720) nearest=(198, 718)
+2026-10-27 10:55:44,153 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=Facing(yaw=13.6, pitch=38.4) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 456, 720) nearest=(198, 718)
+2026-10-27 10:55:49,283 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=Facing(yaw=13.6, pitch=38.4) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 456, 720) nearest=(198, 718)
+2026-10-27 10:55:54,364 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=Facing(yaw=13.6, pitch=38.4) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 456, 720) nearest=(198, 718)
+2026-10-27 10:55:59,378 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=Facing(yaw=13.6, pitch=38.4) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 456, 720) nearest=(198, 718)
+2026-10-27 10:56:04,480 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=Facing(yaw=13.6, pitch=38.4) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 456, 720) nearest=(198, 718)
+2026-10-27 10:56:09,535 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-95.067) facing=Facing(yaw=13.6, pitch=38.4) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 456, 720) nearest=(198, 718)
+2026-10-27 10:56:14,615 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.525, y=11.53584, z=-95.786) facing=Facing(yaw=13.6, pitch=38.4) eye=1.62 plane 1.00 -> 0.35 bbox=(472, 424, 504, 432) nearest=(488, 430)
+2026-10-27 10:56:19,691 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.525, y=11.53584, z=-95.786) facing=Facing(yaw=13.6, pitch=38.4) eye=1.62 plane 1.00 -> 0.35 bbox=(472, 424, 504, 432) nearest=(488, 430)
+2026-10-27 10:56:24,800 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.525, y=11.53584, z=-95.786) facing=Facing(yaw=13.6, pitch=38.4) eye=1.62 plane 1.00 -> 0.35 bbox=(472, 424, 504, 432) nearest=(488, 430)
+2026-10-27 10:56:29,933 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.525, y=11.53584, z=-95.786) facing=Facing(yaw=13.6, pitch=38.4) eye=1.62 plane 1.00 -> 0.35 bbox=(472, 424, 504, 432) nearest=(488, 430)
+2026-10-27 10:56:35,102 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.525, y=11.53584, z=-95.786) facing=Facing(yaw=13.6, pitch=38.4) eye=1.62 plane 1.00 -> 0.35 bbox=(472, 424, 504, 432) nearest=(488, 430)
+2026-10-27 10:56:40,248 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.525, y=11.53584, z=-95.786) facing=Facing(yaw=13.6, pitch=38.4) eye=1.62 plane 1.00 -> 0.35 bbox=(472, 424, 504, 432) nearest=(488, 430)
+2026-10-27 10:56:45,347 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.525, y=11.53584, z=-95.786) facing=Facing(yaw=13.6, pitch=38.4) eye=1.62 plane 1.00 -> 0.35 bbox=(472, 424, 504, 432) nearest=(488, 430)
+2026-10-27 10:56:50,427 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.525, y=11.53584, z=-95.786) facing=Facing(yaw=13.6, pitch=38.4) eye=1.62 plane 1.00 -> 0.35 bbox=(472, 424, 504, 432) nearest=(488, 430)
+2026-10-27 10:56:55,510 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.525, y=11.53584, z=-95.786) facing=Facing(yaw=13.6, pitch=38.4) eye=1.62 plane 1.00 -> 0.35 bbox=(472, 424, 504, 432) nearest=(488, 430)
+2026-10-27 10:58:00,107 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-284, 10, -92),) feet=Vec3(x=-282.426, y=11.0, z=-98.795) facing=Facing(yaw=15.1, pitch=17.7) eye=1.62 plane 1.00 -> 1.00 bbox=(624, 384, 648, 456) nearest=(646, 454)
+2026-10-27 10:58:05,211 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-284, 11, -97),) feet=Vec3(x=-282.426, y=11.0, z=-98.795) facing=Facing(yaw=15.1, pitch=17.7) eye=1.62 plane 1.00 -> 0.89 bbox=(624, 384, 648, 456) nearest=(646, 454)
+2026-10-27 10:58:57,929 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=17.7) eye=1.27 plane 1.00 -> 1.00 bbox=(528, 500, 548, 540) nearest=(534, 538)
+2026-10-27 10:59:02,933 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-284, 11, -97),) feet=Vec3(x=-282.426, y=11.0, z=-95.364) facing=Facing(yaw=0.0, pitch=17.7) eye=1.27 plane 1.00 -> 1.00 bbox=(368, 360, 468, 432) nearest=(398, 430)
+2026-10-27 10:59:08,037 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-284, 11, -97),) feet=Vec3(x=-282.426, y=11.0, z=-95.364) facing=Facing(yaw=0.0, pitch=17.7) eye=1.27 plane 1.00 -> 1.00 bbox=(368, 360, 468, 432) nearest=(398, 430)
+2026-10-27 10:59:13,143 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-284, 11, -97),) feet=Vec3(x=-282.426, y=11.0, z=-95.364) facing=Facing(yaw=0.0, pitch=17.7) eye=1.27 plane 1.00 -> 1.00 bbox=(368, 360, 468, 432) nearest=(398, 430)
+2026-10-27 10:59:18,286 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-280, 11, -93),) feet=Vec3(x=-282.426, y=11.0, z=-95.364) facing=Facing(yaw=-42.2, pitch=17.9) eye=1.27 plane 1.00 -> 1.00 bbox=(608, 332, 668, 392) nearest=(614, 390)
+2026-10-27 10:59:23,411 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-280, 11, -93),) feet=Vec3(x=-282.426, y=11.0, z=-95.364) facing=Facing(yaw=-42.2, pitch=17.9) eye=1.27 plane 1.00 -> 1.00 bbox=(608, 332, 668, 392) nearest=(614, 390)
+2026-10-27 10:59:28,496 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-280, 11, -93),) feet=Vec3(x=-282.426, y=12.0, z=-94.703) facing=Facing(yaw=0.0, pitch=17.9) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 484, 720) nearest=(198, 718)
+2026-10-27 10:59:33,569 INFO rsg.perception.detector.sources: lava plane: cells=8 first=((-284, 10, -91),) feet=Vec3(x=-282.426, y=12.0, z=-94.703) facing=Facing(yaw=18.0, pitch=37.8) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 504, 720) nearest=(198, 718)
+2026-10-27 10:59:38,582 INFO rsg.perception.detector.sources: lava plane: cells=8 first=((-284, 10, -91),) feet=Vec3(x=-282.426, y=12.0, z=-94.703) facing=Facing(yaw=18.0, pitch=37.8) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 504, 720) nearest=(198, 718)
+2026-10-27 10:59:54,080 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.426, y=11.76637, z=-95.359) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(880, 672, 936, 720) nearest=(902, 718)
+2026-10-27 11:00:32,564 INFO rsg.perception.detector.sources: lava plane: cells=8 first=((-284, 10, -91),) feet=Vec3(x=-282.426, y=11.0, z=-98.63) facing=Facing(yaw=15.1, pitch=6.3) eye=1.62 plane 1.00 -> 0.89 bbox=(628, 312, 660, 416) nearest=(654, 414)
+2026-10-27 11:00:37,575 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-284, 12, -97),) feet=Vec3(x=-282.426, y=11.0, z=-98.63) facing=Facing(yaw=15.1, pitch=6.3) eye=1.62 plane 1.00 -> 1.00 bbox=(628, 312, 660, 416) nearest=(654, 414)
+2026-10-27 11:00:42,645 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-284, 12, -97),) feet=Vec3(x=-282.426, y=11.0, z=-98.63) facing=Facing(yaw=15.1, pitch=6.3) eye=1.62 plane 1.00 -> 1.00 bbox=(628, 312, 660, 416) nearest=(654, 414)
+2026-10-27 11:00:47,685 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-284, 12, -97),) feet=Vec3(x=-282.426, y=11.0, z=-98.63) facing=Facing(yaw=15.1, pitch=6.3) eye=1.62 plane 1.00 -> 1.00 bbox=(628, 312, 660, 416) nearest=(654, 414)
+2026-10-27 11:01:37,302 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=9.9) eye=1.27 plane 1.00 -> 1.00 bbox=(700, 368, 736, 380) nearest=(718, 378)
+2026-10-27 11:01:42,342 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-284, 12, -97),) feet=Vec3(x=-282.426, y=12.0, z=-94.756) facing=Facing(yaw=0.0, pitch=9.9) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 468, 720) nearest=(196, 718)
+2026-10-27 11:01:47,486 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((-286, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.756) facing=Facing(yaw=38.7, pitch=32.3) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 584, 116, 720) nearest=(12, 718)
+2026-10-27 11:01:52,537 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((-286, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.756) facing=Facing(yaw=38.7, pitch=32.3) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 584, 116, 720) nearest=(12, 718)
+2026-10-27 11:01:57,644 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((-286, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.756) facing=Facing(yaw=180.0, pitch=32.4) eye=1.62 plane 1.00 -> 1.00 bbox=(880, 672, 1040, 720) nearest=(960, 718)
+2026-10-27 11:02:31,981 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((-286, 10, -92),) feet=Vec3(x=-282.426, y=11.0, z=-98.184) facing=Facing(yaw=22.9, pitch=-24.6) eye=1.62 plane 1.00 -> 1.00 bbox=(604, 292, 652, 416) nearest=(618, 414)
+2026-10-27 11:02:37,006 INFO rsg.perception.detector.sources: lava plane: cells=11 first=((-284, 13, -97),) feet=Vec3(x=-282.426, y=11.0, z=-98.184) facing=Facing(yaw=22.9, pitch=-24.6) eye=1.62 plane 1.00 -> 1.00 bbox=(604, 292, 652, 416) nearest=(618, 414)
+2026-10-27 11:02:42,025 INFO rsg.perception.detector.sources: lava plane: cells=11 first=((-284, 13, -97),) feet=Vec3(x=-282.426, y=11.0, z=-98.184) facing=Facing(yaw=22.9, pitch=-24.6) eye=1.62 plane 1.00 -> 1.00 bbox=(604, 292, 652, 416) nearest=(618, 414)
+2026-10-27 11:02:47,133 INFO rsg.perception.detector.sources: lava plane: cells=11 first=((-284, 13, -97),) feet=Vec3(x=-282.426, y=11.0, z=-98.184) facing=Facing(yaw=3.0, pitch=-38.5) eye=1.62 plane 1.00 -> 1.00 bbox=(688, 344, 748, 480) nearest=(710, 478)
+2026-10-27 11:02:52,210 INFO rsg.perception.detector.sources: lava plane: cells=11 first=((-284, 13, -97),) feet=Vec3(x=-282.426, y=11.0, z=-98.184) facing=Facing(yaw=3.0, pitch=-38.5) eye=1.62 plane 1.00 -> 1.00 bbox=(688, 344, 748, 480) nearest=(710, 478)
+2026-10-27 11:02:57,289 INFO rsg.perception.detector.sources: lava plane: cells=11 first=((-284, 13, -97),) feet=Vec3(x=-282.426, y=11.0, z=-98.184) facing=Facing(yaw=-14.0, pitch=-27.6) eye=1.62 plane 1.00 -> 1.00 bbox=(760, 268, 836, 424) nearest=(794, 422)
+2026-10-27 11:03:37,674 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.426, y=11.0, z=-96.383) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(704, 252, 756, 268) nearest=(728, 266)
+2026-10-27 11:03:42,701 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.16611, z=-95.905) facing=Facing(yaw=0.0, pitch=10.1) eye=1.27 plane 1.00 -> 1.00 bbox=(544, 604, 572, 612) nearest=(558, 610)
+2026-10-27 11:03:47,747 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-284, 10, -93),) feet=Vec3(x=-282.426, y=12.24919, z=-95.832) facing=Facing(yaw=14.8, pitch=34.7) eye=1.27 plane 1.00 -> -0.36 bbox=(508, 476, 540, 532) nearest=(534, 530)
+2026-10-27 11:03:52,774 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-284, 10, -92),) feet=Vec3(x=-282.426, y=12.2522, z=-95.766) facing=Facing(yaw=14.8, pitch=34.7) eye=1.27 plane 1.00 -> -0.36 bbox=(508, 476, 540, 532) nearest=(534, 530)
+2026-10-27 11:03:57,779 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=11.0, z=-95.3) facing=Facing(yaw=0.0, pitch=34.7) eye=1.27 plane 1.00 -> 1.00 bbox=(292, 284, 460, 364) nearest=(408, 362)
+2026-10-27 11:04:02,913 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.829) facing=Facing(yaw=0.0, pitch=34.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 544, 720) nearest=(198, 718)
+2026-10-27 11:04:08,068 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.829) facing=Facing(yaw=0.0, pitch=34.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 544, 720) nearest=(198, 718)
+2026-10-27 11:04:13,077 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.829) facing=Facing(yaw=0.0, pitch=34.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 544, 720) nearest=(198, 718)
+2026-10-27 11:04:18,224 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.829) facing=Facing(yaw=0.0, pitch=34.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 544, 720) nearest=(198, 718)
+2026-10-27 11:04:23,232 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.829) facing=Facing(yaw=0.0, pitch=34.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 544, 720) nearest=(198, 718)
+2026-10-27 11:04:28,371 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.829) facing=Facing(yaw=0.0, pitch=34.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 544, 720) nearest=(198, 718)
+2026-10-27 11:04:33,425 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-94.829) facing=Facing(yaw=180.0, pitch=34.7) eye=1.62 plane 1.00 -> 1.00 bbox=(880, 644, 1280, 720) nearest=(1080, 718)
+2026-10-27 11:06:13,106 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=11.0, z=-98.258) facing=Facing(yaw=152.5, pitch=46.4) eye=1.62 plane 1.00 -> 1.00 bbox=(600, 252, 676, 384) nearest=(642, 382)
+2026-10-27 11:06:18,150 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-284, 11, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.258) facing=Facing(yaw=152.5, pitch=46.4) eye=1.62 plane 1.00 -> 0.89 bbox=(600, 252, 676, 384) nearest=(642, 382)
+2026-10-27 11:06:23,285 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-284, 11, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.258) facing=Facing(yaw=171.0, pitch=50.4) eye=1.62 plane 1.00 -> 0.89 bbox=(528, 232, 608, 412) nearest=(574, 410)
+2026-10-27 11:06:48,212 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.426, y=11.0, z=-96.456) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(704, 252, 748, 264) nearest=(726, 262)
+2026-10-27 11:06:53,335 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.16611, z=-95.983) facing=Facing(yaw=0.0, pitch=36.5) eye=1.27 plane 1.00 -> -0.28 bbox=(620, 296, 756, 384) nearest=(686, 382)
+2026-10-27 11:06:58,431 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-95.23) facing=Facing(yaw=0.0, pitch=36.5) eye=1.27 plane 1.00 -> -0.11 bbox=(376, 456, 560, 592) nearest=(524, 590)
+2026-10-27 11:07:03,510 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-95.23) facing=Facing(yaw=0.0, pitch=36.5) eye=1.27 plane 1.00 -> -0.11 bbox=(376, 456, 560, 592) nearest=(524, 590)
+2026-10-27 11:07:08,565 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-285, 10, -93),) feet=Vec3(x=-282.426, y=12.0, z=-95.23) facing=Facing(yaw=38.7, pitch=31.1) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 532, 396, 720) nearest=(198, 718)
+2026-10-27 11:07:13,704 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((-286, 10, -93),) feet=Vec3(x=-282.426, y=12.0, z=-95.23) facing=Facing(yaw=38.7, pitch=31.1) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 532, 396, 720) nearest=(198, 718)
+2026-10-27 11:08:00,133 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((-286, 10, -93),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=132.0, pitch=23.0) eye=1.62 plane 1.00 -> 1.00 bbox=(612, 200, 780, 440) nearest=(622, 438)
+2026-10-27 11:08:05,139 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=-156.0, pitch=6.9) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 492, 368, 720) nearest=(80, 718)
+2026-10-27 11:08:10,139 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=-156.0, pitch=6.9) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 388, 432) nearest=(188, 430)
+2026-10-27 11:08:15,203 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=-156.0, pitch=6.9) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 492, 368, 720) nearest=(80, 718)
+2026-10-27 11:08:20,287 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=-156.0, pitch=6.9) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 492, 368, 720) nearest=(80, 718)
+2026-10-27 11:08:25,316 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=169.0, pitch=-20.1) eye=1.62 plane 1.00 -> 1.00 bbox=(308, 456, 588, 720) nearest=(352, 718)
+2026-10-27 11:08:30,339 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=169.0, pitch=-20.1) eye=1.62 plane 1.00 -> 1.00 bbox=(308, 456, 588, 720) nearest=(352, 718)
+2026-10-27 11:08:35,342 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=169.0, pitch=-20.1) eye=1.62 plane 1.00 -> 1.00 bbox=(308, 456, 588, 720) nearest=(352, 718)
+2026-10-27 11:08:40,484 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=169.0, pitch=-20.1) eye=1.62 plane 1.00 -> 1.00 bbox=(308, 456, 588, 720) nearest=(352, 718)
+2026-10-27 11:08:45,485 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=169.0, pitch=-20.1) eye=1.62 plane 1.00 -> 1.00 bbox=(308, 456, 588, 720) nearest=(352, 718)
+2026-10-27 11:08:50,614 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(404, 492, 472, 544) nearest=(424, 542)
+2026-10-27 11:08:55,700 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=175.0, pitch=15.9) eye=1.62 plane 1.00 -> 1.00 bbox=(404, 492, 472, 544) nearest=(424, 542)
+2026-10-27 11:09:00,758 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=175.0, pitch=15.9) eye=1.62 plane 1.00 -> 1.00 bbox=(404, 492, 472, 544) nearest=(424, 542)
+2026-10-27 11:09:05,901 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-98.577) facing=Facing(yaw=172.0, pitch=5.0) eye=1.62 plane 1.00 -> 1.00 bbox=(392, 456, 560, 612) nearest=(410, 610)
+2026-10-27 11:10:38,401 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=9.9) eye=1.27 plane 1.00 -> 1.00 bbox=(560, 556, 568, 588) nearest=(562, 586)
+2026-10-27 11:10:43,521 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-95.32) facing=Facing(yaw=25.0, pitch=33.9) eye=1.27 plane 1.00 -> 1.00 bbox=(44, 508, 120, 528) nearest=(94, 526)
+2026-10-27 11:10:48,531 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((-284, 12, -100),) feet=Vec3(x=-282.426, y=11.0, z=-95.32) facing=Facing(yaw=25.0, pitch=33.9) eye=1.27 plane 1.00 -> 1.00 bbox=(44, 508, 120, 528) nearest=(94, 526)
+2026-10-27 11:10:53,624 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((-281, 11, -94),) feet=Vec3(x=-282.426, y=11.0, z=-95.32) facing=Facing(yaw=-50.4, pitch=21.5) eye=1.27 plane 1.00 -> 0.89 bbox=(628, 316, 700, 384) nearest=(630, 382)
+2026-10-27 11:10:58,677 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((-281, 11, -94),) feet=Vec3(x=-282.426, y=11.0, z=-95.32) facing=Facing(yaw=-50.4, pitch=21.5) eye=1.27 plane 1.00 -> 0.89 bbox=(628, 316, 700, 384) nearest=(630, 382)
+2026-10-27 11:11:03,775 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((-281, 11, -94),) feet=Vec3(x=-282.426, y=11.0, z=-95.32) facing=Facing(yaw=-50.4, pitch=21.5) eye=1.27 plane 1.00 -> 0.89 bbox=(628, 316, 700, 384) nearest=(630, 382)
+2026-10-27 11:11:08,850 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((-281, 11, -94),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=0.0, pitch=1.5) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 520, 440, 720) nearest=(198, 718)
+2026-10-27 11:11:13,883 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((-281, 11, -94),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=0.0, pitch=1.5) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 520, 440, 720) nearest=(198, 718)
+2026-10-27 11:11:18,996 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((-285, 10, -93),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=29.5, pitch=38.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 480, 720) nearest=(198, 718)
+2026-10-27 11:11:24,062 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-287, 10, -91),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=41.2, pitch=22.8) eye=1.27 plane 1.00 -> 1.00 bbox=(188, 684, 212, 720) nearest=(194, 718)
+2026-10-27 11:11:29,110 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-287, 10, -91),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=41.2, pitch=22.8) eye=1.27 plane 1.00 -> 1.00 bbox=(188, 684, 212, 720) nearest=(194, 718)
+2026-10-27 11:11:34,183 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=9.0, pitch=41.6) eye=1.27 plane 1.00 -> -0.11 bbox=(0, 480, 536, 704) nearest=(16, 702)
+2026-10-27 11:11:39,311 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-283, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=9.0, pitch=41.6) eye=1.27 plane 1.00 -> -0.11 bbox=(0, 480, 536, 704) nearest=(16, 702)
+2026-10-27 11:11:44,356 INFO rsg.perception.detector.sources: lava plane: cells=18 first=((-281, 11, -95),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=-74.9, pitch=40.2) eye=1.27 plane 1.00 -> 1.00 bbox=(864, 464, 1096, 720) nearest=(1056, 718)
+2026-10-27 11:11:49,421 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-276, 13, -95),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=-81.5, pitch=-3.3) eye=1.27 plane 1.00 -> 1.00 bbox=(880, 672, 920, 720) nearest=(900, 718)
+2026-10-27 11:11:54,517 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-276, 13, -95),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=-81.5, pitch=-3.3) eye=1.27 plane 1.00 -> 1.00 bbox=(880, 672, 920, 720) nearest=(900, 718)
+2026-10-27 11:11:59,538 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-276, 13, -95),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=-81.5, pitch=-3.3) eye=1.27 plane 1.00 -> 1.00 bbox=(880, 672, 920, 720) nearest=(900, 718)
+2026-10-27 11:12:04,551 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-276, 13, -95),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=-81.5, pitch=-3.3) eye=1.27 plane 1.00 -> 1.00 bbox=(624, 320, 812, 612) nearest=(718, 610)
+2026-10-27 11:12:09,701 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-276, 13, -95),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=-81.5, pitch=-3.3) eye=1.27 plane 1.00 -> 1.00 bbox=(624, 320, 812, 612) nearest=(718, 610)
+2026-10-27 11:12:14,811 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-284, 10, -91),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=8.1, pitch=29.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 524, 720) nearest=(198, 718)
+2026-10-27 11:12:19,865 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-284, 10, -91),) feet=Vec3(x=-282.426, y=12.0, z=-95.04) facing=Facing(yaw=8.1, pitch=29.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 524, 720) nearest=(198, 718)
+2026-10-27 11:14:39,241 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-284, 10, -91),) feet=Vec3(x=-282.426, y=12.0, z=-98.455) facing=Facing(yaw=135.0, pitch=22.0) eye=1.62 plane 1.00 -> -0.11 bbox=(632, 212, 768, 428) nearest=(640, 426)
+2026-10-27 11:14:44,273 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-284, 13, -100),) feet=Vec3(x=-282.426, y=12.0, z=-98.455) facing=Facing(yaw=174.0, pitch=32.1) eye=1.62 plane 1.00 -> -0.11 bbox=(348, 120, 576, 420) nearest=(486, 418)
+2026-10-27 11:16:04,919 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=147.7, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(336, 684, 372, 712) nearest=(350, 710)
+2026-10-27 11:16:09,946 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-284, 13, -100),) feet=Vec3(x=-282.426, y=13.0, z=-98.455) facing=Facing(yaw=147.7, pitch=90.0) eye=1.62 plane 1.00 -> 0.89 bbox=(328, 684, 380, 712) nearest=(334, 710)
+2026-10-27 11:16:57,217 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-284, 13, -100),) feet=Vec3(x=-282.426, y=13.0, z=-98.455) facing=Facing(yaw=0.0, pitch=26.8) eye=1.62 plane 1.00 -> 0.89 bbox=(624, 372, 692, 404) nearest=(658, 402)
+2026-10-27 11:17:02,217 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-284, 13, -100),) feet=Vec3(x=-282.426, y=12.76637, z=-97.298) facing=Facing(yaw=0.0, pitch=21.9) eye=1.62 plane 1.00 -> -0.88 bbox=(624, 388, 692, 424) nearest=(658, 422)
+2026-10-27 11:17:13,424 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=21.9) eye=1.27 plane 1.00 -> 1.00 bbox=(692, 336, 760, 380) nearest=(724, 378)
+2026-10-27 11:17:20,269 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=21.9) eye=1.27 plane 1.00 -> 1.00 bbox=(528, 524, 568, 604) nearest=(548, 602)
+2026-10-27 11:17:25,388 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-284, 13, -100),) feet=Vec3(x=-282.426, y=11.0, z=-95.338) facing=Facing(yaw=0.0, pitch=21.9) eye=1.27 plane 1.00 -> 0.89 bbox=(376, 420, 400, 432) nearest=(382, 430)
+2026-10-27 11:17:30,455 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-284, 13, -100),) feet=Vec3(x=-282.426, y=12.0, z=-95.121) facing=Facing(yaw=0.0, pitch=21.9) eye=1.27 plane 1.00 -> 1.00 bbox=(12, 472, 540, 720) nearest=(338, 718)
+2026-10-27 11:17:35,490 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-284, 13, -100),) feet=Vec3(x=-282.426, y=12.0, z=-95.121) facing=Facing(yaw=0.0, pitch=21.9) eye=1.27 plane 1.00 -> 1.00 bbox=(12, 472, 540, 720) nearest=(338, 718)
+2026-10-27 11:17:40,581 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-286, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-95.121) facing=Facing(yaw=32.5, pitch=26.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 520, 332, 720) nearest=(138, 718)
+2026-10-27 11:17:45,590 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-286, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-95.121) facing=Facing(yaw=32.5, pitch=26.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 520, 332, 720) nearest=(138, 718)
+2026-10-27 11:17:50,666 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-286, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-95.121) facing=Facing(yaw=32.5, pitch=26.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 520, 332, 720) nearest=(138, 718)
+2026-10-27 11:17:55,674 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-286, 10, -92),) feet=Vec3(x=-282.426, y=12.0, z=-95.121) facing=Facing(yaw=32.5, pitch=26.7) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 520, 332, 720) nearest=(138, 718)
+2026-10-27 11:18:00,782 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-286, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-94.69) facing=Facing(yaw=32.5, pitch=26.7) eye=1.27 plane 1.00 -> 1.00 bbox=(108, 664, 236, 720) nearest=(162, 718)
+2026-10-27 11:18:05,924 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-284, 10, -93),) feet=Vec3(x=-282.7, y=12.0, z=-94.69) facing=Facing(yaw=23.4, pitch=46.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 432, 720) nearest=(198, 718)
+2026-10-27 11:18:11,038 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-284, 10, -93),) feet=Vec3(x=-282.7, y=12.0, z=-94.69) facing=Facing(yaw=23.4, pitch=46.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 432, 720) nearest=(198, 718)
+2026-10-27 11:18:16,154 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-284, 10, -93),) feet=Vec3(x=-282.7, y=12.0, z=-94.69) facing=Facing(yaw=23.4, pitch=46.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 432, 720) nearest=(198, 718)
+2026-10-27 11:18:21,247 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.7, y=12.0, z=-94.69) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(776, 292, 1280, 720) nearest=(1132, 718)
+2026-10-27 11:18:26,407 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(52, 456, 708, 720) nearest=(224, 718)
+2026-10-27 11:18:31,424 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-283, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-92.645) facing=Facing(yaw=180.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 456, 628, 720) nearest=(198, 718)
+2026-10-27 11:18:36,510 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-283, 10, -92),) feet=Vec3(x=-282.7, y=12.0, z=-92.639) facing=Facing(yaw=180.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 456, 704, 720) nearest=(198, 718)
+2026-10-27 11:18:41,619 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-286, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.636) facing=Facing(yaw=52.0, pitch=36.9) eye=1.27 plane 1.00 -> 1.00 bbox=(444, 280, 948, 720) nearest=(914, 718)
+2026-10-27 11:18:46,669 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-287, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.636) facing=Facing(yaw=52.0, pitch=36.9) eye=1.27 plane 1.00 -> 1.00 bbox=(444, 280, 948, 720) nearest=(914, 718)
+2026-10-27 11:18:51,713 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-287, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.636) facing=Facing(yaw=52.0, pitch=36.9) eye=1.27 plane 1.00 -> 1.00 bbox=(444, 280, 948, 720) nearest=(914, 718)
+2026-10-27 11:19:09,538 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.7, y=12.0, z=-95.222) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(880, 680, 976, 720) nearest=(928, 718)
+2026-10-27 11:20:30,379 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-287, 10, -91),) feet=Vec3(x=-282.7, y=13.0, z=-98.624) facing=Facing(yaw=90.0, pitch=1.9) eye=1.27 plane 1.00 -> -2.11 bbox=(104, 0, 968, 572) nearest=(538, 570)
+2026-10-27 11:20:35,422 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-284, 14, -99),) feet=Vec3(x=-282.7, y=13.0, z=-98.624) facing=Facing(yaw=90.0, pitch=1.9) eye=1.27 plane 1.00 -> -2.11 bbox=(104, 0, 968, 572) nearest=(538, 570)
+2026-10-27 11:21:33,351 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.7, y=13.0, z=-97.851) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(656, 456, 664, 472) nearest=(660, 470)
+2026-10-27 11:21:38,407 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-284, 14, -99),) feet=Vec3(x=-282.7, y=13.0, z=-97.851) facing=Facing(yaw=0.0, pitch=10.0) eye=1.62 plane 1.00 -> -0.11 bbox=(656, 456, 664, 472) nearest=(660, 470)
+2026-10-27 11:22:20,712 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.7, y=11.0, z=-95.416) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(260, 492, 440, 620) nearest=(302, 618)
+2026-10-27 11:22:25,734 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-284, 14, -99),) feet=Vec3(x=-282.7, y=11.0, z=-95.3) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 0.89 bbox=(120, 508, 140, 516) nearest=(128, 514)
+2026-10-27 11:22:30,735 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-284, 14, -99),) feet=Vec3(x=-282.7, y=11.0, z=-95.3) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 0.89 bbox=(120, 508, 140, 516) nearest=(128, 514)
+2026-10-27 11:22:35,793 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-284, 14, -99),) feet=Vec3(x=-282.7, y=12.0, z=-95.04) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 460, 720) nearest=(198, 718)
+2026-10-27 11:22:40,842 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-284, 14, -99),) feet=Vec3(x=-282.7, y=12.0, z=-95.04) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 460, 720) nearest=(198, 718)
+2026-10-27 11:22:45,922 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-284, 14, -99),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(740, 460, 1144, 720) nearest=(970, 718)
+2026-10-27 11:22:51,041 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-284, 14, -99),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=61.9, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(880, 624, 980, 720) nearest=(930, 718)
+2026-10-27 11:22:56,046 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-287, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=61.9, pitch=33.0) eye=1.27 plane 1.00 -> 1.00 bbox=(488, 300, 916, 720) nearest=(898, 718)
+2026-10-27 11:23:01,154 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-287, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=61.9, pitch=33.0) eye=1.27 plane 1.00 -> 1.00 bbox=(488, 300, 916, 720) nearest=(898, 718)
+2026-10-27 11:23:06,265 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=61.9, pitch=33.0) eye=1.27 plane 1.00 -> 1.00 bbox=(488, 300, 916, 720) nearest=(898, 718)
+2026-10-27 11:23:11,357 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=61.9, pitch=33.0) eye=1.27 plane 1.00 -> 1.00 bbox=(488, 300, 916, 720) nearest=(898, 718)
+2026-10-27 11:23:28,499 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.7, y=12.0, z=-95.04) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(788, 460, 1036, 720) nearest=(972, 718)
+2026-10-27 11:23:37,298 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.7, y=12.0, z=-95.04) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 492, 464, 720) nearest=(188, 718)
+2026-10-27 11:23:47,914 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=11.0, z=-96.431) facing=Facing(yaw=0.0, pitch=90.0) eye=1.62 plane 1.00 -> 0.89 bbox=(532, 112, 540, 132) nearest=(538, 130)
+2026-10-27 11:23:52,937 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=13.0, z=-96.621) facing=Facing(yaw=0.0, pitch=90.0) eye=1.62 plane 1.00 -> 0.89 bbox=(556, 168, 572, 200) nearest=(570, 198)
+2026-10-27 11:23:57,980 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=13.0, z=-96.621) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(552, 592, 564, 612) nearest=(556, 610)
+2026-10-27 11:28:51,049 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=26.8) eye=1.62 plane 1.00 -> 1.00 bbox=(512, 380, 524, 396) nearest=(518, 394)
+2026-10-27 11:28:56,119 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=12.16611, z=-95.937) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(484, 596, 528, 612) nearest=(506, 610)
+2026-10-27 11:29:01,252 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(120, 508, 140, 516) nearest=(128, 514)
+2026-10-27 11:29:06,352 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=11.0, z=-95.3) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 0.89 bbox=(120, 508, 140, 516) nearest=(128, 514)
+2026-10-27 11:29:11,387 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-95.04) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 492, 460, 720) nearest=(198, 718)
+2026-10-27 11:29:16,451 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(740, 460, 1144, 720) nearest=(970, 718)
+2026-10-27 11:29:21,459 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=64.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(880, 620, 968, 720) nearest=(924, 718)
+2026-10-27 11:29:26,594 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-287, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=64.0, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(480, 312, 920, 720) nearest=(900, 718)
+2026-10-27 11:29:31,720 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-287, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=64.0, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(480, 312, 920, 720) nearest=(900, 718)
+2026-10-27 11:29:36,775 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=67.0, pitch=25.9) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 332, 924, 720) nearest=(902, 718)
+2026-10-27 11:29:41,844 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=67.0, pitch=25.9) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 332, 924, 720) nearest=(902, 718)
+2026-10-27 11:29:46,970 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=67.0, pitch=25.9) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 332, 924, 720) nearest=(902, 718)
+2026-10-27 11:29:52,057 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(484, 348, 1080, 612) nearest=(726, 610)
+2026-10-27 11:29:57,099 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-284, 10, -93),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=-90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(488, 356, 1080, 612) nearest=(720, 610)
+2026-10-27 11:30:02,131 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-284, 10, -93),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=-90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(488, 356, 1080, 612) nearest=(720, 610)
+2026-10-27 11:30:07,234 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-284, 10, -93),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=-90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(488, 356, 1080, 612) nearest=(720, 610)
+2026-10-27 11:30:12,299 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-284, 10, -93),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=-90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(488, 356, 1148, 720) nearest=(1132, 718)
+2026-10-27 11:30:17,369 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=61.9, pitch=32.0) eye=1.27 plane 1.00 -> 1.00 bbox=(392, 320, 920, 720) nearest=(900, 718)
+2026-10-27 11:30:22,457 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-288, 10, -91),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=61.9, pitch=32.0) eye=1.27 plane 1.00 -> 1.00 bbox=(392, 320, 920, 720) nearest=(900, 718)
+2026-10-27 11:30:27,469 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-289, 10, -91),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=61.9, pitch=32.0) eye=1.27 plane 1.00 -> 1.00 bbox=(392, 320, 920, 720) nearest=(900, 718)
+2026-10-27 11:30:32,490 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-289, 10, -91),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=61.9, pitch=32.0) eye=1.27 plane 1.00 -> 1.00 bbox=(392, 320, 920, 720) nearest=(900, 718)
+2026-10-27 11:30:37,574 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-289, 10, -91),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=180.0, pitch=32.0) eye=1.27 plane 1.00 -> 1.00 bbox=(32, 672, 396, 720) nearest=(214, 718)
+2026-10-27 11:30:52,137 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.668, y=12.0, z=-95.04) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 492, 464, 720) nearest=(206, 718)
+2026-10-27 11:31:13,387 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-289, 10, -91),) feet=Vec3(x=-282.668, y=11.0, z=-98.7) facing=Facing(yaw=94.9, pitch=72.9) eye=1.62 plane 1.00 -> 0.89 bbox=(536, 308, 676, 392) nearest=(550, 390)
+2026-10-27 11:31:18,529 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.668, y=11.0, z=-98.7) facing=Facing(yaw=94.9, pitch=72.9) eye=1.62 plane 1.00 -> 0.89 bbox=(536, 308, 676, 392) nearest=(550, 390)
+2026-10-27 11:31:23,658 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.668, y=11.0, z=-98.7) facing=Facing(yaw=94.9, pitch=25.9) eye=1.62 plane 1.00 -> 1.00 bbox=(492, 540, 684, 612) nearest=(530, 610)
+2026-10-27 11:31:28,772 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.668, y=11.0, z=-98.7) facing=Facing(yaw=94.9, pitch=25.9) eye=1.62 plane 1.00 -> 1.00 bbox=(492, 540, 684, 612) nearest=(530, 610)
+2026-10-27 11:31:33,839 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.668, y=11.0, z=-98.7) facing=Facing(yaw=94.9, pitch=25.9) eye=1.62 plane 1.00 -> 1.00 bbox=(492, 540, 684, 612) nearest=(530, 610)
+2026-10-27 11:31:38,913 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.668, y=11.0, z=-98.7) facing=Facing(yaw=94.9, pitch=25.9) eye=1.62 plane 1.00 -> 1.00 bbox=(492, 540, 684, 612) nearest=(530, 610)
+2026-10-27 11:31:43,990 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.668, y=11.0, z=-98.7) facing=Facing(yaw=94.9, pitch=25.9) eye=1.62 plane 1.00 -> 1.00 bbox=(492, 540, 684, 612) nearest=(530, 610)
+2026-10-27 11:31:49,081 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.668, y=11.0, z=-98.7) facing=Facing(yaw=94.9, pitch=87.9) eye=1.62 plane 1.00 -> 0.89 bbox=(528, 232, 676, 324) nearest=(558, 322)
+2026-10-27 11:31:54,183 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.668, y=11.0, z=-98.7) facing=Facing(yaw=94.9, pitch=87.9) eye=1.62 plane 1.00 -> 0.89 bbox=(528, 232, 676, 324) nearest=(558, 322)
+2026-10-27 11:33:31,584 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.7, y=11.0, z=-96.32) facing=Facing(yaw=0.0, pitch=21.7) eye=1.62 plane 1.00 -> 0.89 bbox=(520, 492, 544, 532) nearest=(530, 530)
+2026-10-27 11:33:36,706 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.7, y=12.16611, z=-95.984) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(492, 592, 532, 612) nearest=(510, 610)
+2026-10-27 11:33:41,817 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.7, y=11.0, z=-95.3) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 0.89 bbox=(120, 508, 140, 516) nearest=(128, 514)
+2026-10-27 11:33:46,894 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(740, 460, 1144, 720) nearest=(1050, 718)
+2026-10-27 11:33:52,032 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-282.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(740, 460, 1144, 720) nearest=(1050, 718)
+2026-10-27 11:33:57,154 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(664, 460, 1104, 720) nearest=(970, 718)
+2026-10-27 11:34:02,274 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(664, 460, 1104, 720) nearest=(970, 718)
+2026-10-27 11:34:07,431 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(664, 460, 1104, 720) nearest=(970, 718)
+2026-10-27 11:34:12,529 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(664, 460, 1104, 720) nearest=(970, 718)
+2026-10-27 11:34:17,652 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(664, 460, 1104, 720) nearest=(970, 718)
+2026-10-27 11:34:22,712 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=0.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(664, 460, 1148, 720) nearest=(1014, 718)
+2026-10-27 11:34:27,836 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=67.0, pitch=28.0) eye=1.27 plane 1.00 -> 1.00 bbox=(880, 616, 916, 720) nearest=(898, 718)
+2026-10-27 11:34:32,845 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-284, 10, -99),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=67.0, pitch=28.0) eye=1.27 plane 1.00 -> 1.00 bbox=(880, 616, 916, 720) nearest=(898, 718)
+2026-10-27 11:34:37,948 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-288, 10, -92),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=67.0, pitch=33.0) eye=1.27 plane 1.00 -> 1.00 bbox=(880, 636, 904, 720) nearest=(892, 718)
+2026-10-27 11:34:43,060 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-288, 10, -91),) feet=Vec3(x=-283.7, y=12.0, z=-92.713) facing=Facing(yaw=67.0, pitch=33.0) eye=1.27 plane 1.00 -> 1.00 bbox=(880, 636, 904, 720) nearest=(892, 718)
+2026-10-27 11:34:48,098 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-288, 10, -91),) feet=Vec3(x=-282.706, y=12.0, z=-92.713) facing=Facing(yaw=180.0, pitch=33.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 660, 228, 720) nearest=(92, 718)
+2026-10-27 11:34:55,579 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-282.668, y=12.0, z=-95.04) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 492, 500, 720) nearest=(366, 718)
+2026-10-27 11:35:27,511 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-288, 10, -91),) feet=Vec3(x=-282.668, y=11.0, z=-97.875) facing=Facing(yaw=78.0, pitch=78.0) eye=1.62 plane 1.00 -> 0.89 bbox=(532, 268, 684, 368) nearest=(670, 366)
+2026-10-27 11:35:32,570 INFO rsg.perception.detector.sources: lava plane: cells=27 first=((-284, 10, -98),) feet=Vec3(x=-282.668, y=11.0, z=-97.858) facing=Facing(yaw=78.0, pitch=78.0) eye=1.62 plane 1.00 -> 0.89 bbox=(532, 268, 684, 368) nearest=(670, 366)
+2026-10-27 11:35:37,638 INFO rsg.perception.detector.sources: lava plane: cells=27 first=((-284, 10, -98),) feet=Vec3(x=-282.668, y=11.0, z=-97.843) facing=Facing(yaw=78.0, pitch=88.1) eye=1.62 plane 1.00 -> 0.89 bbox=(532, 212, 688, 324) nearest=(670, 322)
+2026-10-27 11:37:35,831 INFO rsg.perception.detector.sources: lava plane: cells=27 first=((-284, 10, -98),) feet=Vec3(x=-282.718, y=11.0, z=-98.657) facing=Facing(yaw=90.0, pitch=63.8) eye=1.62 plane 1.00 -> 0.89 bbox=(148, 456, 436, 468) nearest=(292, 466)
+2026-10-27 11:37:40,976 INFO rsg.perception.detector.sources: lava plane: cells=27 first=((-284, 10, -98),) feet=Vec3(x=-282.718, y=11.0, z=-98.657) facing=Facing(yaw=90.0, pitch=63.8) eye=1.62 plane 1.00 -> 0.89 bbox=(148, 456, 436, 468) nearest=(292, 466)
+2026-10-27 11:37:45,978 INFO rsg.perception.detector.sources: lava plane: cells=27 first=((-284, 10, -98),) feet=Vec3(x=-282.718, y=11.0, z=-98.657) facing=Facing(yaw=90.0, pitch=63.8) eye=1.62 plane 1.00 -> 0.89 bbox=(148, 456, 436, 468) nearest=(292, 466)
+2026-10-27 11:41:31,639 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-19.585, y=33.0, z=2.5) facing=Facing(yaw=90.0, pitch=9.9) eye=1.62 plane 1.00 -> 1.00 bbox=(724, 372, 1280, 616) nearest=(1278, 614)
+2026-10-27 11:42:31,783 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=9.9) eye=1.27 plane 1.00 -> 1.00 bbox=(592, 496, 644, 544) nearest=(640, 542)
+2026-10-27 11:42:36,820 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-20, 31, -12),) feet=Vec3(x=-19.585, y=33.0, z=1.701) facing=Facing(yaw=180.0, pitch=9.9) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 336, 1076, 720) nearest=(288, 718)
+2026-10-27 11:42:41,992 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-20, 31, -12),) feet=Vec3(x=-19.585, y=33.0, z=1.701) facing=Facing(yaw=180.0, pitch=9.9) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 336, 880, 720) nearest=(198, 718)
+2026-10-27 11:42:47,096 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-20, 31, -12),) feet=Vec3(x=-19.585, y=33.0, z=1.701) facing=Facing(yaw=180.0, pitch=9.9) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 336, 880, 720) nearest=(198, 718)
+2026-10-27 11:42:52,227 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-20, 31, -12),) feet=Vec3(x=-19.585, y=33.0, z=1.701) facing=Facing(yaw=180.0, pitch=9.9) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 336, 880, 720) nearest=(198, 718)
+2026-10-27 11:42:57,247 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-20, 31, -12),) feet=Vec3(x=-19.585, y=33.0, z=1.701) facing=Facing(yaw=-90.0, pitch=9.9) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 512, 680, 720) nearest=(198, 718)
+2026-10-27 11:43:02,251 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-20, 31, -12),) feet=Vec3(x=-19.585, y=33.0, z=1.701) facing=Facing(yaw=-90.0, pitch=9.9) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 512, 680, 720) nearest=(198, 718)
+2026-10-27 11:43:07,312 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-20, 31, -12),) feet=Vec3(x=-19.585, y=33.0, z=1.701) facing=Facing(yaw=-90.0, pitch=9.9) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 512, 680, 720) nearest=(198, 718)
+2026-10-27 11:43:12,426 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(596, 0, 1280, 612) nearest=(770, 610)
+2026-10-27 11:43:17,484 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=90.0, pitch=82.1) eye=1.27 plane 1.00 -> 1.00 bbox=(592, 0, 1280, 612) nearest=(714, 610)
+2026-10-27 11:43:22,539 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=90.0, pitch=84.0) eye=1.27 plane 1.00 -> 1.00 bbox=(588, 0, 1280, 612) nearest=(712, 610)
+2026-10-27 11:43:27,573 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=90.0, pitch=84.0) eye=1.27 plane 1.00 -> 1.00 bbox=(588, 0, 1280, 612) nearest=(712, 610)
+2026-10-27 11:43:32,708 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=0.0, pitch=84.0) eye=1.27 plane 1.00 -> 1.00 bbox=(348, 328, 1280, 720) nearest=(374, 718)
+2026-10-27 11:43:37,726 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=0.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(324, 332, 1280, 720) nearest=(360, 718)
+2026-10-27 11:43:42,810 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=0.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(324, 332, 1280, 720) nearest=(1050, 718)
+2026-10-27 11:43:47,846 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=0.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(324, 332, 1280, 720) nearest=(1050, 718)
+2026-10-27 11:43:52,891 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=-90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 456, 656, 720) nearest=(198, 718)
+2026-10-27 11:43:57,893 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(592, 0, 1280, 612) nearest=(714, 610)
+2026-10-27 11:44:03,040 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(592, 0, 1280, 612) nearest=(714, 610)
+2026-10-27 11:44:08,129 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(592, 0, 1280, 612) nearest=(714, 610)
+2026-10-27 11:44:13,269 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(592, 0, 1280, 612) nearest=(714, 610)
+2026-10-27 11:44:18,372 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(592, 0, 1280, 612) nearest=(714, 610)
+2026-10-27 11:44:23,467 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.3, y=33.0, z=1.701) facing=Facing(yaw=-90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 456, 676, 720) nearest=(198, 718)
+2026-10-27 11:44:28,533 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-20, 31, 1),) feet=Vec3(x=-19.584, y=33.0, z=1.415) facing=Facing(yaw=-85.5, pitch=30.5) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 424, 696, 720) nearest=(198, 718)
+2026-10-27 11:44:33,687 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-18, 31, 1),) feet=Vec3(x=-19.584, y=33.0, z=1.415) facing=Facing(yaw=-85.5, pitch=56.4) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 568, 720) nearest=(198, 718)
+2026-10-27 11:44:38,720 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-18, 31, 1),) feet=Vec3(x=-19.584, y=33.0, z=1.415) facing=Facing(yaw=-85.5, pitch=56.4) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 568, 720) nearest=(198, 718)
+2026-10-27 11:44:43,737 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-18, 31, 1),) feet=Vec3(x=-19.584, y=33.0, z=1.415) facing=Facing(yaw=-85.5, pitch=56.4) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 568, 720) nearest=(198, 718)
+2026-10-27 11:44:48,878 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-18, 31, 1),) feet=Vec3(x=-19.584, y=33.0, z=1.415) facing=Facing(yaw=-85.5, pitch=56.4) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 568, 720) nearest=(198, 718)
+2026-10-27 11:44:53,886 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-18, 31, 1),) feet=Vec3(x=-19.584, y=33.0, z=1.415) facing=Facing(yaw=-85.5, pitch=56.4) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 568, 720) nearest=(198, 718)
+2026-10-27 11:44:59,002 INFO rsg.perception.detector.sources: lava plane: cells=6 first=((-18, 31, 1),) feet=Vec3(x=-19.584, y=33.0, z=1.415) facing=Facing(yaw=-85.5, pitch=56.4) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 568, 720) nearest=(198, 718)
+2026-10-27 11:45:04,054 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> 1.00 bbox=(472, 0, 1280, 612) nearest=(654, 610)
+2026-10-27 11:45:09,269 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-17.668, y=33.0, z=1.415) facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> -1.11 bbox=(588, 0, 1280, 484) nearest=(946, 482)
+2026-10-27 11:45:14,431 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-17.3, y=33.0, z=1.415) facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> -1.11 bbox=(592, 0, 1280, 440) nearest=(938, 438)
+2026-10-27 11:45:19,457 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-17.3, y=33.0, z=1.415) facing=Facing(yaw=90.0, pitch=80.0) eye=1.27 plane 1.00 -> -1.11 bbox=(592, 0, 1280, 440) nearest=(938, 438)
+2026-10-27 11:45:25,284 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-17.465, y=33.0, z=1.498) facing=Facing(yaw=-39.9, pitch=-72.4) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 508, 48, 528) nearest=(8, 526)
+2026-10-27 11:45:30,385 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-16.651, y=33.875, z=1.485) facing=Facing(yaw=-94.1, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(380, 20, 408, 36) nearest=(396, 34)
+2026-10-27 11:45:35,422 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-16.619, y=33.875, z=1.485) facing=Facing(yaw=-94.1, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(376, 20, 408, 36) nearest=(394, 34)
+2026-10-27 11:45:40,568 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-16.619, y=33.875, z=1.485) facing=Facing(yaw=-94.1, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(376, 20, 408, 36) nearest=(394, 34)
+2026-10-27 11:45:45,662 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-16.619, y=33.875, z=1.485) facing=Facing(yaw=-94.1, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(376, 20, 408, 36) nearest=(394, 34)
+2026-10-27 11:45:50,781 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-16.619, y=33.875, z=1.485) facing=Facing(yaw=-90.0, pitch=69.6) eye=1.62 plane 1.00 -> 1.00 bbox=(324, 660, 396, 720) nearest=(360, 718)
+2026-10-27 11:46:03,466 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-9.34, y=35.12419, z=1.485) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(860, 108, 912, 144) nearest=(896, 142)
+2026-10-27 11:46:08,511 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-6.289, y=34.87634, z=1.485) facing=Facing(yaw=-90.0, pitch=69.8) eye=1.62 plane 1.00 -> 1.00 bbox=(856, 192, 908, 232) nearest=(890, 230)
+2026-10-27 11:46:53,744 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-4.498, y=33.875, z=1.485) facing=Facing(yaw=-89.1, pitch=69.6) eye=1.62 plane 1.00 -> 1.00 bbox=(908, 256, 960, 292) nearest=(940, 290)
+2026-10-27 11:46:58,777 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-3.3, y=34.6282, z=1.494) facing=Facing(yaw=-89.1, pitch=9.9) eye=1.62 plane 1.00 -> 1.00 bbox=(1052, 524, 1160, 576) nearest=(1146, 574)
+2026-10-27 11:47:03,910 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-3.3, y=34.6282, z=1.494) facing=Facing(yaw=-89.1, pitch=9.9) eye=1.62 plane 1.00 -> 1.00 bbox=(1052, 524, 1160, 576) nearest=(1146, 574)
+2026-10-27 11:47:08,948 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-3.3, y=35.0, z=1.494) facing=Facing(yaw=-89.1, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1072, 168, 1108, 180) nearest=(1086, 178)
+2026-10-27 11:47:13,964 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-3.3, y=35.0, z=1.494) facing=Facing(yaw=-89.1, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1072, 168, 1108, 180) nearest=(1086, 178)
+2026-10-27 11:47:19,023 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-3.3, y=35.0, z=1.494) facing=Facing(yaw=-89.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(968, 508, 1180, 616) nearest=(1176, 614)
+2026-10-27 11:47:24,074 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-3.3, y=35.0, z=1.494) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(996, 276, 1044, 300) nearest=(1016, 298)
+2026-10-27 11:47:29,172 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-3.3, y=35.0, z=1.494) facing=Facing(yaw=-89.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(968, 508, 1160, 576) nearest=(1156, 574)
+2026-10-27 11:47:34,334 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-3.3, y=35.0, z=1.494) facing=Facing(yaw=-89.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(968, 508, 1160, 576) nearest=(1156, 574)
+2026-10-27 11:47:39,359 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-19, 31, 1),) feet=Vec3(x=-3.3, y=35.0, z=1.494) facing=Facing(yaw=-89.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(968, 508, 1160, 576) nearest=(1156, 574)
+2026-10-27 11:48:02,704 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(784, 368, 852, 404) nearest=(846, 402)
+2026-10-27 11:48:25,648 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(996, 508, 1188, 592) nearest=(1178, 590)
+2026-10-27 11:48:30,924 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1012, 276, 1072, 300) nearest=(1026, 298)
+2026-10-27 11:48:36,003 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=Facing(yaw=-90.0, pitch=10.6) eye=1.62 plane 1.00 -> -3.11 bbox=(988, 508, 1188, 580) nearest=(1180, 578)
+2026-10-27 11:48:41,129 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=Facing(yaw=-90.0, pitch=10.6) eye=1.62 plane 1.00 -> -3.11 bbox=(988, 508, 1188, 580) nearest=(1180, 578)
+2026-10-27 11:48:46,278 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1044, 432, 1280, 588) nearest=(1276, 586)
+2026-10-27 11:48:51,314 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=Facing(yaw=-100.1, pitch=10.0) eye=1.62 plane 1.00 -> -3.11 bbox=(1256, 624, 1280, 652) nearest=(1278, 650)
+2026-10-27 11:48:56,332 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=Facing(yaw=-100.1, pitch=10.0) eye=1.62 plane 1.00 -> -3.11 bbox=(1256, 624, 1280, 652) nearest=(1278, 650)
+2026-10-27 11:49:01,404 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=Facing(yaw=-27.6, pitch=27.6) eye=1.62 plane 1.00 -> -3.11 bbox=(624, 344, 680, 360) nearest=(664, 358)
+2026-10-27 11:49:06,537 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-3.295, y=35.0, z=1.3) facing=Facing(yaw=-27.6, pitch=27.6) eye=1.62 plane 1.00 -> -3.11 bbox=(624, 344, 680, 360) nearest=(664, 358)
+2026-10-27 11:49:28,719 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-1.3, y=35.67174, z=1.3) facing=Facing(yaw=-90.0, pitch=7.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1224, 668, 1280, 720) nearest=(1262, 718)
+2026-10-27 11:49:33,787 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-1.3, y=34.875, z=1.3) facing=Facing(yaw=-90.0, pitch=19.6) eye=1.62 plane 1.00 -> -2.99 bbox=(1276, 596, 1280, 628) nearest=(1278, 626)
+2026-10-27 11:49:38,931 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-1.3, y=34.875, z=1.3) facing=Facing(yaw=-90.0, pitch=19.6) eye=1.62 plane 1.00 -> -2.99 bbox=(1136, 544, 1192, 576) nearest=(1186, 574)
+2026-10-27 11:49:44,415 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-1.455, y=34.875, z=1.455) facing=Facing(yaw=-90.0, pitch=19.6) eye=1.62 plane 1.00 -> -2.99 bbox=(1252, 572, 1280, 588) nearest=(1276, 586)
+2026-10-27 11:49:49,495 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-1.463, y=34.875, z=1.463) facing=Facing(yaw=-87.8, pitch=64.2) eye=1.62 plane 1.00 -> -2.99 bbox=(1000, 296, 1124, 428) nearest=(1120, 426)
+2026-10-27 11:49:54,642 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-1.463, y=34.875, z=1.463) facing=Facing(yaw=-87.8, pitch=64.2) eye=1.62 plane 1.00 -> -2.99 bbox=(1000, 296, 1124, 428) nearest=(1120, 426)
+2026-10-27 11:50:28,572 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-0.569, y=36.0, z=1.463) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(888, 168, 976, 232) nearest=(922, 230)
+2026-10-27 11:50:33,611 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-0.449, y=36.0, z=1.463) facing=Facing(yaw=-87.8, pitch=34.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1160, 668, 1280, 720) nearest=(1250, 718)
+2026-10-27 11:50:39,072 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-0.449, y=36.0, z=1.463) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1140, 668, 1280, 720) nearest=(1232, 718)
+2026-10-27 11:50:44,158 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=-0.449, y=36.0, z=1.463) facing=Facing(yaw=-89.1, pitch=24.4) eye=1.62 plane 1.00 -> -4.11 bbox=(1092, 592, 1152, 628) nearest=(1130, 626)
+2026-10-27 11:50:49,324 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=0.455, y=36.0, z=1.48) facing=Facing(yaw=-87.8, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1212, 668, 1280, 720) nearest=(1260, 718)
+2026-10-27 11:50:56,979 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.474, y=36.0, z=1.48) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1004, 464, 1164, 628) nearest=(1090, 626)
+2026-10-27 12:08:37,727 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=36.5, y=37.0, z=21.009) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1252, 672, 1280, 692) nearest=(1276, 690)
+2026-10-27 12:09:01,775 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-86.1, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(1252, 584, 1280, 632) nearest=(1274, 630)
+2026-10-27 12:12:24,492 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=52.66, y=37.0, z=20.499) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(660, 0, 684, 16) nearest=(662, 14)
+2026-10-27 12:12:29,529 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=52.66, y=37.0, z=20.499) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(560, 256, 668, 344) nearest=(600, 342)
+2026-10-27 12:14:33,905 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=56.538, y=37.0, z=20.501) facing=Facing(yaw=-90.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(292, 456, 328, 468) nearest=(310, 466)
+2026-10-27 12:14:48,067 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=57.626, y=37.0, z=20.501) facing=Facing(yaw=-90.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(404, 456, 460, 468) nearest=(430, 466)
+2026-10-27 12:15:01,042 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=57.25, y=37.05489, z=20.501) facing=Facing(yaw=-90.0, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(372, 692, 396, 720) nearest=(384, 718)
+2026-10-27 12:16:51,492 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:17:01,651 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:17:01,800 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:17:01,947 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:17:07,159 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:17:17,387 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:17:38,380 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:18:18,613 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:19:38,829 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:21:39,807 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:23:40,023 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:25:40,238 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:27:41,240 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:29:41,462 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:31:41,681 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:33:42,638 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:35:42,845 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:37:43,099 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:39:44,055 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:41:44,287 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:43:44,514 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:45:45,480 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:47:45,688 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:49:45,903 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:51:46,932 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:53:47,157 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:55:47,385 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:57:48,392 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 12:59:48,629 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:01:48,865 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:03:49,893 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:05:50,106 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:07:50,330 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:09:51,193 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:11:51,410 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:13:51,635 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:15:52,646 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:17:52,860 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:19:53,073 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:21:54,023 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:23:54,250 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:25:54,466 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:27:55,415 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:29:55,626 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:31:55,855 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:33:56,853 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:35:57,100 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:37:57,345 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:39:58,299 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:41:58,515 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:43:58,740 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:45:59,676 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:47:59,902 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:50:00,149 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:52:01,127 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:54:01,353 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:56:01,576 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 13:58:02,485 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:00:02,707 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:02:02,918 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:04:03,883 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:06:04,116 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:08:04,331 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:10:05,333 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:12:05,546 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:14:05,766 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:16:06,660 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:18:06,890 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:20:07,116 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:22:08,027 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:24:08,246 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:26:08,473 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:28:09,446 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:30:09,691 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:32:09,928 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:34:10,860 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:36:11,080 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:38:11,309 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:40:12,273 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:42:12,501 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:44:12,726 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:46:13,704 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:48:13,923 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:50:14,147 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:52:15,111 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:54:15,328 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:56:15,544 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 14:58:16,413 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:00:16,624 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:02:16,846 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:04:17,856 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:06:18,078 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:08:18,317 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:10:19,226 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:12:19,430 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:14:19,645 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:16:20,639 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:18:20,863 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:20:21,075 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:22:22,088 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:24:22,321 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:26:22,547 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:28:23,536 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:30:23,750 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:32:23,985 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:34:24,855 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:36:25,082 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:38:25,324 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:40:26,273 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:42:26,497 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:44:26,718 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:46:27,634 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:48:27,840 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:50:28,051 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:52:28,951 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:54:29,156 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:56:29,371 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 15:58:30,359 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:00:30,570 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:02:30,794 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:04:31,732 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:06:31,946 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:08:32,160 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:10:33,085 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:12:33,321 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:14:33,551 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:16:34,463 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:18:34,678 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:20:34,901 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:22:35,897 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:24:36,110 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:26:36,337 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:28:37,299 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:30:37,533 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:32:37,749 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:34:38,713 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:36:38,955 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:38:39,172 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:40:40,098 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:42:40,309 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:44:40,525 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:46:41,420 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:48:41,641 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:50:41,875 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:52:42,873 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:54:43,089 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:56:43,311 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 16:58:44,328 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:00:44,545 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:02:44,770 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:04:45,661 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:06:45,878 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:08:46,103 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:10:46,947 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:12:47,169 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:14:47,381 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:16:48,286 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:18:48,515 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:20:48,735 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:22:49,722 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:24:49,943 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:26:50,157 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:28:51,076 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:30:51,322 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:32:51,549 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:34:52,451 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:36:52,669 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:38:52,879 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:40:53,838 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:42:54,074 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:44:54,307 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:46:55,191 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:48:55,402 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:50:55,630 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:52:56,625 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:54:56,857 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:56:57,068 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 17:58:57,974 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:00:58,198 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:02:58,414 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:04:59,313 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:06:59,540 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:08:59,766 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:11:00,752 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:13:00,977 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:15:01,199 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:17:02,136 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:19:02,352 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:21:02,579 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:23:03,562 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:25:03,780 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:27:03,985 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:29:04,862 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:31:05,081 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:33:05,299 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:35:06,199 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:37:06,438 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:39:06,659 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:41:07,638 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:43:07,852 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:45:08,058 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:47:08,998 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:49:09,233 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:51:09,467 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:53:10,441 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:55:10,645 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:57:10,862 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 18:59:11,823 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:01:12,037 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:03:12,243 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:05:13,222 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:07:13,435 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:09:13,664 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:11:14,631 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:13:14,860 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:15:15,074 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:17:16,055 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:19:16,266 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:21:16,482 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:23:17,385 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:25:17,603 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:27:17,835 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:29:18,716 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:31:18,935 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:33:19,156 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:35:20,126 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:37:20,367 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:39:20,593 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:41:21,604 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:43:21,830 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:45:22,051 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:47:22,943 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:49:23,163 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:51:23,407 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:53:24,383 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:55:24,613 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:57:24,832 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 19:59:25,730 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:01:25,966 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:03:26,182 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:05:27,211 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:07:27,437 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:09:27,659 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:11:28,617 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:13:28,817 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:15:29,051 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:17:30,008 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:19:30,219 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:21:30,453 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:23:31,416 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:25:31,642 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:27:31,863 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:29:32,861 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:31:33,071 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:33:33,302 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:35:34,264 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:37:34,490 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:39:34,705 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:41:35,641 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:43:35,869 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:45:36,087 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:47:37,116 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:49:37,343 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:51:37,584 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:53:38,545 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:55:38,768 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:57:39,000 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 20:59:40,006 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:01:40,233 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:03:40,455 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:05:41,403 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:07:41,636 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:09:41,869 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:11:42,832 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:13:43,055 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:15:43,267 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:17:44,120 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:19:44,344 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:21:44,549 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:23:45,509 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:25:45,737 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:27:45,939 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:29:46,955 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:31:47,163 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:33:47,397 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:35:48,319 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:37:48,544 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:39:48,769 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:41:49,734 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:43:49,948 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:45:50,160 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:47:51,033 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:49:51,255 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:51:51,463 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:53:52,416 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:55:52,645 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:57:52,856 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 21:59:53,779 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:01:53,986 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:03:54,205 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:05:55,062 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:07:55,305 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:09:55,518 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:11:56,466 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:13:56,688 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:15:56,901 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:17:57,843 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:19:58,068 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:21:58,276 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:23:59,146 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:25:59,372 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:27:59,596 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:30:00,532 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:32:00,765 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:34:00,978 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:36:01,910 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:38:02,135 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:40:02,354 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:42:03,242 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:44:03,463 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:46:03,710 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:48:04,771 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:50:04,995 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:52:05,264 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:54:06,161 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:56:06,384 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 22:58:06,616 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:00:07,572 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:02:07,778 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:04:07,998 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:06:08,971 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:08:09,218 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:10:09,449 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:12:10,386 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:14:10,606 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:16:10,818 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:18:11,770 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:20:11,989 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:22:12,215 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:24:13,205 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:26:13,432 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:28:13,662 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:30:14,569 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:32:14,790 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:34:15,008 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:36:15,976 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:38:16,194 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:40:16,402 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:42:17,390 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:44:17,626 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:46:17,833 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:48:18,771 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:50:18,992 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:52:19,224 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:54:20,171 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:56:20,382 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-27 23:58:20,594 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:00:21,572 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:02:21,790 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:04:22,014 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:06:22,909 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:08:23,140 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:10:23,354 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:12:24,355 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:14:24,578 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:16:24,796 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:18:25,775 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:20:25,988 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:22:26,213 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:24:27,208 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:26:27,430 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:28:27,651 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:30:28,554 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:32:28,778 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:34:29,013 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:36:29,959 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:38:30,185 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:40:30,411 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:42:31,415 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:44:31,645 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:46:31,874 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:48:32,875 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:50:33,098 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:52:33,311 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:54:34,277 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:56:34,504 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 00:58:34,721 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:00:35,716 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:02:35,923 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:04:36,161 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:06:37,133 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:08:37,350 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:10:37,564 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:12:38,480 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:14:38,699 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:16:38,919 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:18:39,822 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:20:40,043 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:22:40,256 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:24:41,169 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:26:41,395 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:28:41,617 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:30:42,527 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:32:42,743 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:34:42,968 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:36:43,844 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:38:44,079 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:40:44,307 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:42:45,211 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:44:45,442 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:46:45,644 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:48:46,625 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:50:46,844 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:52:47,060 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:54:47,966 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 01:56:48,192 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-28 02:01:10,853 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=46.499, y=37.0, z=28.309) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 128, 468) nearest=(58, 466)
+2026-10-28 02:01:15,948 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=46.102, y=37.0, z=28.998) facing=Facing(yaw=30.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 508, 60, 528) nearest=(4, 526)
+2026-10-28 02:01:21,043 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=46.102, y=37.0, z=28.998) facing=Facing(yaw=30.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 508, 60, 528) nearest=(4, 526)
+2026-10-28 02:01:26,158 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=46.091, y=37.0, z=29.016) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 108, 432) nearest=(40, 430)
+2026-10-28 02:01:31,176 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=45.116, y=34.875, z=30.705) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(168, 292, 224, 304) nearest=(176, 302)
+2026-10-28 02:01:45,700 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=44.556, y=34.875, z=31.685) facing=Facing(yaw=40.0, pitch=69.7) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 36, 468) nearest=(14, 466)
+2026-10-28 02:01:50,796 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=43.69, y=34.875, z=32.714) facing=Facing(yaw=40.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 160, 468) nearest=(66, 466)
+2026-10-28 02:01:55,833 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=43.69, y=34.875, z=32.714) facing=Facing(yaw=40.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 160, 468) nearest=(66, 466)
+2026-10-28 02:02:00,863 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=43.69, y=34.875, z=32.714) facing=Facing(yaw=40.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 160, 468) nearest=(66, 466)
+2026-10-28 02:02:05,900 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=43.69, y=34.875, z=32.714) facing=Facing(yaw=40.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 160, 468) nearest=(66, 466)
+2026-10-28 02:02:42,329 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=46.607, y=37.0, z=27.115) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(320, 20, 492, 44) nearest=(476, 42)
+2026-10-28 02:03:18,010 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=44.646, y=37.0, z=27.508) facing=Facing(yaw=90.6, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 44, 468) nearest=(14, 466)
+2026-10-28 02:03:23,329 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=90.4, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 456, 76, 468) nearest=(10, 466)
+2026-10-28 02:03:43,692 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=42.436, y=37.0, z=27.502) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1220, 92, 1280, 108) nearest=(1250, 106)
+2026-10-28 02:06:34,590 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=35.955, y=35.875, z=31.667) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(0, 420, 80, 432) nearest=(18, 430)
+2026-10-28 02:06:49,687 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=28.6, pitch=90.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 168, 84, 180) nearest=(34, 178)
+2026-10-28 02:06:54,776 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((0, 31, 10),) feet=Vec3(x=35.955, y=39.0, z=31.667) facing=Facing(yaw=28.6, pitch=90.0) eye=1.27 plane 1.00 -> 1.00 bbox=(424, 52, 480, 88) nearest=(462, 86)
+2026-10-28 02:07:10,207 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(1272, 656, 1280, 684) nearest=(1278, 682)
+2026-10-28 02:07:15,209 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.955, y=39.0, z=34.354) facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(1060, 636, 1280, 720) nearest=(1174, 718)
+2026-10-28 02:07:20,335 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.955, y=39.0, z=34.354) facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(1060, 636, 1280, 720) nearest=(1174, 718)
+2026-10-28 02:07:25,363 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.955, y=39.0, z=34.36) facing=Facing(yaw=0.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(160, 200, 272, 228) nearest=(240, 226)
+2026-10-28 02:07:32,155 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(1272, 652, 1280, 684) nearest=(1278, 682)
+2026-10-28 02:07:37,415 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(1020, 468, 1280, 628) nearest=(1268, 626)
+2026-10-28 02:07:42,483 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.955, y=39.0, z=39.296) facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> -7.11 bbox=(604, 428, 1280, 684) nearest=(1278, 682)
+2026-10-28 02:07:47,525 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.955, y=39.0, z=40.743) facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> -7.11 bbox=(568, 328, 1280, 684) nearest=(1278, 682)
+2026-10-28 02:07:52,527 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.955, y=39.0, z=42.356) facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(560, 548, 628, 612) nearest=(582, 610)
+2026-10-28 02:07:57,562 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.955, y=39.0, z=42.356) facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(560, 548, 628, 612) nearest=(582, 610)
+2026-10-28 02:08:02,729 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.955, y=39.0, z=42.356) facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(560, 548, 628, 612) nearest=(582, 610)
+2026-10-28 02:08:24,406 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=35.955, y=39.0, z=42.364) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 440, 680, 720) nearest=(198, 718)
+2026-10-28 02:08:32,748 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=35.442, y=39.0, z=42.515) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(212, 588, 528, 720) nearest=(304, 718)
+2026-10-28 02:08:46,766 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=35.442, y=39.0, z=42.515) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(24, 456, 556, 720) nearest=(210, 718)
+2026-10-28 02:08:51,858 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.442, y=39.0, z=42.515) facing=Facing(yaw=90.7, pitch=64.8) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 572, 720) nearest=(198, 718)
+2026-10-28 02:08:56,980 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.442, y=39.0, z=42.515) facing=Facing(yaw=108.4, pitch=69.4) eye=1.62 plane 1.00 -> 1.00 bbox=(268, 456, 704, 720) nearest=(332, 718)
+2026-10-28 02:09:02,080 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.442, y=39.0, z=42.515) facing=Facing(yaw=108.4, pitch=69.4) eye=1.62 plane 1.00 -> 1.00 bbox=(268, 456, 704, 720) nearest=(332, 718)
+2026-10-28 02:09:07,233 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=35.442, y=39.0, z=42.515) facing=Facing(yaw=108.4, pitch=69.4) eye=1.62 plane 1.00 -> 1.00 bbox=(268, 456, 704, 720) nearest=(332, 718)
+2026-10-28 02:09:13,331 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(580, 0, 1228, 428) nearest=(794, 426)
+2026-10-28 02:09:18,416 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=34.694, y=39.0, z=42.515) facing=Facing(yaw=-90.0, pitch=80.1) eye=1.27 plane 1.00 -> -7.11 bbox=(580, 0, 1204, 428) nearest=(822, 426)
+2026-10-28 02:09:23,436 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=34.694, y=39.0, z=42.515) facing=Facing(yaw=-90.0, pitch=80.1) eye=1.27 plane 1.00 -> -7.11 bbox=(580, 0, 1204, 428) nearest=(822, 426)
+2026-10-28 02:09:28,531 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=34.694, y=39.0, z=42.515) facing=Facing(yaw=94.3, pitch=83.2) eye=1.62 plane 1.00 -> 1.00 bbox=(56, 456, 552, 720) nearest=(226, 718)
+2026-10-28 02:09:39,917 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=34.354, y=39.0, z=42.493) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(176, 476, 548, 720) nearest=(286, 718)
+2026-10-28 02:11:08,275 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=28.527, y=39.0, z=42.499) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(800, 0, 984, 44) nearest=(816, 42)
+2026-10-28 02:11:18,812 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=1.6, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(592, 120, 704, 152) nearest=(630, 150)
+2026-10-28 02:11:24,549 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=28.515, y=39.0, z=43.423) facing=Facing(yaw=0.4, pitch=2.7) eye=1.62 plane 1.00 -> 1.00 bbox=(604, 284, 716, 320) nearest=(662, 318)
+2026-10-28 02:11:29,601 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=28.515, y=39.0, z=43.423) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(768, 0, 984, 68) nearest=(776, 66)
+2026-10-28 02:11:34,696 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=28.515, y=39.0, z=43.423) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(532, 280, 648, 320) nearest=(596, 318)
+2026-10-28 02:11:39,795 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.9, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(580, 40, 748, 152) nearest=(636, 150)
+2026-10-28 02:11:44,974 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=28.506, y=39.0, z=44.611) facing=Facing(yaw=0.9, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(552, 0, 820, 148) nearest=(638, 146)
+2026-10-28 02:11:50,002 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((35, 31, 46),) feet=Vec3(x=28.506, y=39.0, z=44.623) facing=Facing(yaw=0.1, pitch=25.0) eye=1.62 plane 1.00 -> 1.00 bbox=(560, 0, 812, 204) nearest=(632, 202)
+2026-10-28 02:11:55,245 INFO rsg.perception.detector.sources: lava plane: cells=11 first=((28, 40, 47),) feet=Vec3(x=28.506, y=39.0, z=44.623) facing=Facing(yaw=0.1, pitch=29.7) eye=1.27 plane 1.00 -> 1.00 bbox=(556, 0, 808, 272) nearest=(640, 270)
+2026-10-28 02:12:00,365 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=28.506, y=39.0, z=44.623) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(724, 64, 1020, 404) nearest=(860, 402)
+2026-10-28 02:12:05,402 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((28, 40, 46),) feet=Vec3(x=28.506, y=39.0, z=44.623) facing=Facing(yaw=0.4, pitch=61.8) eye=1.27 plane 1.00 -> 0.89 bbox=(488, 0, 784, 164) nearest=(638, 162)
+2026-10-28 02:12:10,416 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((28, 40, 46),) feet=Vec3(x=28.506, y=39.0, z=44.623) facing=Facing(yaw=0.4, pitch=18.4) eye=1.27 plane 1.00 -> 1.00 bbox=(540, 0, 776, 336) nearest=(638, 334)
+2026-10-28 02:28:33,851 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.502, y=45.0, z=67.54) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(664, 308, 676, 392) nearest=(670, 390)
+2026-10-28 02:28:39,683 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.502, y=45.0, z=67.54) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(680, 0, 700, 32) nearest=(690, 30)
+2026-10-28 02:28:45,642 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.5, y=45.0, z=68.465) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(664, 284, 688, 448) nearest=(676, 446)
+2026-10-28 02:28:52,098 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((28, 40, 46),) feet=Vec3(x=13.5, y=45.0, z=69.389) facing=Facing(yaw=0.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(664, 0, 752, 336) nearest=(678, 334)
+2026-10-28 02:28:57,349 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((28, 40, 46),) feet=Vec3(x=13.501, y=45.0, z=70.165) facing=Facing(yaw=0.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(668, 0, 760, 340) nearest=(684, 338)
+2026-10-28 02:29:02,718 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.501, y=44.875, z=70.42) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(668, 0, 776, 232) nearest=(688, 230)
+2026-10-28 02:29:07,928 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.501, y=44.875, z=71.475) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(660, 0, 756, 356) nearest=(682, 354)
+2026-10-28 02:29:41,764 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.5, y=44.875, z=71.394) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(544, 0, 760, 504) nearest=(590, 502)
+2026-10-28 02:30:32,977 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.5, y=45.0, z=69.179) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(668, 0, 760, 244) nearest=(680, 242)
+2026-10-28 02:31:51,634 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.7, y=45.0, z=70.066) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1016, 312, 1280, 384) nearest=(1096, 382)
+2026-10-28 02:31:56,662 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.7, y=45.0, z=70.066) facing=Facing(yaw=-61.5, pitch=60.9) eye=1.62 plane 1.00 -> 1.00 bbox=(1016, 312, 1280, 384) nearest=(1096, 382)
+2026-10-28 02:32:01,668 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.7, y=45.0, z=70.066) facing=Facing(yaw=-61.5, pitch=60.9) eye=1.62 plane 1.00 -> 1.00 bbox=(1016, 312, 1280, 384) nearest=(1096, 382)
+2026-10-28 02:32:16,494 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.7, y=45.0, z=70.066) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(996, 600, 1108, 684) nearest=(1082, 682)
+2026-10-28 02:32:24,182 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.7, y=45.0, z=70.066) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(968, 560, 1108, 684) nearest=(1088, 682)
+2026-10-28 02:32:29,241 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.7, y=45.0, z=70.066) facing=Facing(yaw=-90.0, pitch=20.7) eye=1.62 plane 1.00 -> 1.00 bbox=(1000, 608, 1092, 676) nearest=(1078, 674)
+2026-10-28 02:32:34,424 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.7, y=45.0, z=70.066) facing=Facing(yaw=-90.0, pitch=20.7) eye=1.62 plane 1.00 -> 1.00 bbox=(1000, 608, 1092, 676) nearest=(1078, 674)
+2026-10-28 02:32:55,904 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.7, y=45.0, z=70.066) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(996, 600, 1108, 684) nearest=(1086, 682)
+2026-10-28 02:33:00,945 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.7, y=45.0, z=70.066) facing=Facing(yaw=-90.0, pitch=70.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1240, 576, 1280, 632) nearest=(1270, 630)
+2026-10-28 02:33:06,002 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.7, y=45.0, z=70.066) facing=Facing(yaw=-90.0, pitch=70.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1240, 576, 1280, 632) nearest=(1270, 630)
+2026-10-28 02:33:11,034 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.7, y=45.0, z=70.066) facing=Facing(yaw=-90.0, pitch=70.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1240, 576, 1280, 632) nearest=(1270, 630)
+2026-10-28 02:33:16,144 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.7, y=45.0, z=70.066) facing=Facing(yaw=-90.0, pitch=70.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1240, 576, 1280, 632) nearest=(1270, 630)
+2026-10-28 02:33:21,151 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.7, y=45.0, z=70.066) facing=Facing(yaw=-90.0, pitch=70.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1240, 576, 1280, 632) nearest=(1270, 630)
+2026-10-28 02:33:29,021 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.502, y=44.875, z=70.494) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(928, 508, 1124, 644) nearest=(1052, 642)
+2026-10-28 02:33:34,593 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=13.502, y=44.875, z=70.494) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1160, 492, 1280, 592) nearest=(1252, 590)
+2026-10-28 02:33:52,705 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=13.502, y=44.875, z=70.494) facing=Facing(yaw=-106.4, pitch=73.5) eye=1.62 plane 1.00 -> 1.00 bbox=(1220, 696, 1280, 720) nearest=(1250, 718)
+2026-10-28 02:38:06,399 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-90.0, pitch=34.0) eye=1.27 plane 1.00 -> 1.00 bbox=(1240, 60, 1256, 72) nearest=(1246, 70)
+2026-10-28 02:39:14,021 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 420, 1136, 720) nearest=(284, 718)
+2026-10-28 02:39:23,778 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=33.291, y=44.0, z=65.501) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(148, 376, 540, 432) nearest=(358, 430)
+2026-10-28 02:39:28,908 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((13, 35, 85),) feet=Vec3(x=34.357, y=44.0, z=65.501) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(168, 360, 540, 432) nearest=(358, 430)
+2026-10-28 02:39:34,363 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=34.362, y=44.0, z=65.501) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(160, 360, 540, 432) nearest=(358, 430)
+2026-10-28 02:39:41,075 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((35, 31, 65),) feet=Vec3(x=35.299, y=44.0, z=65.501) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(148, 324, 544, 432) nearest=(356, 430)
+2026-10-28 02:39:46,992 INFO rsg.perception.detector.sources: lava plane: cells=15 first=((35, 31, 65),) feet=Vec3(x=37.297, y=44.0, z=65.501) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(148, 256, 544, 432) nearest=(356, 430)
+2026-10-28 02:39:53,061 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=39.298, y=44.0, z=65.501) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(176, 200, 1100, 648) nearest=(274, 646)
+2026-10-28 02:39:58,165 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((39, 31, 65),) feet=Vec3(x=40.291, y=44.0, z=65.5) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(132, 240, 1148, 720) nearest=(324, 718)
+2026-10-28 02:40:04,916 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((39, 31, 65),) feet=Vec3(x=42.293, y=44.0, z=65.5) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(160, 200, 552, 432) nearest=(358, 430)
+2026-10-28 02:40:10,064 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((39, 31, 65),) feet=Vec3(x=42.358, y=44.0, z=65.5) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(148, 200, 552, 432) nearest=(356, 430)
+2026-10-28 02:40:22,476 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((43, 31, 65),) feet=Vec3(x=44.332, y=44.0, z=65.5) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(180, 172, 552, 432) nearest=(358, 430)
+2026-10-28 02:40:28,350 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((43, 31, 65),) feet=Vec3(x=46.299, y=44.0, z=65.5) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(804, 596, 824, 612) nearest=(814, 610)
+2026-10-28 02:40:34,727 INFO rsg.perception.detector.sources: lava plane: cells=18 first=((47, 31, 65),) feet=Vec3(x=47.31, y=44.0, z=65.5) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(800, 572, 824, 592) nearest=(818, 590)
+2026-10-28 02:40:57,838 INFO rsg.perception.detector.sources: lava plane: cells=18 first=((47, 31, 65),) feet=Vec3(x=46.363, y=45.26026, z=63.946) facing=Facing(yaw=90.0, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(244, 488, 924, 720) nearest=(320, 718)
+2026-10-28 02:41:16,093 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-283.5, y=11.0, z=-98.5) facing=Facing(yaw=0.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 344, 1280, 720) nearest=(1168, 718)
+2026-10-28 02:44:06,499 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Front shows a wooden village house with a peaked roof on the left horizon. Left shows another clear roofed village house on the right horizon. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld -145..-144 12..14 183; Nether -18 35..37 21..22\n\nRESTORED SAVE: you died after this point and the world was put back to a save from just before it. What you lived through in the lost timeline: at dawn you opened this cell and walked east to the plains around (35..55,64,75); you killed animals and cooked chicken and mutton at a furnace you placed at (60,65,83), back to 20 HP. Then, with no stone in the hotbar, a skeleton shot at you by day near (55,64,11); you fought it with the axe and a creeper you had not tracked blew you up (13 -> 0). Your bed at the portal was obstructed, so you respawned at world spawn (233,67,-62), 190 blocks away with nothing, at nightfall; two corpse runs across the plains were killed by a zombie and skeletons. So: keep a stack of cobblestone in the hotbar for shelter; check for creepers before any fight (scan first) and back away from a creeper rather than fight next to it; reset your bed spawn somewhere it is not obstructed; do not cross open plains at night.\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: -144 12 184 > -142 31 155 > -140 59 168 > -140 83 192 > -139 73 214 | -140 83 192 > -139 55 164 > -143 27 161 > -140 51 160 > -140 75 184 > -142 72 211 > -150 59 236 > -167 51 252 > -198 45 246 > -226 43 273 > -211 45 246 > -180 51 252 > -150 54 241 > -150 72 212 > -126 78 206 | -149 75 207 > -140 57 166 > -141 39 150 > -142 22 167 > -160 27 182 > -178 45 182 > -161 28 182 > -142 12 182 > -161 26 180 > -178 43 180 > -195 60 180 > -212 78 180 > -237 78 184 > -215 78 171 > -198 72 152 > -175 68 144 > -154 64 130 > -129 63 134 > -122 62 109 > -117 62 83 > -95 69 76 > -70 71 76 > -46 71 76 > -26 82 69 > -3 73 70 > 25 65 78\nNether: -18 35 22 > -87 34 38 > -153 58 38 > -225 66 38 > -297 66 38 > -371 89 -2 > -384 81 -60 > -449 77 -62 > -411 53 -136 > -307 52 -108 > -235 52 -108 > -165 62 -100 > -114 56 -40 > -94 36 38 > -150 58 38 > -222 66 38 > -295 66 38 > -337 64 49 | -308 62 38 > -234 66 38 > -226 76 -15 > -226 76 -69 > -226 76 -124 > -226 76 -178 > -184 68 -212 > -237 65 -200 > -291 62 -206 > -340 62 -230 > -326 58 -177 > -363 52 -136 > -338 52 -122 | -339 52 -130 > -283 48 -162 > -332 61 -142 > -282 48 -162 > -248 65 -200 > -225 76 -152 > -225 76 -96 > -225 76 -40 > -236 61 13 > -193 66 46 > -140 58 38 > -90 35 30 > -18 35 22\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#840 saw: At (25.3,65,77.9) on the valley floor, axe held. A chicken is at px ~600/393, a few blocks NE near the oak trunk. Pigs and a sheep are farther at px ~515-545... | why: I need food now. The chicken is the nearest, so use a tight box on it and let the fight walk in. The skeleton is unseen, so keep this quick. If F3 again name...\n#841 saw: A skeleton is visible behind the oak trunk at px ~675/360, about 6 blocks east, and it is shooting at me (\\\"Arrow hits\\\"). Health 5, food 8, no food items. Chi... | why: At 5 HP two arrows could kill me. The rules say wall in, not fight. A full shelter with no window breaks its line of sight. Then I'll wait for it to wander o...\n#842 saw: Sealed in a cobblestone cell at (25.5,65,78.5); sky light 0, so the roof is on. Health 5, food 8. The skeleton is still shooting outside (right/behind). Chic... | why: Reflect: going out at 5 HP with a skeleton near and night coming risks the run. Waiting safely inside costs time but no items. Idle hunger drains slowly. At ...\n#843 saw: Still sealed in the cell; day time 13001, dusk. Health 5, food 8. A skeleton still rattles nearby. Pigs, sheep and chickens were heard around. | why: It's night and I'm at 5 HP with no food, so stay sealed. The animals are close and I'll hunt them at dawn (~23300). Keep waiting in 2300-tick chunks; the wai...\n#844 saw: Still sealed in the cell at (25.5,65,78.5), night (15300). Health 5, food 8. A skeleton still rattles outside. | why: Keep waiting until dawn (~23300), which is about 8000 more ticks. The cell is safe, and the wait ends early if anything hits me.\n#845 saw: Still sealed in the cell, night (17602). Health 5, food 8. A skeleton was heard east 24 s ago. Nothing has changed, as expected while waiting. | why: Reflect: the loop flag fires because I'm waiting on purpose. Going out at night at 5 HP with skeletons around would risk the whole kit, and dawn is ~5700 tic...\n#846 saw: Night (19902). Still sealed, health 5, food 8. A skeleton rattles to the east. | why: About 3500 ticks remain to dawn. Wait 2300 now, then a shorter wait so the skeleton has time to burn in daylight.\n#847 saw: 22198, nearly dawn. Still sealed, health 5, food 8. A skeleton rattled 18 s ago. | why: Wait ~2000 ticks more, to just past sunrise, so the skeletons burn before I open the wall.\n\nPINNED NOTES: Rods 2, pearls 1. NO food; health 5, food 8. Day 25 (~10640, dusk 12000). On the valley floor at (25,65,78): chickens, pigs and a sheep are NE (around 30..40,65..68,70..78), a skeleton is near. Kit: axe 1, sword 2, cobble 3, boat 4, stone pickaxe 5, oak_log 6, rods 7, crafting table 8, iron pickaxe 9. Furnace + 11 coal in main inventory. Staircase exit (-229,81,180); staircase along z180 from (-145,11,180). Overworld portal (-145..-144,12..14,183); yellow bed (-143,11,180..181); bank chest (-144,11,180). Nether portal (-18,35,21..22). Fortress spawner near (-336,60,-135). The fight action fails on chickens (no entity named): walk to within 2 blocks, look_at the mob, then hit n=2. wait_ticks max 2300.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: FOOD. I have no food items; health 5, food 9. After that, return to the portal and go to the Nether for blaze rods (have 2 of 7) and pearls (have 1 of 12+).\n\nSTATE at step 657 (IGT 4646s, day time 10207, day 25; dusk at ~12000; the sky renders dark):\n- In a forest at (14.7,71,73.7).\n- CHICKENS FOUND: one in view ESE, on a grass terrace 1-2 blocks higher, ~6-8 blocks away (around x20-22, z76-78). More chickens were in the S/SW scan views, and a pig was heard to the east.\n- Just issued: hold the axe (hotbar 1) and fight the chicken (box on it, mob=chicken, aggressive).\n\nINVENTORY:\n- Hotbar: 1 stone_axe, 2 stone_sword, 3 cobblestone 61, 4 oak_boat, 5 stone_pickaxe, 6 oak_log 3, 7 blaze_rod 2, 8 crafting_table, 9 iron_pickaxe.\n- Offhand: shield. Worn: golden boots.\n- Main: ~200 more cobble, 249 netherrack, 64 nether bricks, 63 dirt, 20 andesite, 7 oak planks, 6 sticks, 11 coal, 1 iron ore, 45 gold nuggets, 1 gold ingot, 33 quartz, bucket, flint and steel, FURNACE, 1 ender pearl, 2 torches, crimson and warped fungus.\n- The inventory is FULL: drop andesite (or dirt) so meat and feathers get picked up. Select the slot in the inventory screen, or hotbar, then drop stack=true.\n\nTHIS CHAPTER:\n- Left the pond at (-17,70,69):\n  - pillar fails in water;\n  - stairs refuse with water in the step cell;\n  - what worked: placing cobble as a step, then mining the grass at head height (-16,72,69) and walking forward,jump.\n- Sprinted east from (-11,72,69) to (15.7,71,69.6), then got stuck at x15.7 for ~10 steps:\n  - checked forward moves kept saying BLOCKED (false; maybe a dug trench at (16..17,70..71,71), or leaf canopy);\n  - sneak off didn't help;\n  - unchecked moves (right/back) got me out.\n- Then heard clucks and oinks and saw chickens.\n\nMOVEMENT LESSONS:\n- Checked forward moves give false BLOCKED/DROP readings in this terrain. Unchecked moves (back with jump while facing away, left, right) work.\n- Pillar also fails under a low leaf canopy or on odd blocks.\n- To climb a 1-block step, clear the head-height block first.\n- Water cancels fall damage.\n\nPLACES:\n- Surface exit of my staircase (-229,81,180). The staircase runs along z180 from the portal room (-145,11,180) west and up.\n- Overworld portal (-145..-144,12..14,183), underground. Yellow bed (-143,11,180..181). Bank chest (-144,11,180).\n- Tunnel z75 y71 from (-82,71,75) east to (-27,71,75).\n- Pond at (-24..-18,69..70,69), below a cliff.\n- Nether portal (-18,35,21..22), magma at its base.\n- Fortress spawner near (-336,60,-135). Farm tunnels along x -332 y61. Ambush spot (-332,61,-141.6).\n\nNEXT:\n1. Kill the chickens (axe; fight with a box or hit n=2 with F3 naming the entity within 3 blocks). If the terrace wall blocks, dig a step (mine the head block, then forward,jump) or approach from the side. Pick up the drops: walk over them.\n2. Drop andesite/dirt first if pickups fail.\n3. Place the furnace (from the main inventory: move it to the hotbar), with coal as fuel. Cook the chicken and eat (use ticks=35) until food is 18+. Aim for 10+ food; also hunt the pig.\n4. Before dusk (~12000), wall in (shelter) and wait out the night or cook. Then return to the portal (-145,12,183) via the routes known (the z75 tunnel west, then south), and on to the Nether.\n\nAVOID:\n- Fights with hostile mobs under 10 HP (shelter instead).\n- Surface travel at night.\n- Falls over 3 blocks onto land.\n- Repeating checked forward moves that report BLOCKED: switch to unchecked moves.\n- look dpitch outside \u00b190.\n- wait_ticks over 2300.\n- The bed in the Nether."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

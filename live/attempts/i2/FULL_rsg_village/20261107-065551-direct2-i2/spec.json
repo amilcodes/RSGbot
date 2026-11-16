@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry EVERY bed the village has, 6 or more if you can: one is your respawn point, the rest are the dragon kill: beds explode in the End, and 4-6 of them at its first perch kill it in one cycle; never use one in the Nether, and never spend them as spare respawn points), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins (they keep piglins neutral, but mining gold ore or opening a chest where a piglin sees it angers them anyway, boots or not). Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap a CALM one, never provoke it (a provoked one teleports next to you and hits 4-6 a blow): keep the view low so the crosshair never crosses its head, walk up and place the boat on the ground one block from its feet so it boards (seated it cannot teleport), then hit it from ~2.5 blocks; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon in one cycle: go straight to the fountain on the surface (never tunnel near it: the dragon decides once whether it can see you, and if you are hidden at its first perch it never stays for you), set the obsidian column and shield (bed_setup), wait 35-40 blocks east for its first perch, then bed its head from the pit (crystals can stay). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 6 cooked meat (or bread) on you; cook raw meat as soon as you have a furnace and fuel. Top up to 6+ food items and a full hunger bar before every Nether trip and before the fortress, and take food on the way (animals you pass, a village's bread and hay, hoglins in crimson forests) rather than on long hunting trips: a food detour is short, then back to progress. When food items fall below 3, getting food is the next task, by day. Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Front shows a wooden village house with a peaked roof on the left horizon. Left shows another clear roofed village house on the right horizon. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld -145..-144 12..14 183; Nether -18 35..37 21..22\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: -144 12 184 > -139 73 214 | -140 83 192 > -167 51 252 > -226 43 273 > -126 78 206 | -149 75 207 > -142 11 182 > -142 73 182 | 226 67 -60 > 220 70 -40 | -143 12 184 > -139 74 197 > -144 13 184 | 232 66 -68 > 232 67 -62 | 220 67 -60 > 264 69 -35 | 226 66 -70 > 238 74 -7 > 280 67 20 | 218 66 -74 > 266 67 -14 > 243 41 54 > 172 29 54 > 150 13 92 | 228 67 -58 > 260 71 -24 | 218 67 -64 > 218 66 -83 | 222 67 -56 > 198 68 -15 | -145 12 184 > -148 64 170 | 224 67 -66 > 207 70 -41 | -144 12 184 > -130 32 186 > -144 53 186 > -161 71 186 > -139 72 200 > -116 72 206 > -108 65 195\nNether: -18 35 22 > -153 58 38 > -297 66 38 > -371 89 -2 > -449 77 -62 > -411 53 -136 > -307 52 -108 > -165 62 -100 > -94 36 38 > -222 66 38 > -337 64 49 | -308 62 38 > -226 76 -15 > -226 76 -124 > -184 68 -212 > -291 62 -206 > -338 52 -122 | -339 52 -130 > -248 65 -200 > -225 76 -96 > -236 61 13 > -140 58 38 > -33 31 25 | -18 35 23 > -98 50 24 > -177 66 36 > -243 55 -24 | -232 76 -24 > -290 76 -39 > -226 75 -67 > -242 69 -162 > -232 74 -91 > -223 75 -24 > -290 75 -42 > -257 75 -85 > -236 75 -136 > -274 63 -172 > -222 63 -188 > -234 75 -137 > -234 75 -83 > -224 75 -30 > -174 72 -8 > -129 51 12 > -75 43 12 > -41 38 12 > -26 40 19 > -17 35 22\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#189 saw: The tunnel went 16 blocks east to (-111.7,72,205.5) through stone and diorite. I'm still inside rock. Health 17, food 16. | why: The tunnel is reliable here. I'll keep going east one more stretch. If it breaks out onto open ground, I'll switch to sprinting. The next frame should show x...\n#190 saw: The tunnel broke out on a hillside at (-103.4,72,205.5). The grass below the opening is at (-103,69,205), a 2-block drop to stand at y70. Beyond is a wooded ... | why: A 2-block step down is safe, and goto_cell handles drops of up to 3. The next frame should show me at about (-101.5,70,205.5) on the valley grass.\n#191 saw: I'm at the tunnel mouth (-103.4,72,205.5), on a hillside above a valley. The valley floor (grass) is at about y63, roughly 9 blocks below, past a 2-block ste... | why: I'll go down inside the rock rather than over the open drop: a staircase north in solid stone to about y64, then a tunnel east breaks out at valley-floor lev...\n#192 saw: The stairs came out onto the open slope at (-103.5,70,203.6). North, a grass strip runs down at about y67-68 toward a birch tree, with a dirt block just ahea... | why: The step down to y68 is only about 2 blocks, which goto_cell can handle. I'll aim a few cells north along the grass strip. The next frame should show y ~68 a...\n#193 saw: I'm at (-103.5,70,203.6) on the hillside. North, the ground steps down in 2-3 block terraces to the valley floor grass at y64 (z197). Every guarded walk, got... | why: Reflect: walking and stair attempts keep failing on these terraces, so I'm changing method. I'll dig down in place through the solid hillside to valley level...\n#194 saw: Mining my own floor was refused. I'm at (-103.5,70,203.6); stone hillside on my left (west), terraces dropping north to the valley floor at y64-65. | why: Stairs failed north because the next step down opens onto air. West is solid rock in the hill, so a staircase dy=-5 west should get me to y65 inside rock. Fr...\n#195 saw: The stairs worked: I'm at (-108.7,65,203.5) inside the stone hill at valley-floor level. Footsteps are heard to the west. | why: I'll tunnel north at y65 to break out onto the valley floor, which is at ~y64-65 around z197-200. The tunnel stops at an opening. The next frame should show ...\n#196 saw: I'm still inside stone at (-108.5,65,195.4). The valley floor (grass at (-104,64,197)) lies to my east at about this level. | why: The valley floor grass is at y64, so standing on it puts my feet at y65, my current level. Tunnelling east should break out within about 4-5 blocks and then ...\n\nPINNED NOTES: Overworld portal at (-145,12..14,183), underground. Stair tunnel from the crevice up to (-155.7,65,186.5) then (-165.7,75,186.5), exiting north to the surface at (-165.5,80,181.6). y80 tunnel (-158,80,180)->(-143,80,180)->S (-143,80,186) -> hillside (-143,78,188). Furnace nook (-142,72,193). Crafting table drop left at (-171,72,192); 8 warped planks for another. RESPAWN bed at (-180,79,181) (the bed item is in the inventory). No animals around x -120..-180, z 175..205 (terraced wooded hills; walk guards refuse often). Going to the pig forest x68-82 z148-165 for food (bearing ~-102 from here); village (228..262,69,1..64) as backup. Then the Nether: warped forest (-285,48,-163) routed W of the bastion (-218,76,-62).\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: FOOD (0 food items; food 18, health 16), then the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion at (-218,76,-62)), then blaze rods at the fortress beside that forest (have 2 rods, 1 pearl).\nTHIS CHAPTER:\n- From the dirt pillar/bridge at (-166,78,180) I walked east into my old y80 tunnel with goto_cell (it works well in tunnels): (-160,80,180) -> (-143,80,180) -> (-143,80,185), then out onto the hillside at (-143,78,188). The day is real daylight (the packet's 'night' day-time is stale after the sleep; trust the sky).\n- A creeper came up behind me there. The forward-move guard and goto_cell refused every way down (terrace drops >3), and stairs found an opening. Retrace dropped me to (-142,74,192.5); the creeper hissed, and a sprint SE (bearing -40) got me clear before it exploded. I came out on flat forest grass at (-138.6,72,201.9).\n- I sprinted toward the pig forest at bearing -102, reaching (-127,76,200) at a dirt hill wall. The tunnel east refused once (edge, no floor behind) and was then interrupted by a zombie. I killed one burning zombie (sword fight with a tight box works when it's within ~2 blocks). A second burning zombie hit me down to 16 HP and knocked me back to (-131.2,72,202.1). The last action was a fight on it (box) to finish it.\n- I started a tunnel east at y74 from (-128,74,201): its first blocks are dug.\nINVENTORY: hotbar 1 stone_sword, 2 cobblestone 64, 3 gold_ingot 6, 4 stone_pickaxe, 5 water_bucket, 6 dirt 40, 7 granite 5, 8 stone_pickaxe, 9 stick 4. Main: netherrack 704 (11 stacks; drop more to keep free slots), cobblestone ~128, warped_planks 8, coal 3, furnace, iron_ingot 2, blaze_rod 2, ender_pearl 1, flint_and_steel, golden_boots, gold_nugget 14, torch 2, arrow 2, oak_boat, peony 2, white bed, stick 2. No crafting table (4 warped planks make one).\nNEXT: 1) Finish the zombie (or step away and let it burn; its hits can set you alight). 2) Continue east toward the pig forest (x68-82, z148-165; bearing about -100 from here, ~210 blocks). These wooded hills make walk guards refuse often: use tunnel n=16 east at a fixed level through hills (stand on solid floor, not at an edge), goto_cell for short terrace steps, and sprint on flat ground. Craft spare stone pickaxes from cobblestone and sticks when one breaks. 3) Kill pigs, cows, sheep or chickens on the way (fight box=tight mob=X within ~2 blocks; keep 2+ free inventory slots). 4) Cook with the furnace and coal (sneak off when opening it; eat while looking at plain ground). Get 10+ cooked food. 5) Come back to the portal (-145,12..14,183) through the y80 tunnel -> the stair tunnel down, or dig down near (-143,80,186) carefully. Then the Nether.\nAVOID: creepers (walk away 7+ blocks at once); gravel overhead ((-166,76,187), (-164,186); a past run suffocated at (-140,31,166)); the crevice lava near (-143,187) at LOW y; the surface at real night; a full inventory; fighting at under 10 HP."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

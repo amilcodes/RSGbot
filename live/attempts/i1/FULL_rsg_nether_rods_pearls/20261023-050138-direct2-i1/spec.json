@@ -1,0 +1,90 @@
+{
+ "id": "FULL_rsg_nether_rods_pearls",
+ "title": "Continue a run in the Nether with the kit: 12 ender pearls from warped-forest endermen, 7 blaze rods from under the fortress",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first). You are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer the goal (keep it for bartering if a bastion comes up). IN THIS ORDER: (1) tools: two stone pickaxes and a spare (wood from warped or crimson stems with the axe, a crafting table, sticks; heads from blackstone or cobblestone); (2) food to heal with (see below); only then (3) pearls and (4) rods. Never go to the fortress without a pickaxe and food. PEARLS: hunt endermen in warped forests (blue-green fungus, many endermen) instead of mining. Boat-trap one: set your boat on flat ground where it walks, look at its head so it comes for you, keep the boat between you; seated in the boat it cannot teleport: hit it until it dies. Or fight one alone with the shield up. Never look at an enderman's head unless you want it to come, and never take on two. RODS: approach the fortress from UNDER it, never along its bridges, roofs or open corridors (skeletons and wither skeletons shoot and hit there, and arrows knock you off edges; a wither skeleton's hit gives the wither effect on every difficulty: health drains and does not regenerate for ~10 s; blaze fireballs set the ground on fire). Find the blaze spawner's bearing with pie_scan, tunnel to below the fortress at a safe height (well above the lava sea at Y 31), get under the spawner, and mine up toward it from below, so you reach the spawner room through its floor with netherrack around you. Blazes spawn within a few blocks of the spawner: from a pocket under or beside it, open one block, fight the blaze that comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace cooks with stems or planks as fuel), or go back through your portal for Overworld animals. In the Overworld (after a death, or for food): at night wall yourself in (shelter) and wait_ticks until day; never keep chopping or mining while a mob hits you (fight it or shelter first). If you die you respawn without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld 43 64..66 -13..-12; Nether -11 84..86 8..9\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#113 saw: A basalt spire stands right ahead S: basalt at -26,87,130 (head height), with a wide wall face. I'm on my bridge at -25.7,86,129.7 facing S. | why: Solid rock is ahead, so try the tunnel S, standing. It digs through the spire and stops at the next hole. If it fails immediately with no floor, I'll hand-di...\n#114 saw: The tunnel went 16 blocks S through solid basalt to -25.5,86,145.6. One stone pickaxe broke (hotbar 3 is empty; \\\"Item breaks\\\"). I'm holding the slot-7 pick, ... | why: Solid rock here, and the tunnel works well. Continue S 16 more toward z ~162; then I'll move the spare pick to the hotbar. Next: me at about z 161.\n#115 saw: The tunnel stopped at -25.5,86,149.5: no floor at z 150 (a hole or opening). A ghast cried from ahead (S). The stone pickaxe count shows 2, flagged suspect. ... | why: Before bridging into an opening where a ghast is crying, look S at eye level to judge how wide the gap is and whether the ghast is in view. Next frame: the v...\n#116 saw: Looking S level, F3 targets basalt at -26,87,153: rock resumes 4 blocks ahead. The gap without floor is z 150-152, a short crack. | why: Short gap: bridge netherrack S (n=4); it stops when it meets ground (\\\n#117 saw: Bridged 3 netherrack across the crack. Now at -25.5,86,152.7, crouched, facing N. The basalt wall S starts at z 153. | why: The far wall is right ahead S at feet/head level. Face S, stand up and tunnel 16. Next: me at about z 169.\n#118 saw: The tunnel broke the basalt at -26,86/87,153, but there is no floor at -26,85,153: these basalt masses are undercut here. I'm still at -25.5,86,152.4 on my n... | why: Alternate: the bridge lays floor until it meets ground, then the tunnel digs through rock. Bridge S up to 6 with netherrack; it stops on ground. Next: me fur...\n\nPINNED NOTES: Overworld portal at 43,63..66,-13..-12. Nether portal at -11,84..86,8..9. pie_scans at -69,87,6; -10,84,4; -4,86,72; -4,86,133 found NO spawner/chest: covered about x -197..124, z -122..260. Route now: bridge W at z124 to x -26, then S (bridge z125-129, tunnel at x -26 Y86 from z130 S). Goal: z ~200, then pie_scan (strip z 260-368 is unscanned for regions -1,0 and 0,0). Stone picks: 2 left after one broke at z~140 (slot 7 + main). No sticks (planks 2, logs 5). Pearls 0, rods 0. Lava pools at -65..-61,85,14..19. E valley at x 2..15 z 124 has ghasts and lava falls.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter summary (IGT 293-481 s). Sub-goal: find a fortress (7 blaze rods) or a bastion, or endermen (12 pearls). Pearls 0, rods 0. Health 20, food 15 (1 raw beef in hotbar 8; eat before fights). Kit (verified): hotbar 1 dirt 6, 2 oak_log 5, 3 stone_pickaxe, 4 cobblestone 10, 5 stone_axe, 6 oak_boat, 7 stone_pickaxe, 8 beef 1, 9 netherrack ~50 (selected). Main: netherrack ~52, basalt 77 (stacks of 64 and 13), blackstone 8, a third stone pickaxe, crafting_table (picked back up), oak_planks 2, warped_stem 2, egg 3, wooden_pickaxe, iron_ore, warped_fungus, andesite/diorite/granite. NO sticks: craft from planks/logs. No bucket.\nWhat happened: crafted 2 stone picks at -5,86,97 and took the table back. Bridged 3 cobble over the shaft at z 100-102, filled a hole at -5,85,103 with dirt, tunnelled S at Y86 to -4.5,86,133.5, where it opened onto an open basalt-delta drop. pie_scan at -4,86,133: NOTHING. The five scans together (-69,6; -10,4; -4,72; -4,133) cover about x -197..124, z -122..260 with no spawner or chest. Region reasoning: each 432-block region holds one bastion or fortress; the unscanned parts are E (x 124-384), W (x -432..-197), S of z 260 and N of z -122.\nWent back N to z 125 and tunnelled E to x 1.4, which also broke out onto a vast open basalt-delta valley (lava falls, magma, a GHAST close by). I bridged netherrack 1..14,86,124; at the E end the tunnel skill broke the basalt in front and a ghast appeared, so I retraced into the tunnel. That route is abandoned (too exposed: fireball knockback into the lava/magma 15 blocks below). Then I tunnelled W from x -1 to -8.4,86,124.5 (gap at x -10) and bridged 8 netherrack W to -16.4,86,124.5, out over the open valley again. A basalt cliff stands at about -31,84,124, 14 blocks further W. This step: bridge n=15 W toward it (crouched; the bridge stops on ground).\nNext: once at the W cliff, uncrouch and tunnel W n=16 along z ~124 (if the tunnel hits a hole: look, bridge or fill it, then tunnel again) to about x -130, then pie_scan directions=8 (covers region -1,0 to x ~-258). If a spawner is listed, get its bearing and approach from below (shelter by the spawner). If chests, a bastion: barter carefully. Alternatively, S beyond z 260 is still unscanned. Watch pickaxe wear (~55 blocks each; 3 picks). Craft sticks from planks in the 2x2 grid when needed (2 planks -> 4 sticks), and picks at the crafting table with cobble/blackstone.\nLessons: the tunnel skill stops at every hole and 'no floor' edge; bridge then works (its 'missed' means ground beyond). These deltas have open valleys with ghasts: keep in rock tunnels; if a ghast appears while on a bridge, retrace at once. Inventory counts can lag: reread fields=inventory. Lava alarms often fire on magma/fungi.\nAvoid: the E valley (x 2..15, z 124) with lava falls and ghasts; the void cliff E of x -3 near the portal; lava pools at -65..-61,85,14..19; walking into the portal frame at x -11."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE)."
+}

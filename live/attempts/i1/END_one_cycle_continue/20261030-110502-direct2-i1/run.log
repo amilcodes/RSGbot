@@ -1,0 +1,20 @@
+2026-10-30 11:05:05,576 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-30 11:05:05,764 ERROR rsg.live.director: segment attempt crashed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/live/director.py", line 511, in run
+    await agent.body.start()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/body.py", line 187, in start
+    await start_input()  # background input (rsg.shell.mod_input): connect and engage the mod
+    ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_input.py", line 224, in start_input
+    await self.transport.connect()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/practice/client.py", line 376, in connect
+    raw = await self._send_and_wait(conn, "hello", hello_args, self.config.hello_timeout_s, None)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/practice/client.py", line 659, in _send_and_wait
+    return await asyncio.wait_for(fut, timeout_s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/tasks.py", line 488, in wait_for
+    return await fut
+           ^^^^^^^^^
+rsg.practice.errors.PracticeOracleError: hello: busy: too many sessions (max_clients=4)

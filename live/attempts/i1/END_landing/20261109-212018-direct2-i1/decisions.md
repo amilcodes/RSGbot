@@ -1,0 +1,47 @@
+# END_landing attempt 20261109-212018-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.0s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   14.0s` **MILESTONE** ow.bucket (overworld_kit)
+- `   14.0s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   14.0s` **MILESTONE** ow.shield (overworld_kit)
+- `   14.0s` **MILESTONE** ow.bed (overworld_kit)
+- `   14.0s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   14.0s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   14.0s` **MILESTONE** end.arrived (end_arrival)
+- `   15.2s` SESSION chapter 1 opened in 0.8s
+- `   21.9s` COMMANDER.DIRECT2 [start] claude-opus-5-5 6.6s in 33.6k out 644, 1 img -> ok: Scan, then walk or bridge south-west to z ~13. Go west along z 12-15 to the fountain, then goto_cell | scan views=8 pitch=15
+- `   21.9s` DECIDE #1 claude-opus-5-5 6.6s ~$0.073 ch1.1 saw "Arrived on the obsidian platform at 100.5 49 0.5. Facing west, I can see end stone terrain rising just ahead. Dragon bar is full. No hazards seen yet." why "This is the first step, so there is nothing to look back on. Before I move I need to see what is around the platform: any void gaps, how the ground lies to t..." -> scan views=8 pitch=15
+- `   21.9s` STEP #1 v2: scan views=8 pitch=15
+- `   21.9s` DIRECTIVE d-10808dd461f8 from commander:direct2: accepted (ok)
+- `   21.9s` PICK [commander] direct.scan (ok, 1 ms)
+- `   22.0s` RUN direct.scan {"views":8,"pitch":15.0} (by arbiter)
+- `   23.9s` END direct.scan: succeeded core.ok (14 ticks)
+- `   23.9s` ACT #1 scan views=8 pitch=15 -> OK | did not move; 0.7s IGT
+- `   33.7s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 9.7s in 39.8k out 882, 3 img -> ok: Check the SW edge, then step or stair down onto the end stone and head SW to z ~13, then west. | look_at target=bearing:45 ; look dpitch=45
+- `   33.7s` DECIDE #2 claude-opus-5-5 9.7s ~$0.074 ch1.2 saw "The platform is set into end stone. At pitch 15, F3 targeted end stone lower down at (100,45,18) looking south and (86,45,14) looking south-west, so the grou..." why "Before stepping off I want to check the ground just past the platform's south-west edge: how far it drops and whether there is a void gap. I'll face bearing ..." -> look_at target=bearing:45; look dpitch=45 dyaw=0
+- `   33.7s` STEP #2 prims: look_at target=bearing:45; look dpitch=45 dyaw=0
+- `   33.7s` DIRECTIVE d-7c7ad2327b80 from commander:direct2: accepted (ok)
+- `   33.8s` PICK [commander] direct.prims (ok, 44 ms)
+- `   33.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":45.0},{"do":"look","dyaw":0.0,"dpitch":45.0}],"hazard_gate":true,"drop_limit":3,"c... (by arbiter)
+- `   38.7s` END direct.prims: succeeded core.ok (1 ticks)
+- `   38.7s` ACT #2 look_at target=bearing:45; look dpitch=45 dyaw=0 -> OK | did not move; facing 90/0 -> 45/45; target none -> obsidian; 0.1s IGT
+- `   45.9s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-opus-5-5 7.1s in 43.0k out 683, 2 img -> ok: Stair up south to the surface, look around, then go SW to z 12-15 and west along it. | look_at target=bearing:0 ; look dpitch=-45 ; stairs dy=8
+- `   45.9s` DECIDE #3 claude-opus-5-5 7.1s ~$0.047 ch1.3 saw "The platform is obsidian (99,48,1) inside a pocket in the end stone. End stone walls rise above me on the SW and S sides; the surface is higher up." why "The guide says to get out of a buried platform by digging stairs straight up to the surface, never by tunnelling. Stairs going south also take me off the z 0..." -> look_at target=bearing:0; look dpitch=-45 dyaw=0; stairs dy=8
+- `   45.9s` STEP #3 prims: look_at target=bearing:0; look dpitch=-45 dyaw=0; stairs dy=8
+- `   45.9s` DIRECTIVE d-9bc8c918c71f from commander:direct2: accepted (ok)
+- `   45.9s` PICK [commander] direct.prims (ok, 3 ms)
+- `   45.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":0.0},{"do":"look","dyaw":0.0,"dpitch":-45.0},{"do":"stairs","dy":8}],"hazard_gate"... (by arbiter)
+- `   58.4s` END direct.prims: failed motor.no_support (51 ticks)
+- `   58.4s` MAP blocked noted near (100, 2) from motor.no_support
+- `   58.5s` ACT #3 look_at target=bearing:0; look dpitch=-45 dyaw=0; stairs dy=8 -> FAILED (motor.no_support) ["stairs dy=8 -> motor.no_support (stairs south: stopped at +0 of +8 blocks, now at 100.5 49.0 2.4 (3 s): no step and no floor at BlockPos(x=100, y=49, z=3)); done before: look_abs yaw=0, look dyaw=0 dpitch=-45"] | moved 1.9b (dy +0.0) to 100.5 49.0 2.4; facing 45/45 -> 0/56; target obsidian -> none; 2.4s IGT
+- `   66.1s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:0; look dpitch=-45 dyaw=0; stairs dy=8 -> FAILED (motor.no_support)}] claude-opus-5-5 7.6s in 46.4k out 737, 2 img -> ok: Bridge south to z ~12, turn west, look, then walk or bridge west along z 12-15 toward the fountain. | hotbar slot=3 ; look dpitch=-30 ; bridge n=10
+- `   66.2s` DECIDE #4 claude-opus-5-5 7.6s ~$0.051 ch1.4 saw "I'm at the south edge of the obsidian platform (z 2.4). Past z 3 at y 49 there is no floor; end stone overhangs above to the south-west. Ground was seen lowe..." why "Stairs found no floor to the south, so the platform edge has a drop or gap there. The safe way across is to bridge with cobblestone at my own height, south t..." -> hotbar slot=3; look dpitch=-30 dyaw=0; bridge n=10
+- `   66.2s` STEP #4 prims: hotbar slot=3; look dpitch=-30 dyaw=0; bridge n=10
+- `   66.2s` DIRECTIVE d-bbc9ddfb4296 from commander:direct2: accepted (ok)
+- `   66.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `   66.2s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"look","dyaw":0.0,"dpitch":-30.0},{"do":"bridge","n":10}],"hazard_gate":tr... (by arbiter)

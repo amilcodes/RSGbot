@@ -1,0 +1,61 @@
+# END_landing attempt 20261108-070718-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   15.1s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   15.1s` **MILESTONE** ow.bucket (overworld_kit)
+- `   15.1s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   15.1s` **MILESTONE** ow.shield (overworld_kit)
+- `   15.1s` **MILESTONE** ow.bed (overworld_kit)
+- `   15.1s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   15.1s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   16.3s` SESSION chapter 1 opened in 0.8s
+- `   21.8s` COMMANDER.DIRECT2 [start] claude-opus-5-5 5.3s in 34.1k out 562, 1 img -> ok: Read F3, then stairs up to the surface (facing south-west if possible). Then go west along z 12-15 t | reread fields=f3 ; scan views=4 pitch=-20
+- `   21.9s` DECIDE #1 claude-opus-5-5 5.3s ~$0.075 ch1.1 saw "Just arrived in the End: obsidian platform inside end stone (a pocket enclosed by end stone walls). Dragon bar is full. F3 has not been read yet. Full health..." why "The platform is buried, so I need to stair up to the surface. F3 is unknown, so I must not move yet. Re-read F3 to get position and facing, and scan to see t..." -> reread fields=f3 | scan views=4 pitch=-20
+- `   21.9s` STEP #1 skill: reread fields=f3
+- `   21.9s` DIRECTIVE d-6c7aed76201a from commander:direct2: accepted (ok)
+- `   21.9s` PICK [commander] commander.reread (ok, 2 ms)
+- `   21.9s` RUN commander.reread {"fields":["f3"]} (by arbiter)
+- `   22.3s` END commander.reread: succeeded core.ok (0 ticks)
+- `   22.3s` ACT #1 reread fields=f3 -> OK | did not move; 0.0s IGT
+- `   22.3s` STEP #1 v2: scan views=4 pitch=-20
+- `   22.3s` DIRECTIVE d-3f0934de1905 from commander:direct2: accepted (ok)
+- `   22.4s` PICK [commander] direct.scan (ok, 1 ms)
+- `   22.4s` RUN direct.scan {"views":4,"pitch":-20.0} (by arbiter)
+- `   24.5s` END direct.scan: succeeded core.ok (5 ticks)
+- `   24.5s` ACT #1 scan views=4 pitch=-20 -> OK | did not move; 0.2s IGT
+- `   31.7s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 7.1s in 38.6k out 707, 2 img -> ok: Stair up south to the surface, then go SW to z 12-15 and west toward the fountain in short moves. | hotbar slot=7 ; look_at target=bearing:0 ; stairs dy=12
+- `   31.8s` DECIDE #2 claude-opus-5-5 7.1s ~$0.057 ch1.2 saw "At 100.5 49 0.5 in the End, standing in the air pocket over the buried obsidian platform, with end stone walls and ceiling all round. No sky light, so the su..." why "I have to get up to the surface without tunnelling sideways. A staircase going south also takes me off the z 0 tower line. The iron pickaxe is the only picka..." -> hotbar slot=7; look_at target=bearing:0; stairs dy=12
+- `   31.8s` STEP #2 prims: hotbar slot=7; look_at target=bearing:0; stairs dy=12
+- `   31.8s` DIRECTIVE d-421fe8a8646d from commander:direct2: accepted (ok)
+- `   31.8s` PICK [commander] direct.prims (ok, 3 ms)
+- `   31.8s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"look_abs","yaw":0.0},{"do":"stairs","dy":12}],"hazard_gate":true,"drop_li... (by arbiter)
+- `   45.6s` **MILESTONE** end.arrived (end_arrival)
+- `   53.0s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=7; look_at target=bearing:0; stai: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `   53.0s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=hotbar slot=7; look_at target=bearing:0; stai: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `   56.1s` END direct.prims: failed motor.no_support (58 ticks)
+- `   56.1s` MAP blocked noted near (100, 3) from motor.no_support
+- `   56.1s` ACT #2 hotbar slot=7; look_at target=bearing:0; stairs dy=12 -> FAILED (motor.no_support) ["stairs dy=12 -> motor.no_support (stairs south: stopped at +0 of +12 blocks, now at 100.5 49.0 2.6 (3 s): no step and no floor at BlockPos(x=100, y=49, z=3)); done before: hotbar slot=7, look_abs yaw=0"] | moved 2.1b (dy +0.0) to 100.5 49.0 2.6; facing 90/0 -> 0/62; target end_stone -> none; 2.6s IGT
+- `   64.1s` COMMANDER.DIRECT2 [action_failed{hotbar slot=7; look_at target=bearing:0; stairs dy=12 -> FAILED (motor.no_support)}] claude-opus-5-5 7.9s in 42.4k out 777, 2 img -> ok: Stairs up west to the surface, then head SW to z 12-15. | sneak on=true ; goto_cell x=100 z=0 ; sneak on=false ; look_at target=bearing:90
+- `   64.1s` DECIDE #3 claude-opus-5-5 7.9s ~$0.054 ch1.3 saw "There is no floor south of the platform at z 3: it is open dark void or a cave, and I am at z 2.6, close to that edge. The west side of the pocket is solid e..." why "South is unsafe, so I will dig the staircase up toward the west, into the solid end stone at x 97. First sneak and step back to the platform centre with goto..." -> sneak on=True; goto_cell x=100 z=0; sneak on=False | look_at target=bearing:90
+- `   64.1s` STEP #3 prims: sneak on=True; goto_cell x=100 z=0; sneak on=False
+- `   64.1s` DIRECTIVE d-b6e4bd536b20 from commander:direct2: accepted (ok)
+- `   64.2s` PICK [commander] direct.prims (ok, 74 ms)
+- `   64.2s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"goto_cell","x":100,"z":0},{"do":"sneak","on":false}],"hazard_gate":true,"... (by arbiter)
+- `   74.4s` END direct.prims: succeeded core.ok (27 ticks)
+- `   74.4s` ACT #3 sneak on=True; goto_cell x=100 z=0; sneak on=False -> OK ["goto_cell: in the cell 100,0 at 100.50 49.0 0.41"] | moved 2.2b (dy +0.0) to 100.5 49.0 0.4; facing 0/62 -> 180/76; target none -> obsidian; 1.3s IGT
+- `   74.4s` STEP #3 prims: look_at target=bearing:90
+- `   74.4s` DIRECTIVE d-232ad17adf2d from commander:direct2: accepted (ok)
+- `   74.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `   74.5s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `   76.4s` END direct.prims: succeeded core.ok (4 ticks)
+- `   76.4s` ACT #3 look_at target=bearing:90 -> OK | did not move; facing 180/76 -> 90/76; 0.2s IGT
+- `   80.5s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 4.1s in 46.0k out 427, 2 img -> ok: Surface, then SW to z 12-15, then west to the fountain. | look dpitch=-76 ; stairs dy=12
+- `   80.5s` DECIDE #4 claude-opus-5-5 4.1s ~$0.046 ch1.4 saw "Back at the platform centre (100.5 49 0.4), facing west at the obsidian floor. The end stone wall is to the west at x 97." why "Dig the staircase up toward the west through the solid end stone. Next frame: Y rising, with sky light once I break out on the surface." -> look dpitch=-76 dyaw=0; stairs dy=12
+- `   80.5s` STEP #4 prims: look dpitch=-76 dyaw=0; stairs dy=12
+- `   80.5s` DIRECTIVE d-2df4ce79e9b9 from commander:direct2: accepted (ok)
+- `   80.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `   80.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-76.0},{"do":"stairs","dy":12}],"hazard_gate":true,"drop_limit":3,"chunk... (by arbiter)

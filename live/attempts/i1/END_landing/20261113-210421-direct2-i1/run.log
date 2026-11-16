@@ -1,0 +1,661 @@
+2026-11-13 21:04:24,260 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-13 21:04:34,862 WARNING rsg.live.video: attempt video skipped: only 3.9 GB free (< 5 GB): not recording
+2026-11-13 21:04:59,023 INFO root: Loaded checkpoint sucessfully
+2026-11-13 21:04:59,173 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-13 21:04:59,239 INFO root: Computing image embeddings for the provided image...
+2026-11-13 21:05:01,039 INFO root: Image embeddings computed.
+2026-11-13 21:24:58,845 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.481, y=63.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 476, 1128, 488) nearest=(1124, 486)
+2026-11-13 21:25:03,958 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.481, y=63.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1068, 436, 1096, 460) nearest=(1090, 458)
+2026-11-13 21:25:19,200 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.481, y=63.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1068, 436, 1096, 460) nearest=(1090, 458)
+2026-11-13 21:25:45,540 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.481, y=63.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 476, 1128, 488) nearest=(1124, 486)
+2026-11-13 21:26:01,173 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.481, y=63.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 476, 1128, 488) nearest=(1124, 486)
+2026-11-13 21:26:06,263 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.481, y=63.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1068, 436, 1096, 460) nearest=(1090, 458)
+2026-11-13 21:26:21,750 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.481, y=63.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1076, 440, 1088, 452) nearest=(1082, 450)
+2026-11-13 21:29:12,549 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516b5b2d130; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:30:19,568 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516b5ac2cb0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:31:26,585 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516af46aad0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:40:26,087 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516aef9bc50; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:41:43,195 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516aee832f0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:43:11,054 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516aed65db0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:44:58,164 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516aec7a5d0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:54:12,618 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516aedc6530; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:55:29,705 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516ae7f54f0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:56:57,545 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516ae865090; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 21:58:44,653 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7516ae6e4af0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-13 22:01:04,828 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-11-13 22:01:04,829 ERROR asyncio: ProcessError exception in shielded future
+future: <Future finished exception=ProcessError('Command failed with exit code -6 (exit code: -6)\nError output: Check stderr output for details')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 744, in _send_control_request
+    raise result
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 391, in _read_messages
+    async for message in self.transport.read_messages():
+    ...<114 lines>...
+        await self._message_send.send(message)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/transport/subprocess_cli.py", line 1162, in _read_messages_impl
+    raise self._exit_error
+claude_agent_sdk._errors.ProcessError: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-11-13 22:08:24,405 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.681, y=65.0, z=17.87) facing=Facing(yaw=180.0, pitch=15.4) eye=1.62 plane 1.00 -> 1.00 bbox=(436, 288, 460, 304) nearest=(448, 302)
+2026-11-13 22:12:11,570 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=130.7, pitch=19.6) eye=1.62 plane 1.00 -> 1.00 bbox=(512, 272, 528, 284) nearest=(522, 282)
+2026-11-13 22:12:32,301 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-60.7, pitch=19.6) eye=1.62 plane 1.00 -> 1.00 bbox=(744, 284, 1052, 352) nearest=(918, 350)
+2026-11-13 22:12:38,730 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.637, y=64.17676, z=-0.252) facing=Facing(yaw=-49.0, pitch=19.6) eye=1.62 plane 1.00 -> 1.00 bbox=(544, 580, 552, 592) nearest=(548, 590)
+2026-11-13 22:12:43,742 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.389, y=64.17676, z=0.959) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(780, 212, 1056, 356) nearest=(898, 354)
+2026-11-13 22:12:48,925 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.518, y=63.53584, z=2.492) facing=Facing(yaw=83.9, pitch=65.4) eye=1.62 plane 1.00 -> 1.00 bbox=(624, 520, 680, 556) nearest=(626, 554)
+2026-11-13 22:13:02,463 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.399, y=63.0, z=2.499) facing=Facing(yaw=83.9, pitch=65.4) eye=1.27 plane 1.00 -> 1.00 bbox=(180, 492, 300, 600) nearest=(276, 598)
+2026-11-13 22:13:07,601 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.399, y=63.0, z=2.499) facing=Facing(yaw=-89.5, pitch=81.1) eye=1.27 plane 1.00 -> 1.00 bbox=(184, 428, 1176, 612) nearest=(908, 610)
+2026-11-13 22:13:12,737 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.399, y=63.0, z=2.499) facing=Facing(yaw=-89.5, pitch=81.1) eye=1.27 plane 1.00 -> 1.00 bbox=(184, 428, 1176, 612) nearest=(908, 610)
+2026-11-13 22:13:17,856 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.399, y=63.0, z=2.499) facing=Facing(yaw=-89.5, pitch=81.1) eye=1.27 plane 1.00 -> 1.00 bbox=(600, 432, 1180, 604) nearest=(898, 602)
+2026-11-13 22:13:22,892 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.399, y=63.0, z=2.499) facing=Facing(yaw=-89.5, pitch=81.1) eye=1.27 plane 1.00 -> 1.00 bbox=(600, 432, 1180, 604) nearest=(898, 602)
+2026-11-13 22:13:27,959 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.399, y=63.0, z=2.499) facing=Facing(yaw=-89.5, pitch=81.1) eye=1.27 plane 1.00 -> 1.00 bbox=(780, 212, 1060, 352) nearest=(950, 350)
+2026-11-13 22:13:39,241 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.399, y=63.0, z=2.499) facing=Facing(yaw=-89.5, pitch=81.1) eye=1.27 plane 1.00 -> 1.00 bbox=(180, 492, 368, 608) nearest=(286, 606)
+2026-11-13 22:13:49,787 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.399, y=63.0, z=2.499) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(1028, 544, 1132, 572) nearest=(1114, 570)
+2026-11-13 22:16:08,774 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=12.872, y=64.0, z=-3.014) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(480, 224, 496, 232) nearest=(488, 230)
+2026-11-13 22:16:24,419 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-0.728, y=65.1213, z=-0.489) facing=Facing(yaw=-84.9, pitch=13.0) eye=1.62 plane 1.00 -> 1.00 bbox=(196, 456, 300, 468) nearest=(248, 466)
+2026-11-13 22:16:29,477 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-90.9, pitch=13.0) eye=1.62 plane 1.00 -> 1.00 bbox=(300, 464, 616, 600) nearest=(528, 598)
+2026-11-13 22:16:35,020 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.661, y=64.2522, z=-0.118) facing=Facing(yaw=-53.8, pitch=13.0) eye=1.62 plane 1.00 -> 1.00 bbox=(224, 456, 368, 468) nearest=(296, 466)
+2026-11-13 22:16:40,067 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.348, y=63.0, z=0.7) facing=Facing(yaw=-9.3, pitch=13.0) eye=1.62 plane 1.00 -> 1.00 bbox=(800, 284, 844, 328) nearest=(842, 326)
+2026-11-13 22:17:02,806 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.466, y=63.0, z=0.537) facing=Facing(yaw=-9.3, pitch=90.0) eye=1.27 plane 1.00 -> 1.00 bbox=(332, 456, 436, 468) nearest=(384, 466)
+2026-11-13 22:17:07,942 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.466, y=63.0, z=0.537) facing=Facing(yaw=-137.4, pitch=22.3) eye=1.27 plane 1.00 -> 1.00 bbox=(212, 444, 680, 600) nearest=(540, 598)
+2026-11-13 22:17:12,968 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.466, y=63.0, z=0.537) facing=Facing(yaw=-137.4, pitch=22.3) eye=1.27 plane 1.00 -> 1.00 bbox=(212, 444, 680, 600) nearest=(540, 598)
+2026-11-13 22:17:29,794 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.466, y=63.0, z=0.537) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(520, 592, 544, 596) nearest=(532, 594)
+2026-11-13 22:17:34,897 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.466, y=63.0, z=0.537) facing=Facing(yaw=0.0, pitch=60.3) eye=1.27 plane 1.00 -> 1.00 bbox=(512, 588, 556, 596) nearest=(530, 594)
+2026-11-13 22:17:40,007 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.466, y=63.0, z=0.537) facing=Facing(yaw=0.0, pitch=60.3) eye=1.27 plane 1.00 -> 1.00 bbox=(512, 588, 556, 596) nearest=(530, 594)
+2026-11-13 22:17:45,136 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=33.5, pitch=55.9) eye=1.62 plane 1.00 -> 1.00 bbox=(436, 464, 680, 600) nearest=(530, 598)
+2026-11-13 22:17:50,217 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=63.0, z=1.7) facing=Facing(yaw=33.5, pitch=55.9) eye=1.62 plane 1.00 -> 1.00 bbox=(268, 280, 436, 352) nearest=(390, 350)
+2026-11-13 22:17:55,222 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=63.0, z=1.7) facing=Facing(yaw=33.5, pitch=55.9) eye=1.62 plane 1.00 -> 1.00 bbox=(988, 536, 1012, 540) nearest=(1000, 538)
+2026-11-13 22:18:00,237 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=63.0, z=1.7) facing=Facing(yaw=33.5, pitch=55.9) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 508, 224, 540) nearest=(220, 538)
+2026-11-13 22:18:05,341 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=63.0, z=1.7) facing=Facing(yaw=33.5, pitch=55.9) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 508, 224, 540) nearest=(220, 538)
+2026-11-13 22:18:10,467 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=63.0, z=1.7) facing=Facing(yaw=33.5, pitch=55.9) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 508, 224, 540) nearest=(220, 538)
+2026-11-13 22:18:15,467 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=63.0, z=1.7) facing=Facing(yaw=33.5, pitch=55.9) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 508, 224, 540) nearest=(220, 538)
+2026-11-13 22:18:50,990 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=63.0, z=1.7) facing=Facing(yaw=33.5, pitch=55.9) eye=1.27 plane 1.00 -> 1.00 bbox=(180, 492, 300, 600) nearest=(276, 598)
+2026-11-13 22:19:23,921 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(196, 456, 300, 468) nearest=(248, 466)
+2026-11-13 22:22:45,096 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-75.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(360, 228, 400, 232) nearest=(380, 230)
+2026-11-13 22:23:30,736 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=14.468, y=64.0, z=1.995) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(428, 224, 452, 232) nearest=(448, 230)
+2026-11-13 22:23:50,160 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.677, y=66.2522, z=1.103) facing=Facing(yaw=-176.7, pitch=66.0) eye=1.62 plane 1.00 -> 1.00 bbox=(752, 564, 764, 572) nearest=(758, 570)

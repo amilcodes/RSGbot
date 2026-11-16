@@ -1,0 +1,73 @@
+# Objective tree (IGT 8:45, decision 254)
+
+active: run > overworld_kit > stone_axe > stone_axe.g.gather_oak_log
+
+- **run** (AND) Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spa: active
+  - **overworld_kit** (AND) Overworld and kit: active
+    - **logs** (LEAF) 3+ logs: done; implied by crafting_table @7:59; 8 ok / 2 failed (out_of_reach x2)
+      - note: "Wood/stone tools already done before restart (stone pickaxe, stone axe, table held); logs not urgent now"
+    - **crafting_table** (LEAF) crafting table placed or held: done; implied by wooden_pickaxe @7:59
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: done; inv pickaxes 1>=1 @7:59 #222
+    - **cobblestone_3** (OR) first 3 cobblestone: done; inv cobblestone 5>=3 @7:59 #222; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: done; milestone cobblestone_3 done
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: done; inv stone_or_better_pickaxes 1>=1 @7:59 #222
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: done; implied by furnace @7:59
+    - **stone_axe** (AND) stone axe: active; reopened: death; late
+      - **stone_axe.g.gather_oak_log** (LEAF) gather 1 oak_log (chop oak_log, ~1 sources): active; 4 ok / 1 failed (damaged x1)
+      - **stone_axe.g.craft_oak_planks** (LEAF) craft 4 oak_planks x1 from 1 oak_log [2x2 grid]: pending
+      - **stone_axe.g.craft_stick** (LEAF) craft 4 stick x1 from 2 oak_planks [2x2 grid]: pending
+      - **stone_axe.g.craft_wooden_pickaxe** (LEAF) craft 1 wooden_pickaxe x1 from 3 oak_planks, 2 stick [crafti: pending
+      - **stone_axe.g.gather_cobblestone** (LEAF) gather 1 cobblestone (mine stone with stone_pickaxe, ~1 sour: pending
+      - **stone_axe.g.craft_stone_axe** (LEAF) craft 1 stone_axe x1 from 3 cobblestone, 2 stick [crafting t: pending
+    - **iron_ore** (OR) 8 iron (ore or ingots): done; ledger ow.iron_8 @7:59 #222; route strip_mine by model (No caves visible in the desert village; stair down and strip-mine at Y~45)
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: pending; model chose strip_mine; 3 ok / 5 failed (target_occluded x2, break_timeout x1, pillar_missed x1, opening_found x1)
+      - **iron_ore.strip_mine** (AND) staircase to Y 40-50 and strip-mine: done; milestone iron_ore done; 2 ok / 5 failed (target_occluded x3, opening_found x2); split model:hand_staircase
+        - **iron_ore.strip_mine.s.step_down** (LEAF) Hand staircase, 1 block down per step: mine_target ahead at : done; milestone iron_ore done; 2 ok / 0 failed
+        - **iron_ore.strip_mine.s.keep_going** (LEAF) Keep the same staircase bearing until the milestone's depth : done; milestone iron_ore done; 20 ok / 2 failed (too_many_blocks x1, target_mismatch x1)
+    - **furnace** (LEAF) furnace placed: done; landmark furnace (41 54 4) @2:54 #81; 20 ok / 0 failed
+    - **iron_ingots** (LEAF) 8 iron ingots: pending; reopened: death; 2 ok / 0 failed
+    - **bucket** (LEAF) bucket: done; inv water_bucket 1>=1 @7:59 #222; 13 ok / 0 failed
+    - **flint** (LEAF) flint: pending; 132 ok / 9 failed (pillar_missed x4, death:mob x2, target_occluded x1, target_mismatch x1, damaged x1)
+    - **flint_and_steel** (LEAF) flint and steel: pending
+    - **iron_pickaxe** (LEAF) iron pickaxe: done; ledger ow.iron_pickaxe @7:59 #222
+    - **shield** (LEAF) shield: pending
+    - **boat** (LEAF) boat: pending
+    - **food** (LEAF) food for an hour: pending; unblocked: situation changed; 56 ok / 11 failed (out_of_reach x4, too_many_blocks x2, target_occluded x2, damaged x1, target_mismatch x1, no_support x1)
+    - **bed** (LEAF) bed: pending
+    - **cobblestone_64** (LEAF) 64 cobblestone: pending
+  - **portal** (AND) Portal: pending
+    - **water_bucket** (LEAF) water bucket: done; inv water_bucket 1>=1 @7:59 #222
+    - **lava_found** (OR) lava pool found: pending; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: pending
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: pending
+    - **portal_lit** (LEAF) portal lit: pending
+    - **respawn_set** (LEAF) respawn set at the portal: pending
+    - **enter_nether** (LEAF) in the Nether: pending
+  - **nether_search** (AND) Nether search: pending
+    - **nether_secured** (LEAF) arrival secured: pending
+    - **gold_boots** (LEAF) gold boots on: pending
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: pending
+    - **pearls_12** (OR) 12 ender pearls: pending; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: pending
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: pending
+    - **blaze_rods_7** (LEAF) 7 blaze rods: pending
+  - **exit_locate** (AND) Exit and location: pending
+    - **eyes_12** (LEAF) 12+ eyes of ender: pending
+    - **back_overworld** (LEAF) back in the Overworld: pending
+    - **stronghold_estimate** (LEAF) stronghold located: pending
+  - **stronghold** (AND) Stronghold: pending
+    - **portal_room** (LEAF) portal room found: pending
+    - **in_the_end** (LEAF) in the End: pending
+  - **end_arrival** (AND) End arrival: pending
+    - **on_island** (LEAF) on the island inside the pillars: pending
+  - **dragon** (AND) Dragon: pending
+    - **dragon_killed** (LEAF) dragon killed: pending
+
+stats: ops_accepted 9, ops_rejected 2, stuck 13, code_steers 3, status_changes 128, longest_same_reason_streak 3, deaths 2, deadline_switches 0

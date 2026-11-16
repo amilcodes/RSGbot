@@ -1,0 +1,25 @@
+2026-11-11 03:19:02,837 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-11 03:19:35,241 INFO root: Loaded checkpoint sucessfully
+2026-11-11 03:19:35,411 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-11 03:19:35,486 INFO root: Computing image embeddings for the provided image...
+2026-11-11 03:19:37,576 INFO root: Image embeddings computed.
+2026-11-11 03:43:29,707 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.425, y=63.0, z=2.7) facing=Facing(yaw=166.0, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1004, 272, 1080, 308) nearest=(1038, 306)
+2026-11-11 03:45:54,808 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.425, y=63.0, z=2.7) facing=Facing(yaw=166.0, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1124, 572, 1140, 580) nearest=(1134, 578)
+2026-11-11 03:46:36,359 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-11-11 03:46:36,396 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.

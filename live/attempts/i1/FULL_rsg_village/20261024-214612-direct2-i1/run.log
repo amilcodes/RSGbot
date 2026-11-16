@@ -1,0 +1,21 @@
+2026-10-24 21:46:15,471 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-24 21:47:02,035 INFO root: Loaded checkpoint sucessfully
+2026-10-24 21:47:02,164 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 21:47:02,227 INFO root: Computing image embeddings for the provided image...
+2026-10-24 21:47:05,432 INFO root: Image embeddings computed.
+2026-10-24 21:48:55,020 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-132, 9, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=-0.1, pitch=19.6) eye=1.27 plane 1.00 -> 1.00 bbox=(580, 556, 676, 596) nearest=(630, 594)
+2026-10-24 21:49:00,087 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-132, 9, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=0.1, pitch=39.1) eye=1.27 plane 1.00 -> -2.11 bbox=(592, 444, 680, 472) nearest=(634, 470)
+2026-10-24 21:49:05,154 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-132, 9, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=0.1, pitch=39.1) eye=1.27 plane 1.00 -> -2.11 bbox=(592, 444, 680, 472) nearest=(634, 470)
+2026-10-24 21:49:10,201 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-132, 9, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=0.1, pitch=39.1) eye=1.27 plane 1.00 -> -2.11 bbox=(592, 444, 680, 472) nearest=(634, 470)
+2026-10-24 21:49:15,215 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-132, 9, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=0.1, pitch=39.1) eye=1.27 plane 1.00 -> -2.11 bbox=(592, 444, 680, 472) nearest=(634, 470)
+2026-10-24 21:49:20,354 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-132, 9, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=0.1, pitch=39.1) eye=1.27 plane 1.00 -> -2.11 bbox=(592, 444, 688, 472) nearest=(646, 470)
+2026-10-24 21:49:25,440 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-132, 10, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=-1.6, pitch=60.1) eye=1.27 plane 1.00 -> -1.11 bbox=(600, 348, 688, 376) nearest=(684, 374)
+2026-10-24 21:49:30,555 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-132, 10, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=-1.6, pitch=60.1) eye=1.27 plane 1.00 -> -1.11 bbox=(600, 348, 688, 376) nearest=(684, 374)
+2026-10-24 21:49:35,697 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-132, 10, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=-1.6, pitch=60.1) eye=1.27 plane 1.00 -> -1.11 bbox=(600, 348, 688, 376) nearest=(684, 374)
+2026-10-24 21:49:40,738 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-132, 10, 331),) feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=Facing(yaw=-1.6, pitch=60.1) eye=1.27 plane 1.00 -> -1.11 bbox=(600, 348, 688, 376) nearest=(684, 374)
+2026-10-24 21:49:47,147 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(768, 600, 824, 612) nearest=(796, 610)
+2026-10-24 21:49:53,007 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(764, 580, 832, 612) nearest=(802, 610)
+2026-10-24 21:50:01,806 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(768, 600, 824, 612) nearest=(796, 610)
+2026-10-24 21:50:09,710 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-131.5, y=12.0, z=330.359) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(736, 440, 820, 552) nearest=(794, 550)
+2026-10-24 21:50:19,256 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-130.64, y=12.0, z=330.473) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(752, 592, 780, 612) nearest=(768, 610)
+2026-10-24 21:58:40,567 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), behind (F3 yaw -180), left (F3 yaw -90): Front and left show cobblestone houses with wooden roofs and torch-lit doors. Behind shows a house uphill. Right shows part of a wooden village roof beyond the path. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld -119 11..13 -112..-111\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: -181 65 -153 > -139 73 -138 > -92 62 -138 > -57 63 -168 > -25 67 -141 > 2 70 -107 > -8 73 -61 > 20 75 -22 > 56 55 0 > 42 76 -43 > 18 80 -69 | -186 70 -170 > -135 67 -156 > -86 63 -160 > -38 70 -154 > -13 74 -166 | -190 67 -154 > -234 69 -177 > -248 66 -224 > -218 72 -204 > -225 66 -157 > -242 66 -124 > -216 40 -118 > -200 28 -88 > -169 12 -78 > -160 12 -43 > -167 12 -79 > -201 25 -85 > -214 37 -118 > -240 63 -118 > -213 37 -117 > -200 25 -85 > -160 12 -94\nNether: -54 46 -16 > -69 46 -20 > -54 46 -14 > -40 46 -6 > -24 46 -6 > -32 46 9 > -28 46 25 > -12 46 29 > 4 46 29 > 20 46 29 > 36 46 30 > 53 46 30 > 58 41 24\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#93 saw: At 53.3 46 29.6 on my Y46 cobble bridge, facing west. Soul soil looks close below me now, with basalt to the NW. HP 20, food 20. Slot 2 has 48 cobble, slot 8... | why: The ground seems to be near my level here, so before the next leg I'll turn east and look at what's ahead: hill, ground or structure. Then I'll choose betwee...\n#94 saw: East: a soul-soil slope rises toward my level. F3 targets soul_soil 63 44 29, two below me. A skeleton stands on the slope ahead-left, about 15-20 blocks off... | why: The ground ahead is only 1-2 below my level, so another bridge leg east should reach the slope or stop where it backs onto ground. A fall here would be short...\n#95 saw: An arrow hit me (HP 18). I'm now standing on soul-soil ground at 57 46.3 29.7, facing west down at my bridge. The skeleton is shooting from behind me (east/r... | why: I'm acting on the skeleton alarms: one skeleton, HP 18, by day with an axe and shield is a fight worth taking. Turning my back to it lets it keep shooting. I...\n#96 saw: The skeleton is in view ahead-left (around px 500/375), standing on the soul-soil slope maybe 10-15 blocks away. I'm at 56.7 46 29.9 holding the stone axe, H... | why: It's one skeleton by day and I have HP 18, an axe and a shield: per the guide this fight is worth taking rather than letting it snipe me. I'm acting on the s...\n#97 saw: The fight went badly: one swing hit, the skeleton is still alive and sniping, and I'm down to HP 15, food 17. I've drifted to 59.7 42 23.3 on the slope, faci... | why: Chasing a skeleton across this broken slope by the lava loses health and risks a fall. I'm acting on the alarms with the shelter option: face east toward the...\n#98 saw: HP 10, food 17. The shelter only partly built and I ended up at 57.7 43 23.9. The skeleton stands right at the crosshair, about 6-8 blocks east in the open, ... | why: At HP 10 the guide says not to fight. The arrows come through the open head-height window to the east, so I'll put a cobble on top of the front block to cut ...\n#99 saw: The cobble pillar went up at 59 44 24 (ESE of me), but the skeleton still shows just left of it, to the ENE, about 5-6 blocks off and in the open. I'm at 57.... | why: The pillar doesn't block the skeleton's line. The gap is directly east of me: cells 58,42,23 (feet) and 58,43,23 (head), which the shelter couldn't place. I'...\n#100 saw: A cobble now sits at 58 43 23, directly east at my head height (my feet are at 41.9 since I sank on the soul soil). Together with the pillar at 59 44 24 it s... | why: With the line of sight broken, I'll eat a baked potato right away to get hunger to 18+ so health regenerates (the safety screen's eat rule). Next frame: food...\n#101 saw: Ate the potato: food 20, HP 10. I sank to 57.7 41.0 23.9 (in a dip), with cobble at 58 42 23 and 58 43 23 east of me. The skeleton's rattles and footsteps no... | why: With food at 20 and saturation, health regenerates quickly. The skeleton has moved south of my wall, so I'll hold the axe, face south and raise the shield fo...\n#102 saw: HP 13 and rising, food 20. No arrow hits during the 5 s of shield. The skeleton rattles now come from the left/behind (east/NE side, bearing -180..-60). I'm ... | why: Keep regenerating with the shield turned toward the skeleton's side (about yaw -120), in two 5-second holds. Next frame: HP ~17, the skeleton maybe in view t...\n#103 saw: HP 15, food 17 (regen stops below 18). I'm facing the cobble wall to the ENE. The skeleton was last heard to the ENE 3 s ago and a ghast cry came from the so... | why: Eat the last baked potato to get hunger back to 20 so regeneration continues (the safety screen's eat rule), then shield up again. Next frame: food ~20, HP r...\n#104 saw: HP 19, food 20. I'm standing in a dip at 57.7 41 23.9 with cobble east of me. The skeleton was last heard to the ENE and a ghast to the S/W. Hotbar slot 3 is... | why: I'm healed. Rather than chase the skeleton, I'll wall myself in here (shelter fills the missing sides and the roof) and run pie_scan directions=8 from cover....\n\nPINNED NOTES: PORTAL LIT (OW): nether_portal -119 Y11-13 z -112/-111. NETHER PORTAL about -24 51 -14 (obsidian x -25). Tunnels at Y46: main E-W along z -6.5 from -54.5 to -25.5; S along x -28.5 to -1.4; W to -31.5; then a COBBLE BRIDGE at Y45: S from -31.5 1.6 to 9.3, E to -29.6, S to 17.4, E to -27.6, S to 29.4, then EAST along z 29.4-29.6 from x -27.6 to 53.3 (soul sand valley from x 4; the ground below is Y32 soul soil with lava pools). CHEST BEARINGS: from -54.5 -6.5 window yaw -139..-75; from -25.5 -6 yaw -105\u00b115; from -27.6 29.4 window -105..-83; from 26.4 29.4 yaw -89 (window -165..-13), 52%. Structure is EAST, likely region (0,0) x 0..368. F3 FIX: if F3 is hidden, look/look_at/scan/reread all fail; pie_scan brings F3 back. No gold boots. Sticks 0, planks 6. Table left at -65 46 -22. Inventory: cobble 64-stacks in main slots 18-28.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: in the Nether, find the chest structure (probably a bastion) EAST of me, then gold/bartering for pearls. Later a fortress for blaze rods. World ~118 min, attempt IGT ~10:28. STATE: HP 20, food 20, iron helmet/leggings/boots, shield in the offhand. Hotbar: 1 bucket, 2 cobble 48, 3 baked_potato 2, 4 stone_axe, 5 iron_pickaxe, 6 flint_and_steel, 7 water_bucket, 8 cobble 64, 9 stone_pickaxe. Main: ~390 cobble (64-stacks in screen slots 18-28, plus 7 in 18 and 6 in 19), netherrack 128 (slots 31, 34), wooden_pickaxe (32), 6 spruce planks (26), 0 sticks, bread 3 (35), iron 3, coal 15, furnace, dirt 52, gravel 39, flint 2, junk stone. No gold, no bed. Food: only 5 items; hoglins or the Overworld later. PLACES: OW portal -119 Y11-13 z -112/-111. Nether portal ~-24 51 -14. Y46 tunnels: main E-W along z -6.5 from x -54.5 to -25.5; S along x -28.5 to z -1.4; W to -31.5; then a cobble BRIDGE (top Y45, walk Y46): S from -31.5 1.6 to z 9.3, E to -29.6, S to 17.4, E to -27.6, S to 29.4, then EAST along z 29.4-29.6 from x -27.6 to 53.3 (now). Soul sand valley from x 4: the floor is ~Y32 soul soil with lava pools; soul-soil slopes and basalt around. Skeleton rattles were heard near x 20. STRUCTURE: chest pie_scans give 50-54% at every point. Bearings: from -25.5 -6 yaw -105; from -27.6 29.4 window -105..-83; from 26.4 29.4 yaw -89 (window -165..-13, E share 4.0). All are east and parallel, so it lies well east (region (0,0): x 0..368). A sideways reading is needed: go 30-40 blocks N or S and pie_scan directions=8, then cross the bearings. F3 QUIRK (important): sometimes the F3 overlay disappears after the profiler chart is closed (by look_at or bridge). Then look, look_at, scan, reread and bridge all fail with f3_unreadable. FIX: pie_scan directions=0 (~6 s) brings F3 back; the next action works. Once 'Pie [shift]: hidden' shows in F3, everything works normally. WHAT WORKED: look_at bearing:-90 + bridge n=8 legs (~10 s each, 8 cobble); a relative look to turn around and view; inventory refill (pick up stack, click hotbar slot, put the leftover back). tunnel fails with no_support when there's no floor (open air over the valley). AVOID: pie_scan on open bridges when ghasts are around (none seen so far here); lava below. Without gold boots piglins are hostile: view the bastion from cover first and wall off angry piglins with cobble. NEXT: look east from 53.3 46 29.6; if ground is at Y46, tunnel n=16 east, else keep bridging. At ~x 65 pie_scan directions=8 from solid ground or cover. Then move ~35 blocks N or S and take another reading to find the distance. Craft sticks from planks before a pickaxe breaks."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

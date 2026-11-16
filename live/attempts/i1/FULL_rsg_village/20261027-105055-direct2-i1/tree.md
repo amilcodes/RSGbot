@@ -1,0 +1,69 @@
+# Objective tree (IGT 15:28, decision 389)
+
+active: run > overworld_kit > food
+
+- **run** (AND) Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spa: active
+  - **overworld_kit** (AND) Overworld and kit: active
+    - **logs** (LEAF) 3+ logs: done; implied by crafting_table @14:51; 2 ok / 0 failed
+    - **crafting_table** (LEAF) crafting table placed or held: done; inv crafting_table 1>=1 @14:51 #378
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: done; inv pickaxes 5>=1 @14:51 #378
+    - **cobblestone_3** (OR) first 3 cobblestone: done; inv cobblestone 387>=3 @14:51 #378; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: done; milestone cobblestone_3 done
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: done; inv stone_or_better_pickaxes 4>=1 @14:51 #378
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: done; inv cobblestone 378>=14 @14:51 #378
+    - **stone_axe** (LEAF) stone axe: done; inv stone_axe 1>=1 @14:51 #378
+    - **iron_ore** (OR) 8 iron (ore or ingots): done; inv iron_ore 10>=8 @14:51 #378; route cave_walls by code (default route)
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: done; milestone iron_ore done
+      - **iron_ore.strip_mine** (LEAF) staircase to Y 40-50 and strip-mine: pending
+    - **furnace** (LEAF) furnace placed: done; implied by iron_ingots @14:51
+    - **iron_ingots** (LEAF) 8 iron ingots: done; inv iron_ingot 10>=8 @14:51 #378
+    - **bucket** (LEAF) bucket: done; inv bucket 1>=1 @14:51 #378
+    - **flint** (LEAF) flint: done; inv flint_and_steel 1>=1 @14:51 #378
+    - **flint_and_steel** (LEAF) flint and steel: done; inv flint_and_steel 1>=1 @14:51 #378
+    - **iron_pickaxe** (LEAF) iron pickaxe: done; inv iron_pickaxe 1>=1 @14:51 #378
+    - **shield** (LEAF) shield: pending
+    - **boat** (LEAF) boat: pending
+    - **food** (LEAF) food for an hour: active; unblocked: situation changed; 369 ok / 35 failed (no_support x5, lava_ahead x5, bridge_blocked x3, hud_unreadable x3, no_progress x3, damaged x3, target_occluded x2, below_lava_sea x2, bridge_no_edge_target x2, break_timeout x2, unbreakable x1, no_target x1, pillar_missed x1, bridge_ghast x1, death:lava x1); late
+      - note: "Nether landmass south of the bridge has lava pockets; tunnel stops on lava light. Food: 9 bread, fine for now."
+      - note: "In the Nether exploring; 9 bread and food 17 suffice for now. Real stall is a movement blocker at a tunnel mouth."
+      - note: "Died in Nether lava (ghast knocked me off a bridge); kit lost; respawn at the bed by the portal"
+    - **bed** (LEAF) bed: done; landmark bed (-283 11 -99) @2:49 #236
+    - **cobblestone_64** (LEAF) 64 cobblestone: done; inv cobblestone 375>=64 @14:51 #378
+  - **portal** (AND) Portal: pending
+    - **water_bucket** (LEAF) water bucket: done; inv water_bucket 1>=1 @14:51 #378
+    - **lava_found** (OR) lava pool found: done; landmark lava (-282 11 -95) @0:07 #5; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: done; milestone lava_found done
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: done; implied by portal_lit @14:51
+    - **portal_lit** (LEAF) portal lit: done; landmark nether_portal (-284 11 -99) @2:43 #220
+    - **respawn_set** (LEAF) respawn set at the portal: done; implied by enter_nether @14:51; 4 ok / 0 failed
+    - **enter_nether** (LEAF) in the Nether: done; dim the_nether @3:08 #239
+  - **nether_search** (AND) Nether search: pending
+    - **nether_secured** (LEAF) arrival secured: pending; unblocked: situation changed; 45 ok / 14 failed (bridge_ghast x3, no_progress x2, no_support x2, bridge_blocked x2, target_occluded x1, pillar_missed x1, below_lava_sea x1, bridge_dropped x1, no_target x1)
+      - note: "Portal pad is cobble; travelling east by tunnel/bridge at Y37 through a soul sand valley ravine."
+      - note: "Portal pad is cobble and safe; current work is exploration east over a lava sea by cobble bridge."
+    - **gold_boots** (LEAF) gold boots on: pending
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: pending
+    - **pearls_12** (OR) 12 ender pearls: pending; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: pending
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: pending
+    - **blaze_rods_7** (LEAF) 7 blaze rods: pending
+  - **exit_locate** (AND) Exit and location: pending
+    - **eyes_12** (LEAF) 12+ eyes of ender: pending
+    - **back_overworld** (LEAF) back in the Overworld: pending
+    - **stronghold_estimate** (LEAF) stronghold located: pending
+  - **stronghold** (AND) Stronghold: pending
+    - **portal_room** (LEAF) portal room found: pending
+    - **in_the_end** (LEAF) in the End: pending
+  - **end_arrival** (AND) End arrival: pending
+    - **on_island** (LEAF) on the island inside the pillars: pending
+  - **dragon** (AND) Dragon: pending
+    - **dragon_killed** (LEAF) dragon killed: pending
+
+stats: ops_accepted 13, ops_rejected 2, stuck 10, code_steers 9, status_changes 120, longest_same_reason_streak 2, deaths 1, deadline_switches 0

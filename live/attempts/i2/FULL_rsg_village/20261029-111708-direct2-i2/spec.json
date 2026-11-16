@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins (they keep piglins neutral, but mining gold ore or opening a chest where a piglin sees it angers them anyway, boots or not). Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap a CALM one, never provoke it (a provoked one teleports next to you and hits 4-6 a blow): keep the view low so the crosshair never crosses its head, walk up and place the boat on the ground one block from its feet so it boards (seated it cannot teleport), then hit it from ~2.5 blocks; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Front shows a wooden village house with a peaked roof on the left horizon. Left shows another clear roofed village house on the right horizon. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld -145..-144 12..14 183; Nether -18 35..37 21..22\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: -144 12 184 > -142 31 155 > -140 59 168 > -140 83 192 > -139 73 214 | -140 83 192 > -139 55 164 > -143 27 161 > -140 51 160 > -140 75 184 > -142 72 211 > -150 59 236 > -167 51 252 > -198 45 246 > -226 43 273 > -211 45 246 > -180 51 252 > -150 54 241 > -150 72 212 > -126 78 206 | -149 75 207 > -140 57 166 > -141 39 150 > -142 22 167 > -169 35 182 > -142 11 182 > -143 31 156 > -139 60 169 > -142 73 182 | 226 67 -60 > 220 70 -40 | -143 12 184 > -142 25 162 > -139 48 157 > -139 65 174 > -139 74 197 > -140 64 173 > -140 45 154 > -143 23 164 > -144 13 184 | 232 66 -68 > 232 67 -62\nNether: -18 35 22 > -153 58 38 > -297 66 38 > -371 89 -2 > -449 77 -62 > -411 53 -136 > -307 52 -108 > -165 62 -100 > -94 36 38 > -222 66 38 > -337 64 49 | -308 62 38 > -226 76 -15 > -226 76 -124 > -184 68 -212 > -291 62 -206 > -338 52 -122 | -339 52 -130 > -248 65 -200 > -225 76 -96 > -236 61 13 > -140 58 38 > -33 31 25 | -18 35 23 > -98 50 24 > -177 66 36 > -228 56 -23 > -244 55 -24 > -265 55 -24\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#50 saw: The crafting table is placed at (-265,55,-24) in the tunnel, and F3 targets it. I'm standing, not crouched. Hotbar: 3 cobble 20 (table screen slot 39), 9 sti... | why: Open the table and start a stone pickaxe: cobble in grid 1-3, sticks in 5 and 8. This answer: open, pick up the cobble, one each into grid 1 and 2. Next step...\n#51 saw: The crafting table screen is open. Grid 1 and 2 hold one cobblestone each, the cursor holds 18 cobblestone, and hotbar 3 (slot 39) is empty. Sticks 8 are in ... | why: Finish the pickaxe shape. One cobble goes in grid 3, the rest back to slot 39, then the sticks go in grid 5 and 8. This answer: grid 3, put the cobble back, ...\n#52 saw: The grid holds cobblestone in 1-3 and a stick in 5. The cursor holds 7 sticks. Hotbar 8 and 9 (slots 44 and 45) are empty. | why: A stick in grid 8 completes the pickaxe. Put the sticks back in 45, then take the pickaxe from 0 into 44. Next frame: a pickaxe in hotbar 8, and the grid hol...\n#53 saw: Stone pickaxe #2 is in hotbar 8 (slot 44). Sticks 6 are in slot 45, cobble 17 in slot 39, and the grid is empty. The main inventory is full. | why: Start pickaxe #3: cobble into grid 1-3. There is no empty slot, so I'll take the result onto the cursor and swap it with the netherrack 23 in slot 43. That n...\n#54 saw: Grid 1-3 hold cobblestone (the result shows slabs for now), and the cursor holds 14 cobble. Slot 39 is empty and sticks 6 are in 45. The crafting is going fi... | why: This is not a stall: each click changes the crafting screen, which the detector does not see. Put the cobble back in 39, then sticks into 5 and 8. The result...\n#55 saw: The result slot shows a stone pickaxe, and the cursor holds 4 sticks. Slot 45 is empty. | why: Sticks back to 45. Take the pickaxe onto the cursor, then click 43: that swaps it with the netherrack 23, which ends up on the cursor. Put the netherrack int...\n#56 saw: There are 3 stone pickaxes now: hotbar 7, hotbar 8 and one in main. Netherrack 23 sits in grid 1. The main inventory is still full, so the table would not be... | why: Free a main slot: move a netherrack 64 stack (slot 12) into grid 2 too. Both drop on the floor when the screen closes (I have ~250 spare), and slot 12 is the...\n#57 saw: The screen is closed and F3 targets the crafting table at (-265,55,-24), 1 block east. The netherrack from the grid was thrown out on closing. One main slot ... | why: Mine the table now with the axe, before the thrown netherrack's pickup delay runs out and it takes the free slot. Next frame: crafting_table +1 in EFFECTS.\n#58 saw: The table is broken: its item and the netherrack drops lie on the tunnel floor 1 block east. Nothing picked up yet. Piglin steps are heard; I wear gold boots. | why: Step east onto the drops to pick up the table (the free slot); netherrack may also merge in. Next frame: crafting_table +1 in EFFECTS, hopefully.\n#59 saw: I moved 1.3 east to (-264,55,-23.5). The dropped items are no longer visible on the tunnel floor ahead, but the INVENTORY block is unchanged. A piglin is hea... | why: The drops are gone from view, so I probably picked them up, but the counts did not update. Reread the inventory to check for the crafting table before moving...\n\nPINNED NOTES: Nether, tunnel y55 W from (-249,55,-24) to (-265.3,55,-23.5); crafting table at (-265,55,-24) (take it back). 3 stone pickaxes (hotbar 7, 8, main). Fortress spawner ~(-336,60,-135). Bastion NE ~(-218,76,-62): never mine gold or open chests near piglins. Lava-sea cavern N of z-28 near x-226; lava dip under my cobble bridge (-237..-249,55,-24). Nether portal (-18,35,22); OW portal (-145,12,183). No respawn bed. Food low: 2 kelp. Hotbar 6 holds a junk wart block.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY. SUB-GOAL: in the Nether, reach the fortress (spawner ~(-336,60,-135)) for blaze rods (have 2 of 7); pearls later (have 1 of 12+). The objective TREE wrongly says overworld_kit/iron_ore: ignore it (iron kit done; I noted it). STATE: at (-265.3,55,-23.5) at the west end of my own 1x2 tunnel at y55 (it runs east to (-250,55,-24), then my 12-block cobble bridge east at y55 over a lava dip to (-237,55,-24), then crimson forest floor back to ~(-225,55,-24)). Health 19, food 14, only 2 dried kelp. Golden boots worn; a shield is in the offhand. The crafting table was just PLACED at (-265,55,-24) (east of me, in the tunnel) and I'm opening it to craft stone pickaxes. In progress: grid 1 and 2 cobble being placed; still to do: cobble in grid 3, sticks in grid 5 and 8 (sticks = table screen slot 45, cobble = slot 39), take the result from slot 0 into an empty hotbar slot (hotbar 8 = screen slot 44 is empty). Make 3 pickaxes, close, then mine the table back (it drops; the inventory is full, so make sure a slot is free). Only 1 stone pickaxe is left (in main inventory slot 31 of the player screen); one broke after the 16-block tunnel. HOTBAR: 1 stone axe, 2 stone sword, 3 cobble 20, 4 dried kelp 2, 5 water bucket, 6 junk nether wart block (drop/use fail: the HUD tooltip makes the held slot unreadable; ignore it or swap it out in the inventory screen), 7 netherrack 23, 8 empty (was the table), 9 sticks 8. Main: ~190 cobble, ~320 netherrack, 13 birch planks, 49 nuggets, 1 gold ingot, 57 quartz, 2 iron, 2 oak logs, boat, flint and steel, 1 pearl, 2 blaze rods, coal 3, torches 2, crimson/warped fungus. LEARNED: tunnel needs a floor under its own cell and the next one (fails at edges: place a block by hand against the wall's face first). Nether bridge stops at 12 blocks from land. Forward moves stop with false DROP AHEAD at 1-block steps. Piglins are around (gold boots keep them calm). NEXT: finish crafting 3 stone pickaxes, take the table back, then tunnel n=16 west (yaw 90) at y55 to ~x-330, then turn north (yaw 180) and tunnel toward z-135; pie_scan directions=8 from inside the tunnel at ~x-300 to get the spawner bearing; approach the fortress from below/side and fight blazes from a pocket (shelter/seal). Food: kill a lone hoglin at full health if seen; eat kelp when hungry. AVOID: open lava-sea edges, bridging over the lava sea, digging straight up, mining gold near piglins, pie_scan on ledges."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

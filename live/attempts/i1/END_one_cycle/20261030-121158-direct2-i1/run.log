@@ -1,0 +1,9 @@
+2026-10-30 12:12:01,670 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-30 12:12:39,164 INFO root: Loaded checkpoint sucessfully
+2026-10-30 12:12:39,306 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-30 12:12:39,380 INFO root: Computing image embeddings for the provided image...
+2026-10-30 12:12:42,076 INFO root: Image embeddings computed.
+2026-10-30 12:33:52,954 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()
+2026-10-30 12:33:53,649 ERROR asyncio: RuntimeError exception in shielded future
+future: <Future finished exception=RuntimeError('CancelledError()')>
+RuntimeError: CancelledError()

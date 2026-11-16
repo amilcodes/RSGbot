@@ -1,0 +1,13 @@
+2026-11-11 15:46:01,867 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-11 15:46:25,870 INFO root: Loaded checkpoint sucessfully
+2026-11-11 15:46:26,037 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-11 15:46:26,100 INFO root: Computing image embeddings for the provided image...
+2026-11-11 15:46:28,722 INFO root: Image embeddings computed.
+2026-11-11 16:07:50,136 ERROR rsg.bodies.pixel.body: slow perception read failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/body.py", line 562, in _collect_slow
+    readings, geo, ms = fut.result()
+                        ~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 441, in result
+    raise CancelledError()
+concurrent.futures._base.CancelledError

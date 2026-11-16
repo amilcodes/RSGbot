@@ -1,0 +1,772 @@
+{
+ "attempt_id": "20261029-111932-direct2-i1",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-29T11:19:32",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 720,
+    "outcomes": {
+     "ok": 718,
+     "provider_error": 2
+    },
+    "latency_s": 6573.0,
+    "tokens_in": 70528910,
+    "tokens_out": 581494
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-111932-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-111932-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 232618,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 232619,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 2892.1,
+ "igt_budget_s": 21600.0,
+ "rta_s": 17908.67,
+ "pauses": {
+  "count": 12629,
+  "paused_s": 10135.47,
+  "by_reason": {
+   "think_arbiter": 6688.54,
+   "aim_check": 3446.93
+  }
+ },
+ "agent_igt_estimate_s": 2897.55,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.bucket",
+   "ow.flint_and_steel",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 899,
+ "decisions": 897,
+ "skills": {
+  "direct.prims": 801,
+  "direct.scan": 73,
+  "commander.reread": 3,
+  "direct.pie_scan": 2,
+  "direct.block": 14
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 750,
+  "direct.prims:failed:direct.bridge_no_edge_target": 3,
+  "direct.scan:succeeded:core.ok": 73,
+  "direct.prims:failed:direct.primitive_error": 3,
+  "commander.reread:succeeded:core.ok": 3,
+  "direct.pie_scan:succeeded:core.ok": 2,
+  "direct.prims:failed:direct.target_mismatch": 5,
+  "direct.block:succeeded:core.ok": 14,
+  "direct.prims:failed:direct.pillar_missed": 3,
+  "direct.prims:failed:direct.bridge_blocked": 4,
+  "direct.prims:failed:motor.no_support": 8,
+  "direct.prims:failed:motor.unbreakable": 1,
+  "direct.prims:failed:motor.out_of_reach": 3,
+  "direct.prims:failed:direct.damaged": 8,
+  "direct.prims:failed:motor.no_progress": 2,
+  "direct.prims:failed:direct.bridge_dropped": 1,
+  "direct.prims:failed:motor.hud_unreadable": 5,
+  "direct.prims:failed:motor.blocked": 1,
+  "direct.prims:failed:motor.lava_ahead": 2,
+  "direct.prims:cancelled:core.aborted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 92848,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 724049.724,
+  "igt_ticks": 232619,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   148.5,
+   63.0000002,
+   242.5
+  ],
+  "yaw": -89.99996948242188,
+  "pitch": -1.564622067462551e-07,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:wheat": 6,
+   "minecraft:oak_stairs": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 17486,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-111932-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 12629,
+  "frozen_s": 10151.12,
+  "oracle_calls": 6
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 57511,
+  "free_wall_s": 21.66,
+  "watchdog_freezes": 0,
+  "steps": 26195,
+  "step_wall_s": 4489.68,
+  "barrier_wall_s": 303.7,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 716,
+  "steps": 894,
+  "verified": 1,
+  "failed": 2,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 660,
+   "action_failed": 51,
+   "repair_failed": 4,
+   "loop_detected": 2,
+   "yielded": 1,
+   "respawn": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 2,
+  "invalid_programs": 4,
+  "coded_decisions": 0,
+  "commander_decisions": 893,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 720,
+    "outcomes": {
+     "ok": 718,
+     "provider_error": 2
+    },
+    "tokens_in": 2808,
+    "cache_read": 66419802,
+    "cache_write": 4106300,
+    "tokens_out": 581494,
+    "usd_billed": 0.0,
+    "usd_shadow": 57.7755,
+    "shadow_estimated": true,
+    "latency_p50_s": 7.68,
+    "latency_p90_s": 14.66
+   }
+  },
+  "calls_by_role": {
+   "direct2": 720
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 57.7755,
+  "think_wall_s": 6686.1,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 720,
+  "prefix_sha": "7f61e03f733588b2",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x2 (last: \"verify:fields_ok full inventory read failed ... 36-44, armour 5-8, offhand 45...\")"
+  ],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 396,
+     "trail": 1393
+    },
+    "overworld": {
+     "cells": 70,
+     "trail": 179
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 2,
+   "deaths": 1,
+   "stats": {
+    "observations": 92634,
+    "refused": 0,
+    "samples": 1572,
+    "sightings": 102297,
+    "outcomes": 14,
+    "spots": 0,
+    "transits": 2
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-111932-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "furnace",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 4,
+   "retired_landmarks": 0,
+   "last_death_igt_s": 2893.15,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "iron_ore",
+     "iron_ore.strip_mine"
+    ],
+    "done_milestones": [
+     "bed",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "furnace",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 6,
+    "ops_rejected": 5,
+    "stuck": 11,
+    "code_steers": 9,
+    "status_changes": 133,
+    "longest_same_reason_streak": 3,
+    "deaths": 1,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 929,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 101,
+   "refreshed": 443,
+   "yields": 0,
+   "by_source": {
+    "alarm": 28,
+    "stuck:L1": 6,
+    "stuck:L5": 16,
+    "stuck:L4 supervisor.stall": 20,
+    "safety_screen": 5,
+    "supervisor.clock": 18,
+    "stuck:L5 watchdog": 7,
+    "supervisor": 1
+   },
+   "by_severity": {
+    "warn": 72,
+    "info": 19,
+    "high": 10
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.falling",
+     "severity": "high",
+     "what": "alarm.falling: falling 34.6 blocks",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "wait for the landing, then check health",
+      "use_skill skill=reflex.water_bucket_save (needs a water bucket)"
+     ],
+     "evidence": "",
+     "igt_s": 2894.2,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.low_health",
+     "severity": "high",
+     "what": "alarm.low_health: health 6 < 10",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "eat",
+      "shelter mode=seal_and_eat",
+      "retreat"
+     ],
+     "evidence": "",
+     "igt_s": 2892.1,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view: lava at 0.0 blocks (margin 2)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 2834.2,
+     "count": 6,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: health 20 -> 16 within 1 s; health 20 -> 16 within 1 s",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 2890.8,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "supervisor",
+     "key": "replan:unrecoverable death (lava: items destroy",
+     "severity": "warn",
+     "what": "unrecoverable death (lava: items destroyed): re-plan from the spare-kit chest",
+     "why": "",
+     "options": [],
+     "evidence": "",
+     "igt_s": 2894.2,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.health_drop",
+     "severity": "warn",
+     "what": "alarm.health_drop, alarm.hit_taken: health 20 -> 16 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the cause (mob, fall, fire)",
+      "retreat",
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 2890.5,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4 supervisor.stall",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "level 3: no ledger progress for 1206s in overworld_kit",
+     "why": "the phase's stall window passed without ledger progress",
+     "options": [
+      "change the approach or the place"
+     ],
+     "evidence": "",
+     "igt_s": 2870.6,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.route_change",
+     "severity": "warn",
+     "what": "core.route_change: stall level 3: no ledger progress for 1206 s in overworld_kit",
+     "why": "a milestone deadline of the phase table expired",
+     "options": [
+      "its recommended skill is offered; or keep the current plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 2870.6,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 720,
+   "opus_reasons": {},
+   "actions": {
+    "look": 233,
+    "move": 335,
+    "look_at": 277,
+    "hotbar": 90,
+    "bridge": 14,
+    "retrace": 13,
+    "scan": 73,
+    "pillar": 10,
+    "use": 60,
+    "wait_ticks": 23,
+    "hit": 5,
+    "attack": 16,
+    "shelter": 4,
+    "mine_target": 140,
+    "sneak": 33,
+    "reread": 3,
+    "inventory": 44,
+    "click_slot": 204,
+    "pie_scan": 2,
+    "swap_hands": 1,
+    "mine_at": 14,
+    "tunnel": 28,
+    "stairs": 16,
+    "fight": 3,
+    "drop": 3
+   },
+   "results": {
+    "OK": 840,
+    "FAILED": 51,
+    "YIELDED": 1,
+    "DROPPED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 750,
+     "FAILED": 49,
+     "YIELDED": 1,
+     "DROPPED": 1
+    },
+    "skill": {
+     "FAILED": 2,
+     "OK": 1
+    },
+    "v2": {
+     "OK": 89
+    }
+   },
+   "refusals": {
+    "direct.damaged": 8
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 55,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 1
+   },
+   "notes_chars": 1065,
+   "notes": "DIED in Nether lava at 398,97,183 (stairs up opened a lava pocket overhead; it poured down my staircase). Kit lost. Respawned at the village bed 149,64,243 (OW desert village); crafting table 147,63,240. OW portal 52,66,173 (x54 netherrack pillar holds lava at 54,174: never break it). Nether portal 9,52,28. Nether crafting table 295,45,205. Nether route E: portal -> z28 W lane -> tunnel to x-18 ->",
+   "last_actions": [
+    "#716 hotbar slot=1; stairs dy=6 -> FAILED (direct.damaged) [\"stairs dy=6 -> direct.damaged (stairs stopped: hit (lava or fire could not be ruled out: backed out 12 ticks the way you came) (health 20.0 -> 16.0)); done before: hotbar slot=1\"] | moved 2.5b (dy +2.2) to 399.2 98.2 183.5; facing -90/30 -> -90/61; health 20 -> 16; 23.9s IGT",
+    "#717 retrace n=5 -> YIELDED (guard core.dead) [\"abort condition core.dead {}\"] | moved 0.6b (dy -1.1) to 398.3 97.1 183.5; facing -90/61 -> 90/15; health 13 -> 2; 2.4s IGT",
+    "#718 retrace n=5 -> DROPPED (dropped: respawn) | moved 256.7b (dy -34.1) to 148.5 63.0 242.5; facing 90/15 -> 0/0; target netherrack -> cobblestone; health 2 -> 20; dimension minecraft:the_nether -> minecraft:overworld; 1.1s IGT",
+    "#719 reread fields=inventory -> OK | did not move; 0.7s IGT",
+    "#719 scan views=8 pitch=5 -> OK | did not move; 0.0s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 57.775,
+    "igt_s": 2892.4,
+    "think_wall_s": 6686.1,
+    "think_wall_s_per_decision": 9.29,
+    "usd_per_igt_min": 1.198,
+    "decisions_per_igt_min": 14.9,
+    "think_wall_s_per_igt_min": 138.7
+   }
+  },
+  "direct2": {
+   "turns": 720,
+   "step_turns": 718,
+   "summary_turns": 31,
+   "repair_turns": 2,
+   "seed_turns": 33,
+   "chapters": 34,
+   "restarts": 10,
+   "restart_reasons": {
+    "crash": 2,
+    "open failed": 8
+   },
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 155021,
+   "tokens": {
+    "input": 2808,
+    "cache_read": 66419802,
+    "cache_write": 4106300,
+    "output": 581494
+   },
+   "images": 1484,
+   "reflects": {
+    "start": 1,
+    "stuck": 122,
+    "tree node logs stuck": 1,
+    "tree node food stuck": 1,
+    "periodic review": 5,
+    "loop": 11,
+    "damaged": 12,
+    "new dimension minecraft:overworld": 2,
+    "loop_detected": 2,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "new dimension minecraft:the_nether": 1,
+    "tree node iron_ore.cave_walls.s.turn_and_tunnel stuck": 1,
+    "tree node iron_ore.cave_walls.s.keep_going stuck": 1,
+    "tree node iron_ore.cave_walls.s.aim stuck": 1,
+    "respawn": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 73
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 7.68,
+   "latency_p90_s": 14.66,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 92250,
+    "cache_write": 5703,
+    "output": 808
+   },
+   "chapter_summaries": [
+    "SUB-GOAL: ender pearls via the boat trap in the warped forest valley N of my tunnel mouth (716,87,110). Later: blaze rods from a fortress (pie_scan never showed a spawner; chests flat 46-50% from x652 to 716), and blackstone or cobblestone for stone pickaxes (only a worn wooden pickaxe is left).\nSTA",
+    "SUB-GOAL: ender pearls via the boat trap in the warped forest valley N of my tunnel mouth (716,87,110). Later: blaze rods (fortress, location unknown; no spawner seen by pie_scan yet), and stone pickaxes (only a worn wooden pickaxe left).\nSTATE (IGT ~1:10 of this chapter, night, HP 20, food 20): sta",
+    "SUB-GOAL: ender pearls (12+) via the boat trap in the warped forest W of my tunnel mouth (716,87,110). Later: blaze rods (fortress; the location is still unknown), and stone pickaxes (only a worn wooden pickaxe left; I have mossy cobble 2 and maybe stone 3).\nSTATE (IGT ~1:54 of this chapter, HP 20, ",
+    "SUB-GOAL: ender pearls (12+) in the warped forest W of my tunnel mouth (716,87,110). Later: blaze rods (fortress; location unknown), and stone pickaxes (only a worn wooden pickaxe left; no cobblestone or blackstone, only mossy cobble 2, which doesn't work for tools).\n\nKEY DISCOVERY (step 93-98): I h",
+    "SUB-GOAL: return to the Overworld for oak logs (2+ boats for the enderman boat trap), cobblestone (stone pickaxes; only a worn wooden pickaxe is left), and food. Then come back to the warped forest near 700-716,82-88,80-100 (many endermen) for 12+ pearls; later blaze rods (fortress; location unknown",
+    "SUB-GOAL: return to the Overworld for oak logs (2+ boats for the enderman boat trap), cobblestone (stone pickaxes and a sword; only a worn wooden pickaxe is left), and food. Then come back to the warped forest near 700-716,82-88,80-100 (many endermen) for 12+ pearls. Later: blaze rods (fortress; loc",
+    "SUB-GOAL: return to the Overworld for oak logs (2+ boats for the enderman boat trap), cobblestone (stone pickaxes and a sword; only a worn wooden pickaxe is left), and food. Then come back to the warped forest near 700-716,82-88,80-100 for 12+ pearls. Later: blaze rods (fortress; location unknown, p",
+    "SUB-GOAL: return to the Overworld for oak logs (2+ boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), a crafting table, and food. Then come back to the warped forest near 700-716,82-88,80-100 for 12+ pearls. Later: blaze rods (fortress; location unknown).\nSTATE (IGT ~7:03 o",
+    "SUB-GOAL: get back to the Overworld for oak logs (2+ boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), a crafting table, and food. Then return to the warped forest near 700-716,82-88,85-100 for 12+ pearls. Later: blaze rods (fortress; location still unknown).\n\nSTATE (IGT ~",
+    "SUB-GOAL: get back to the Overworld for oak logs (2+ boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), a crafting table, and food. Then return to the warped forest near 700-716,82-88,85-100 for 12+ pearls. Later: blaze rods (fortress; location still unknown).\n\nSTATE (IGT ~",
+    "SUB-GOAL: get back to the Overworld for oak logs (2+ boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), and food. Then return to the warped forest near 700-716,82-88,85-100 for 12+ pearls. Later: blaze rods (fortress; location unknown). STATE (IGT ~12:30 of this chapter, da",
+    "SUB-GOAL: get back to the Overworld (Nether portal 9,52,28; OW portal 52,66,173) for oak logs (2 boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), and food. Then return to the warped forest near 700-716,82-88,85-100 for 12+ pearls. Later: blaze rods (fortress; location unk",
+    "SUB-GOAL: get back to the Overworld (Nether portal 9,52,28; OW portal 52,66,173) for oak logs (2 boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), and food. Then return to the warped forest near 700-716,82-88,85-100 for 12+ pearls. Later: blaze rods (fortress; location unk",
+    "SUB-GOAL: get back to the Overworld (Nether portal 9,52,28; OW portal 52,66,173) for oak logs (2 boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), and food. Then return to the warped forest near 700-716,82-88,85-100 for 12+ pearls. Later: blaze rods (fortress; location unk",
+    "SUB-GOAL: get back to the Overworld (Nether portal 9,52,28; OW portal 52,66,173) for oak logs (2 boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), and food. Then return to the warped forest near 700-716,82-88,85-100 for 12+ pearls. Later: blaze rods (fortress; location unk",
+    "SUB-GOAL: get back to the Overworld (Nether portal 9,52,28; OW portal 52,66,173) for oak logs (2 boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), and food. Then return to the warped forest near 700-716,82-88,85-100 for 12+ pearls. Later: blaze rods (fortress; location unk",
+    "SUB-GOAL: get back to the Overworld (Nether portal 9,52,28; OW portal 52,66,173) for oak logs (2 boats for the enderman boat trap), cobblestone (stone pickaxes and a sword), and food. Then return to the warped forest near 700-716,82-88,85-100 for 12+ pearls. Later: blaze rods (fortress; location unk",
+    "SUB-GOAL: get through the Nether portal at 9,52,28 to the Overworld (OW portal 52,66,173). There: place the bed next to the portal and click it (spawn point); oak logs (2 boats = 10 planks, plus sticks, a table and wood for pickaxes); cobblestone for stone pickaxes and a sword; food (animals; 30 whe",
+    "SUB-GOAL: go through the Nether portal at 9,52,28 to the Overworld (OW portal 52,66,173). There: place the bed next to the portal and click it (spawn point); oak logs (2 boats = 10 planks, plus sticks, a table and wood for pickaxes); cobblestone for stone pickaxes and a sword; food (animals; 30 whea",
+    "SUB-GOAL: in the Overworld at the spawn village (~150-210,63-65,215-240, desert/plains edge), get WOOD (logs/planks from the village's oak houses, with the stone axe in hotbar 3), FOOD (hay bales -> wheat -> bread at a table; 30 wheat already = 10 bread; animals), then craft: crafting table (hotbar ",
+    "SUB-GOAL: in the Overworld spawn village (desert, ~140-210,63-66,215-245), finish the wood/stone kit, then go back to the Nether for pearls. Needed: sticks + wooden pickaxe (in progress), then cobblestone from the village house walls (the cobblestone wall at 148-150,63,242-243 right next to my table",
+    "SUB-GOAL: in the Overworld spawn village (desert, ~140-210,63-66,215-245), finish the stone kit, then go back to the Nether for pearls (boat trap in the warped forest ~700-716,82-88,85-100), later blaze rods (fortress, location unknown). NEEDED NOW: 1 more cobblestone (have 2) -> stone pickaxe (3 co",
+    "SUB-GOAL: finish the Overworld kit at the spawn village (desert, ~140-210,63-66,215-245), then go back to the Nether for pearls (boat trap in the warped forest ~700-716,82-88,85-100). Later: blaze rods (fortress, location unknown). NEEDED NOW: 2-3 oak logs (the village houses' oak log beams/posts, e",
+    "SUB-GOAL: walk from the spawn village to the OW portal at 52,66,173 (desert), go through to the Nether portal at 9,52,28, then go E through the Nether to the warped forest (~700-716,82-88,85-100) for 12+ ender pearls with the BOAT TRAP. Later: blaze rods (fortress, location unknown), eyes, stronghol",
+    "SUB-GOAL: in the Nether, walk from the portal (9,52,28) back E along my known route to the warped forest (~700-716,82-88,85-100) for 12+ ender pearls with the BOAT TRAP. Later: blaze rods (fortress, location unknown; scan marks keep hinting at fortress/bastion bearings ~0-40 from this area, unverifi",
+    "SUB-GOAL: in the Nether, follow my known route E from the portal (9,52,28) to the warped forest (~700-716,82-88,85-100) for 12+ ender pearls with the BOAT TRAP. Later: blaze rods (fortress, location unknown; scan marks hint at a fortress around bearing ~20-30 from this area, unverified; pie_scan at ",
+    "SUB-GOAL: in the Nether, follow my known route E to the warped forest (~700-716,82-88,85-100) for 12+ ender pearls with the BOAT TRAP. Later: blaze rods (fortress, location unknown; scan marks hint at a fortress around bearing ~20-40 from here, unverified), then eyes and the stronghold. STATE (IGT ~",
+    "SUB-GOAL: in the Nether, follow my known route E to the warped forest (~700-716,82-88,85-100) for 12+ ender pearls with the BOAT TRAP. Later: blaze rods (fortress, location unknown; scan marks hint at a fortress at bearing ~20 from here, and a bastion mark showed once at bearing -27, both unverified",
+    "SUB-GOAL: in the Nether, follow my known route E to the warped forest (~700-716,82-88,85-100) for 12+ ender pearls with the BOAT TRAP. Later: blaze rods (fortress, location unknown; scan marks hint at a fortress at bearing ~15-30 from here, unverified), then eyes and the stronghold. STATE (IGT ~34:3",
+    "SUB-GOAL: in the Nether, follow my known route E to the warped forest (~700-716,82-88,85-100) for 12+ ender pearls with the BOAT TRAP. Later: blaze rods (the fortress location is unknown; scan marks hint at a fortress at bearing ~10-35 and a bastion at ~10-20 from here, unverified), then eyes and th",
+    "SUB-GOAL: in the Nether, follow my known route E to the warped forest (~700-716,82-88,85-100) for 12+ ender pearls with the BOAT TRAP. Later: blaze rods (fortress location unknown; scan marks keep hinting at a fortress at bearing ~20-30 from here, unverified), then eyes and the stronghold. STATE (IG"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 14.9,
+   "think_wall_s_per_igt_min": 138.7
+  },
+  "arbiter_tiers": {
+   "commander": 893
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261029-111932-direct2-i1/video.mp4",
+  "bytes": 96939202,
+  "fps_out": 4.0,
+  "frames": 4941,
+  "duplicates": 14,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 21,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.7,
+    0.77
+   ],
+   [
+    368.5,
+    0.333
+   ],
+   [
+    1085.6,
+    0.269
+   ],
+   [
+    1977.7,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

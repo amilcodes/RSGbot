@@ -1,0 +1,6 @@
+2026-11-08 03:53:50,793 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-08 03:54:14,694 INFO root: Loaded checkpoint sucessfully
+2026-11-08 03:54:14,909 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-08 03:54:14,987 INFO root: Computing image embeddings for the provided image...
+2026-11-08 03:54:17,706 INFO root: Image embeddings computed.
+2026-11-08 03:54:41,716 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: closed by the client

@@ -1,0 +1,23 @@
+2026-11-07 17:26:25,775 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-07 17:26:28,917 ERROR rsg.live.director: segment attempt crashed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/live/director.py", line 511, in run
+    await agent.body.start()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/body.py", line 183, in start
+    self.window.locate()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_window.py", line 84, in locate
+    geo = self._read()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_window.py", line 77, in _read
+    h = self._header()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_window.py", line 140, in read
+    f = client.get(region=[0, 0, 2, 2], scale=1, fmt="gray", max_age_ms=-1, timeout_ms=int(probe_timeout_ms))
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_frames.py", line 413, in get
+    hdr, payload = self.call("frame.get", args)
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_frames.py", line 385, in call
+    msg, payload = self._request(op, args or {})
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/mod_frames.py", line 368, in _request
+    raise ModFrameError(str(err.get("code") or "error"), str(err.get("message") or ""), err.get("detail"))
+rsg.shell.mod_frames.ModFrameError: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)

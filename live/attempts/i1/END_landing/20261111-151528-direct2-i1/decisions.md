@@ -1,0 +1,173 @@
+# END_landing attempt 20261111-151528-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   13.9s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   13.9s` **MILESTONE** ow.bucket (overworld_kit)
+- `   13.9s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   13.9s` **MILESTONE** ow.shield (overworld_kit)
+- `   13.9s` **MILESTONE** ow.bed (overworld_kit)
+- `   13.9s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   13.9s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   13.9s` **MILESTONE** end.arrived (end_arrival)
+- `   14.9s` SESSION chapter 1 opened in 0.5s
+- `   22.2s` COMMANDER.DIRECT2 [start] claude-opus-5-5 7.2s in 33.7k out 659, 1 img -> ok: Scan, then bridge or walk south-west to z 12-15 off the tower line, then go west along z 12-15 to th | scan views=8 pitch=25
+- `   22.3s` DECIDE #1 claude-opus-5-5 7.2s ~$0.074 ch1.1 saw "On the obsidian platform at 100,49,0 facing west. End stone island ahead; F3 targets end_stone at 80,50,0, 20 blocks out, so there may be void between platfo..." why "Before any move I need to see what lies between the platform and the island, and whether the south-west side (where the plan says to go, z 12-15) is solid gr..." -> scan views=8 pitch=25
+- `   22.3s` STEP #1 v2: scan views=8 pitch=25
+- `   22.3s` DIRECTIVE d-868ba69ce4ca from commander:direct2: accepted (ok)
+- `   22.3s` PICK [commander] direct.scan (ok, 1 ms)
+- `   22.3s` RUN direct.scan {"views":8,"pitch":25.0} (by arbiter)
+- `   24.3s` END direct.scan: succeeded core.ok (6 ticks)
+- `   24.3s` ACT #1 scan views=8 pitch=25 -> OK | did not move; 0.6s IGT
+- `   30.7s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 6.3s in 39.9k out 587, 3 img -> ok: Confirm the ground to the SW, then walk or bridge toward z 12-15 and go west along it. | look_at target=bearing:45 ; look dpitch=45
+- `   30.7s` DECIDE #2 claude-opus-5-5 6.3s ~$0.068 ch1.2 saw "The platform is obsidian, about x 98-102. End stone rises right beside it to the W and SW: the SW view shows an end-stone slope close by, and the W view show..." why "Look steeply down to the south-west to see whether the platform touches the end stone or there is a void gap. The F3 targeted block should name end_stone or ..." -> look_at target=bearing:45; look dpitch=45 dyaw=0
+- `   30.7s` STEP #2 prims: look_at target=bearing:45; look dpitch=45 dyaw=0
+- `   30.7s` DIRECTIVE d-843f73eb523f from commander:direct2: accepted (ok)
+- `   30.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `   30.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":45.0},{"do":"look","dyaw":0.0,"dpitch":45.0}],"hazard_gate":true,"drop_limit":3,"c... (by arbiter)
+- `   35.8s` END direct.prims: succeeded core.ok (3 ticks)
+- `   35.9s` ACT #2 look_at target=bearing:45; look dpitch=45 dyaw=0 -> OK | did not move; facing 90/0 -> 45/45; target end_stone -> obsidian; 0.0s IGT
+- `   45.3s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-opus-5-5 9.4s in 42.7k out 859, 2 img -> ok: Reach the island, climb up onto the surface with stairs, then head SW to z 12-15 and go west. | sneak on=true ; look_at target=bearing:90 ; look dpitch=-25 ; move keys=forward ticks=50
+- `   45.3s` DECIDE #3 claude-opus-5-5 9.4s ~$0.048 ch1.3 saw "An end-stone wall rises right at the platform's SW edge, starting about x 98. Obsidian floor is under me. The S view is partly dark on its left side, which m..." why "The end stone to the W and SW is probably the island rising from the platform's edge. Crouching while moving keeps me from walking off any edge. I'll crouch-..." -> sneak on=True; look_at target=bearing:90; look dpitch=-25 dyaw=0 | move keys=forward ticks=50
+- `   45.3s` STEP #3 prims: sneak on=True; look_at target=bearing:90; look dpitch=-25 dyaw=0
+- `   45.3s` DIRECTIVE d-49e430a778e6 from commander:direct2: accepted (ok)
+- `   45.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `   45.3s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-25.0}],"hazard_ga... (by arbiter)
+- `   47.5s` END direct.prims: succeeded core.ok (0 ticks)
+- `   47.5s` ACT #3 sneak on=True; look_at target=bearing:90; look dpitch=-25 dyaw=0 -> OK | did not move; facing 45/45 -> 90/20; target obsidian -> none; 0.0s IGT
+- `   47.5s` STEP #3 prims: move keys=forward ticks=50
+- `   47.5s` DIRECTIVE d-4dd08f20018b from commander:direct2: accepted (ok)
+- `   47.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `   47.5s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":50}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `   51.2s` END direct.prims: succeeded core.ok (45 ticks)
+- `   51.2s` ACT #3 move keys=forward ticks=50 -> OK | moved 2.8b (dy +0.0) to 97.7 49.0 0.5; 2.1s IGT
+- `   57.1s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 5.9s in 46.1k out 541, 2 img -> ok: See the gap, then bridge to the nearest land, preferably toward the SW. | look dpitch=40
+- `   57.1s` DECIDE #4 claude-opus-5-5 5.9s ~$0.047 ch1.4 saw "I'm at the platform's west edge, x 97.7. Nothing is targeted ahead at pitch 20, so there's open air or void ahead. An end-stone outcrop is visible beyond and..." why "I need to know how wide the gap is and what lies below it before bridging. Looking steeply down along the west edge will show whether this is void or a shall..." -> look dpitch=40 dyaw=0
+- `   57.1s` STEP #4 prims: look dpitch=40 dyaw=0
+- `   57.1s` DIRECTIVE d-3b6144ec9859 from commander:direct2: accepted (ok)
+- `   57.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `   57.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `   57.4s` STUCK [L1 STEP_STALLED] direct actions=look dpitch=40 dyaw=0: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `   57.4s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=look dpitch=40 dyaw=0: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `   58.1s` END direct.prims: succeeded core.ok (2 ticks)
+- `   58.1s` ACT #4 look dpitch=40 dyaw=0 -> OK | did not move; facing 90/20 -> 90/60; 0.8s IGT
+- `   63.9s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-opus-5-5 5.8s in 49.1k out 568, 2 img -> ok: Bridge west about 17 blocks to the island at x 80, then climb onto the surface and head SW to z 12-1 | hotbar slot=3 ; look dpitch=-50 ; bridge n=8
+- `   64.0s` DECIDE #5 claude-opus-5-5 5.8s ~$0.045 ch1.5 saw "Looking down past the west edge shows only void. The island is an overhanging end-stone mass ahead and above, and the end stone at y 50 was targeted at x 80,..." why "There is void between me and the island, and pearling over void is forbidden. Sneak-bridging due west on z 0 with cobblestone is the safe way across. I'll st..." -> hotbar slot=3; look dpitch=-50 dyaw=0; bridge n=8
+- `   64.0s` STEP #5 prims: hotbar slot=3; look dpitch=-50 dyaw=0; bridge n=8
+- `   64.0s` DIRECTIVE d-a0431e657f4c from commander:direct2: accepted (ok)
+- `   64.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `   64.0s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"look","dyaw":0.0,"dpitch":-50.0},{"do":"bridge","n":8}],"hazard_gate":tru... (by arbiter)
+- `   85.2s` END direct.prims: succeeded core.ok (187 ticks)
+- `   85.2s` ACT #5 hotbar slot=3; look dpitch=-50 dyaw=0; bridge n=8 -> OK ["bridge: 8 blocks placed toward yaw 90; facing back (yaw -90), crouch on, standing at the edge"] | moved 7.0b (dy +0.0) to 90.7 49.0 0.5; facing 90/60 -> -90/80; target none -> cobblestone; inventory cobblestone -8; 9.2s IGT
+- `   90.1s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-opus-5-5 4.8s in 52.8k out 482, 2 img -> ok: Bridge to the island, then climb and head SW. | look_at target=bearing:90 ; look dpitch=-60 ; bridge n=8
+- `   90.1s` DECIDE #6 claude-opus-5-5 4.8s ~$0.049 ch1.6 saw "8 blocks bridged; I'm at 90.7,49,0.5, crouched and facing east at the bridge end. Cobblestone 56: the flagged drop of 8 is just the 8 bridge blocks." why "I'll dismiss the cobblestone TRUST flag, since the bridge used exactly 8. Turn west and bridge 8 more toward the island at about x 80. The next frame should ..." -> look_at target=bearing:90; look dpitch=-60 dyaw=0; bridge n=8
+- `   90.1s` STEP #6 prims: look_at target=bearing:90; look dpitch=-60 dyaw=0; bridge n=8
+- `   90.1s` DIRECTIVE d-b16cfc3434ab from commander:direct2: accepted (ok)
+- `   90.2s` PICK [commander] direct.prims (ok, 63 ms)
+- `   90.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-60.0},{"do":"bridge","n":8}],"hazard_gate"... (by arbiter)
+- `   94.6s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:90; look dpitch=-60 dy: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  112.2s` END direct.prims: succeeded core.ok (212 ticks)
+- `  112.2s` ACT #6 look_at target=bearing:90; look dpitch=-60 dyaw=0; bridge n=8 -> OK ["bridge: 8 blocks placed toward yaw 90; facing back (yaw -90), crouch on, standing at the edge"] | moved 8.0b (dy +0.0) to 82.7 49.0 0.5; inventory cobblestone -8; 10.6s IGT
+- `  116.3s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] claude-opus-5-5 4.1s in 56.4k out 408, 2 img -> ok: Step onto the island, climb to the surface, then go SW to z 12-15. | look_at target=bearing:90 ; look dpitch=-60
+- `  116.3s` DECIDE #7 claude-opus-5-5 4.1s ~$0.048 ch1.7 saw "I'm at 82.7,49,0.5 at the bridge end, facing east. End stone shows below and around the bridge, so the island is close. Sounds: an enderman vwoop and dragon ..." why "Turn west and look ahead to see where the island's surface meets the bridge. The next frame should show end stone at x 80 at about my level." -> look_at target=bearing:90; look dpitch=-60 dyaw=0
+- `  116.3s` STEP #7 prims: look_at target=bearing:90; look dpitch=-60 dyaw=0
+- `  116.3s` DIRECTIVE d-a4eec3a6039a from commander:direct2: accepted (ok)
+- `  116.3s` PICK [commander] direct.prims (ok, 0 ms)
+- `  116.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-60.0}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- `  118.3s` END direct.prims: succeeded core.ok (3 ticks)
+- `  118.3s` ACT #7 look_at target=bearing:90; look dpitch=-60 dyaw=0 -> OK | did not move; facing -90/80 -> 90/20; target cobblestone -> end_stone; 0.1s IGT
+- `  127.0s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-opus-5-5 8.7s in 59.2k out 777, 2 img -> ok: Reach the wall, then stairs up to the surface, then go SW to z 12-15. | look dpitch=45
+- `  127.0s` DECIDE #8 claude-opus-5-5 8.7s ~$0.049 ch1.8 saw "End stone is at 79,49,0, at my level 3 blocks west, with end stone overhead too. Light is 0, so I'm under an overhang below the island's surface. I'm standin..." why "I need to know whether there is floor between x 82 and the wall at x 79 before stepping. Looking down ahead will tell me: F3 naming end_stone at y 48 means f..." -> look dpitch=45 dyaw=0
+- `  127.0s` STEP #8 prims: look dpitch=45 dyaw=0
+- `  127.0s` DIRECTIVE d-f79bd74cf880 from commander:direct2: accepted (ok)
+- `  127.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  127.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":45.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  128.1s` END direct.prims: succeeded core.ok (0 ticks)
+- `  128.1s` ACT #8 look dpitch=45 dyaw=0 -> OK | did not move; facing 90/20 -> 90/65; target end_stone -> cobblestone; 0.0s IGT
+- `  133.8s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] claude-opus-5-5 5.6s in 62.3k out 522, 2 img -> ok: Bridge to the wall, then stairs up to the surface. | bridge n=3
+- `  133.8s` DECIDE #9 claude-opus-5-5 5.6s ~$0.047 ch1.9 saw "Looking down ahead shows only the cobblestone under me (82,48,0) and dark void beyond. End stone walls are above and to the right, and the end-stone face at ..." why "The 2-3 block gap to the end stone needs bridging. bridge n=3 stops by itself if it backs onto ground. The next frame should show me at about x 80, next to t..." -> bridge n=3
+- `  133.8s` STEP #9 prims: bridge n=3
+- `  133.8s` DIRECTIVE d-eef9149738e6 from commander:direct2: accepted (ok)
+- `  133.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  133.9s` RUN direct.prims {"actions":[{"do":"bridge","n":3}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  136.9s` STUCK [L1 STEP_STALLED] direct actions=bridge n=3: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  140.5s` END direct.prims: failed direct.bridge_blocked (63 ticks)
+- `  140.5s` ACT #9 bridge n=3 -> FAILED (direct.bridge_blocked) ["bridge n=3 -> direct.bridge_blocked (bridge 2/3: backing up stopped 0.3 block short of the edge (1 placed): a block at your feet or head height over the next cell (80,49..50,0, bearing 90) stops you. Turn that way and mine it (or tunnel), then bridge again)"] | moved 1.3b (dy +0.0) to 81.3 49.0 0.5; facing 90/65 -> -90/80; inventory cobblestone -1; 3.1s IGT
+- `  146.1s` COMMANDER.DIRECT2 [action_failed{bridge n=3 -> FAILED (direct.bridge_blocked)}] claude-opus-5-5 5.5s in 66.0k out 556, 2 img -> ok: Stairs up to the surface, then go SW to z 12-15 and west toward the fountain. | look_at target=bearing:90 ; look dpitch=-60 ; stairs dy=12
+- `  146.1s` DECIDE #10 claude-opus-5-5 5.5s ~$0.053 ch1.10 saw "I'm at 81.3,49,0.5 on the bridge; 1 more block was placed. Solid end stone at 80,49-50,0, directly west, stopped the bridge, so I've reached the island's fla..." why "The wall is reached, and the surface is above. The plan says stairs up to the surface, never tunnel. Stairs dy=12 west climbs out with the pickaxe, checking ..." -> look_at target=bearing:90; look dpitch=-60 dyaw=0; stairs dy=12
+- `  146.1s` STEP #10 prims: look_at target=bearing:90; look dpitch=-60 dyaw=0; stairs dy=12
+- `  146.1s` DIRECTIVE d-b991c498dd1b from commander:direct2: accepted (ok)
+- `  146.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  146.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-60.0},{"do":"stairs","dy":12}],"hazard_gat... (by arbiter)
+- `  151.1s` END direct.prims: failed motor.no_support (10 ticks)
+- `  151.1s` MAP blocked noted near (81, 1) from motor.no_support
+- `  151.1s` ACT #10 look_at target=bearing:90; look dpitch=-60 dyaw=0; stairs dy=12 -> FAILED (motor.no_support) ["stairs dy=12 -> motor.no_support (stairs west: stopped at +0 of +12 blocks, now at 81.5 49.0 0.5 (0 s): no step and no floor at BlockPos(x=80, y=49, z=0)); done before: look_abs yaw=90, look dyaw=0 dpitch=-60"] | did not move; facing -90/80 -> 90/59; target cobblestone -> end_stone; 0.5s IGT
+- `  160.7s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:90; look dpitch=-60 dyaw=0; stairs dy=12 -> FAILED (motor.no_support)}] claude-opus-5-5 9.5s in 69.5k out 870, 2 img -> ok: Clear 80,50, bridge 1, step onto the end stone, then find a way up to the surface. | hotbar slot=7 ; look dpitch=-55
+- `  160.7s` DECIDE #11 claude-opus-5-5 9.5s ~$0.059 ch1.11 saw "Cell x 80 has a block at head height (y 50) but no floor (stairs reported no step and no floor at 80,49). There is end-stone floor at 79,48 beyond it. I'm at..." why "The overhanging block at 80,50,0 is what stopped bridge. If I mine it, bridge n=1 can fill the 80,48 floor and I can walk on to 79. Look nearly level west so..." -> hotbar slot=7; look dpitch=-55 dyaw=0
+- `  160.7s` STEP #11 prims: hotbar slot=7; look dpitch=-55 dyaw=0
+- `  160.7s` DIRECTIVE d-f02711d811fa from commander:direct2: accepted (ok)
+- `  160.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  160.7s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"look","dyaw":0.0,"dpitch":-55.0}],"hazard_gate":true,"drop_limit":3,"chun... (by arbiter)
+- `  162.2s` END direct.prims: succeeded core.ok (5 ticks)
+- `  162.2s` ACT #11 hotbar slot=7; look dpitch=-55 dyaw=0 -> OK | did not move; facing 90/59 -> 90/4; 0.5s IGT
+- `  167.8s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] claude-opus-5-5 5.5s in 73.3k out 504, 2 img -> ok: Open the way west, check the floor, then bridge or step onto the end stone and climb. | mine_target expect=end_stone ; look dpitch=40
+- `  167.8s` DECIDE #12 claude-opus-5-5 5.5s ~$0.054 ch1.12 saw "The crosshair is on end_stone at 80,50,0 (head height, west) with the iron pickaxe held. End stone fills the view ahead." why "Mine the head-height block; F3 should then show what lies behind it and whether 80,49 is air. Then look down to check the floor." -> mine_target expect=minecraft:end_stone; look dpitch=40 dyaw=0
+- `  167.8s` STEP #12 prims: mine_target expect=minecraft:end_stone; look dpitch=40 dyaw=0
+- `  167.8s` DIRECTIVE d-ab4a97a1da0e from commander:direct2: accepted (ok)
+- `  167.8s` PICK [commander] direct.prims (ok, 0 ms)
+- `  167.8s` RUN direct.prims {"actions":[{"do":"mine_target","expect":"minecraft:end_stone"},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate"... (by arbiter)
+- `  171.3s` END direct.prims: succeeded core.ok (22 ticks)
+- `  171.3s` ACT #12 mine_target expect=minecraft:end_stone; look dpitch=40 dyaw=0 -> OK | did not move; facing 90/4 -> 90/44; 0.5s IGT
+- `  176.7s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] claude-opus-5-5 5.3s in 76.5k out 533, 2 img -> ok: Bridge 1, then stairs dy=12 west to the surface. | hotbar slot=3 ; look dpitch=-40 ; bridge n=1
+- `  176.7s` DECIDE #13 claude-opus-5-5 5.3s ~$0.051 ch1.13 saw "The head block is mined. Now F3 targets end_stone at 79,49,0, a wall at feet level 2 west. Cell 80 at floor level looks open, with a dark gap below." why "Fill the floor at 80,48 with one bridge block so I can stand at x 80 against the end stone, then stairs up west from there. The next frame should show me at ..." -> hotbar slot=3; look dpitch=-40 dyaw=0; bridge n=1
+- `  176.7s` STEP #13 prims: hotbar slot=3; look dpitch=-40 dyaw=0; bridge n=1
+- `  176.7s` DIRECTIVE d-b6478d4d041f from commander:direct2: accepted (ok)
+- `  176.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  176.7s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"look","dyaw":0.0,"dpitch":-40.0},{"do":"bridge","n":1}],"hazard_gate":tru... (by arbiter)
+- `  181.2s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; look dpitch=-40 dyaw=0; bridge: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- `  183.0s` END direct.prims: succeeded core.ok (45 ticks)
+- `  183.0s` ACT #13 hotbar slot=3; look dpitch=-40 dyaw=0; bridge n=1 -> OK ["bridge: 1 blocks placed toward yaw 90; facing back (yaw -90), crouch on, standing at the edge"] | moved 0.8b (dy +0.0) to 80.7 49.0 0.5; facing 90/44 -> -90/80; target end_stone -> cobblestone; inventory cobblestone -1; 2.2s IGT
+- `  187.6s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] claude-opus-5-5 4.5s in 80.3k out 484, 2 img -> ok: Stairs up to the surface, then SW to z 12-15. | sneak on=false ; look_at target=bearing:90 ; look dpitch=-70 ; stairs dy=12
+- `  187.6s` DECIDE #14 claude-opus-5-5 4.5s ~$0.056 ch1.14 saw "I'm at 80.7,49,0.5 on the new cobble; the end-stone step at 79,49 is just west. The mined end stone was picked up." why "The step block at 79,49 now exists ahead of me, so stairs west should work. It climbs toward the surface; the next frame should show Y rising, ideally with s..." -> sneak on=False; look_at target=bearing:90; look dpitch=-70 dyaw=0 | stairs dy=12
+- `  187.6s` STEP #14 prims: sneak on=False; look_at target=bearing:90; look dpitch=-70 dyaw=0
+- `  187.6s` DIRECTIVE d-25495dd14824 from commander:direct2: accepted (ok)
+- `  187.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  187.6s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-70.0}],"hazard_g... (by arbiter)
+- `  189.9s` END direct.prims: succeeded core.ok (1 ticks)
+- `  189.9s` ACT #14 sneak on=False; look_at target=bearing:90; look dpitch=-70 dyaw=0 -> OK | did not move; facing -90/80 -> 90/18; target cobblestone -> end_stone; 0.2s IGT
+- `  189.9s` STEP #14 prims: stairs dy=12
+- `  189.9s` DIRECTIVE d-8eec057374f8 from commander:direct2: accepted (ok)
+- `  189.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  189.9s` RUN direct.prims {"actions":[{"do":"stairs","dy":12}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  266.3s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 60s in end_arrival
+- `  280.1s` ALARM alarm.health_drop -> pause: health 20 -> 14 within 1 s
+- `  280.1s` ALARM alarm.hit_taken -> pause: health 20 -> 14 within 1 s
+- `  280.1s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 14 within 1 s
+- `  281.0s` END direct.prims: failed direct.damaged (679 ticks)
+- `  281.0s` ACT #14 stairs dy=12 -> FAILED (direct.damaged) ["stairs dy=12 -> direct.damaged (stairs stopped: hit (lava or fire could not be ruled out: backed out 12 ticks the way you came) (health 20.0 -> 14.0))"] | moved 5.4b (dy +5.1) to 75.3 54.1 0.7; facing 90/18 -> 90/-53; health 20 -> 15; 34.0s IGT
+- `  287.4s` COMMANDER.DIRECT2 [action_failed{stairs dy=12 -> FAILED (direct.damaged)}] claude-opus-5-5 6.3s in 84.5k out 578, 2 img -> ok: Check for breath and dodge if needed, then continue up to the surface and go SW. | breath_check 
+- `  287.4s` DECIDE #15 claude-opus-5-5 6.3s ~$0.061 ch1.15 saw "Partway up my staircase, at 75.3,54.1,0.7; health 20 -> 15 from an 'Explosion' heard behind-right, with dragon flaps nearby. I'm inside end stone, still ligh..." why "I acted on the hit alarm. Before anything else I need to know whether purple breath is on or around me, since an explosion plus the dragon suggests a firebal..." -> breath_check
+- `  287.4s` STEP #15 prims: breath_check
+- `  287.4s` DIRECTIVE d-28c7e0b4e267 from commander:direct2: accepted (ok)
+- `  287.4s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 14 within 1 s; health 20 -> 14 within 1 s
+- `  287.5s` PICK [commander] direct.prims (ok, 60 ms)
+- `  287.5s` RUN direct.prims {"actions":[{"do":"breath_check"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"damage_stop"... (by arbiter)
+- `  287.6s` STUCK [L1 STEP_STALLED] direct actions=breath_check: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `  288.7s` END direct.prims: failed direct.breath_under (5 ticks)
+- `  288.7s` ACT #15 breath_check -> FAILED (direct.breath_under) ["breath_check -> direct.breath_under (breath_check: PURPLE UNDER YOU: the queued actions stopped; get out of it now (the breath_check note says which ways ...: PURPLE UNDER YOU: on the ground in it, sprint out at once, 6+ blocks (move keys=forward,sprint ticks=25) toward a clear side, or away from the dragon when none is clear; not pillar (a breath tick during the jump knocks you off the block); on a pillar a block or more above the purple you are already out of it: stay; breath north, east, south, west; clear: none (north 2.9%; east 2.9%; 
+- `  296.8s` COMMANDER.DIRECT2 [action_failed{breath_check -> FAILED (direct.breath_under)}] claude-opus-5-5 8.0s in 88.4k out 702, 1 img -> ok: Get out of the breath down the stairs, eat, wait for the cloud to clear, then climb again (maybe a n | retrace n=8
+- `  296.8s` TREE note on_island ok
+- `  296.8s` DECIDE #16 claude-opus-5-5 8.0s ~$0.062 ch1.16 saw "Purple dragon breath fills my 1-wide staircase around me at 75.9,53,0.7. Health 15. No side is clear because the tunnel walls surround me; the only open way ..." why "I must leave the cloud now. Sprinting sideways is impossible inside the stair cut, so retrace back down the stairs I dug onto the bridge at x 80-82, about 5-..." -> retrace n=8
+- `  296.8s` STEP #16 prims: retrace n=8
+- `  296.8s` DIRECTIVE d-4b5d76ba26d5 from commander:direct2: accepted (ok)
+- `  296.8s` **MILESTONE** exit.throw_1 (exit_locate)
+- `  296.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  296.8s` RUN direct.prims {"actions":[{"do":"retrace","n":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"damage_stop... (by arbiter)
+- `  301.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  301.6s` ADVISE [high] alarm: alarm.low_health: health 5 < 10
+- `  304.3s` END direct.prims: cancelled core.preempted (48 ticks)
+- `  304.3s` STEP retrace n=8: core.preempted while hurt (health 15 -> 5); not re-issued
+- `  304.3s` ACT #16 retrace n=8 -> YIELDED (damaged (health 15 -> 5); not re-issued) ["body lease revoked"] | moved 2.1b (dy +1.9) to 73.8 55.0 0.5; facing 90/-53 -> -89/15; target none -> end_stone; health 15 -> 5; 2.3s IGT

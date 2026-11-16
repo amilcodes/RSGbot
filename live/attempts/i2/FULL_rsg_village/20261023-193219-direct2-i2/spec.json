@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), left (F3 yaw -90): Spruce/taiga village houses: spruce-wood and cobblestone buildings with pitched roofs across the water in front, a lamp post with a torch, and a campfire. More houses are visible in the right view, and houses plus a campfire show through the trees in the left view. The 'behind' view also has a dirt  YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#123 saw: A small cobblestone house crowded with villagers. The scan shows no chest or hay inside, only a workstation to the east. The doors to the north lead back out... | why: Nothing more to get here, so leave north through the two open doors (column centre x -189.5; facing north, a right strafe moves +X), then scan outside for fa...\n#124 saw: Outside, north of the house, at -189.4 65 200.2. Paths run west and east, a cobblestone house stands to the north-east and a hill rises to the north-west. | why: Reflect: I got the bed, which is progress despite the stuck count. For food I need farms or hay, so scan from the open path to pick the next target. Next tur...\n#125 saw: The scan shows a spruce house with an open door right next to me to the south-east (bearing -45), with a villager inside. Another house is north-east, and an... | why: The SE house is only a few blocks away, so check it for a bed or chest first. Face bearing -45 and walk to its door. Next frame: the interior.\n#126 saw: A lamp post (cobblestone wall with a torch) is in front of me at -187 65 202. The house wall is on my right (south), and its door isn't in view. | why: The door I saw in scan view 4 is probably on this house's side, south/south-east of me. Turn to bearing -10 with a level view to find it. Next frame: the door.\n#127 saw: I'm looking up at -30 under a log overhang. Lower right (f4) shows a doorway with a cobblestone column and a villager behind it, the house entrance to the so... | why: Aim at the doorway at f4 and walk in. Next frame: the inside, with F3 naming any bed or chest.\n#128 saw: I'm back in the first house: F3 targets the crafting table at -189 65 206, its workstation, with a villager on it. This was not a new house. | why: Reflect: wandering between houses is slow. Since this table is in reach, craft a boat (5 planks) now from 2 logs, keeping 1 log. Then leave east toward the u...\n\nPINNED NOTES: DIED IGT 138; old items abandoned. Respawn/world spawn -199.5 63 185.5 by a spruce village. Stone pickaxe and stone axe crafted IGT 233; table carried. Blue bed taken IGT 291 from the house with 2 doors at -190 65 202-206. mine_target times out on wooden blocks: use attack ticks=20 with the axe (beds need 20, not 6). Never fight a zombie below ~14 hp; wall in early.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (IGT 280 s; day time ~5590, raining; taiga/river spruce village; health 20, food 20). SUB-GOAL: loot the village (beds, bread/hay bales, chests with iron), then food from animals, then iron \u2192 bucket, flint and steel, shield; then lava + water for a bucket-cast portal; place a bed by the portal.\nCONTEXT: I died at IGT 138 to a zombie in the mountains (142 79 -59); all old gear is lost and I chose not to corpse-run. Respawn = world spawn -199.5 63 185.5, beside the village.\nTHIS CHAPTER: In the house at about -202..-201 63-64 206..210 (south of spawn) I mined cobblestone foundations for cobble and ended up stuck in a trench under the floor. Things broken there: purple/white carpets and one bed-like block at -202 64 210. No bed was collected; a white carpet went into hotbar 3. I gave up on that cramped house. At the table (-207 63 200) I crafted sticks, a STONE PICKAXE and a STONE AXE, then broke the table and carried it. I chopped 3 spruce logs from the tree at -209 63-65 196 by the river (-211 62 194 is water). Scan: the village core is east of -209 196, with a path, a campfire and houses. Now at -196.8 63 195.3 heading to a house south-east (bearing about -60).\nINVENTORY: hotbar 1 spruce fence, 2 cobblestone x2, 3 white carpet (junk; code reads it as '?', do not select it for use or drop), 4 crafting table, 5 stone axe (held), 6 stone pickaxe, 7 sticks x2, 8 wooden pickaxe, 9 spruce planks x1. Main slot 9: spruce logs x3. Offhand empty. No food items (hunger full now).\nSCREENS: player inventory: result 0, 2x2 grid 1-4, main 9-35, hotbar 36-44. Crafting table: result 0, grid 1-9, main 10-36, hotbar 37-45.\nLESSONS: mine_target and mine_at time out (30 s) on wooden blocks (planks, table); a plain attack ticks=20-30 with the axe works and auto-stops. Forward moves stop at water edges (the DROP check): crouch-walk there. Jumps under low ceilings fail with BLOCKED. Drops sometimes show in the inventory only after opening it. Loop/stall advisories don't see crafting-screen progress (safe to dismiss while crafting).\nNEXT: (1) Enter nearby houses: break beds with attack ticks=10 aimed at the bed top (check F3 names a bed first), walk over the drop, verify #beds. Get 2-3 beds. (2) Open chests (use on them, shift-click loot). (3) Hay bales \u2192 wheat (3x3 \u2192 9 wheat) \u2192 bread (3 wheat in a row) at the table. (4) Kill sheep/cows/pigs for food; cook later in a furnace (8 cobble needed: mine more stone with the stone pickaxe from the stone hill west/north of the river). (5) Crafts: boat (5 planks), shield after 1 iron (6 planks + iron). (6) Iron: blacksmith chest or exposed ore/caves. AVOID: fighting at under 14 hp or with no food; night on the surface without shelter (dusk ~12000); mine_target on wood; trenching under houses; hitting villagers or golems.\n(operator) The use at the crafting table (#128) hit a villager standing on it and opened its trades; code could not close that screen then (since fixed: Esc closes an unknown screen) and the game was restarted, which closed it. The world was not restored: everything since is as it was."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

@@ -1,0 +1,286 @@
+# FULL_rsg_village attempt 20261024-214607-direct2-i2
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it; IGT budget 21600s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `    7.6s` PICK [commander] - (no_option, 42 ms)
+- `    7.7s` SESSION chapter 1 opened
+- `   21.7s` COMMANDER.DIRECT2 [start] gpt-6.1-sol 14.1s in 36.4k out 243, 1 img -> ok: Verify supplies and inspect the obsidian frame, water source and nearby lava before completing the p | reread fields=inventory,vitals ; scan views=4 pitch=10
+- `   21.7s` DECIDE #1 gpt-6.1-sol 14.1s ~$0.000 ch1.1 saw "At Y12 in an Overworld cave beside flowing water and an obsidian column. Full health and hunger; lava audible but unseen. Inventory and selected slot are unv..." why "The visible kit and underground location supersede the fresh-spawn tree advice. Read the actual supplies and inspect the cave before moving or using either b..." -> reread fields=inventory,vitals | scan views=4 pitch=10
+- `   21.7s` STEP #1 skill: reread fields=inventory,vitals
+- `   21.7s` DIRECTIVE d-adf620e87a55 from commander:direct2: accepted (ok)
+- `   21.7s` PICK [commander] commander.reread (ok, 1 ms)
+- `   21.7s` RUN commander.reread {"fields":["inventory","vitals"]} (by arbiter)
+- `   24.8s` END commander.reread: succeeded core.ok (15 ticks)
+- `   24.8s` ACT #1 reread fields=inventory,vitals -> FAILED (verify:fields_ok) ["verify: fields_ok(inventory,vitals): FAILED (inventory unknown)"] | did not move; 0.8s IGT
+- `   38.1s` COMMANDER.DIRECT2 [action_failed{reread fields=inventory,vitals -> FAILED (verify:fields_ok); 1 queued action(s) dropped}] gpt-6.1-sol 13.3s in 40.0k out 148, 1 img -> ok: Read inventory and inspect the cave before altering the casting site. | reread fields=inventory ; scan views=4 pitch=10
+- `   38.1s` DECIDE #2 gpt-6.1-sol 13.3s ~$0.000 ch1.2 saw "The combined reread failed and cancelled the scan. Position and visible supplies are unchanged; water flows beside the obsidian." why "Retry with the documented inventory-only field. A scan will reveal the surrounding cave if the reread succeeds; no movement or bucket use is needed yet." -> reread fields=inventory | scan views=4 pitch=10
+- `   38.1s` STEP #2 skill: reread fields=inventory
+- `   38.1s` DIRECTIVE d-240caa886e7f from commander:direct2: accepted (ok)
+- `   38.1s` PICK [commander] commander.reread (ok, 1 ms)
+- `   38.1s` RUN commander.reread {"fields":["inventory"]} (by arbiter)
+- `   40.3s` END commander.reread: succeeded core.ok (3 ticks)
+- `   40.3s` ACT #2 reread fields=inventory -> FAILED (verify:fields_ok) ["verify: fields_ok(inventory): FAILED (inventory unknown)"] | did not move; 0.2s IGT
+- `   50.8s` COMMANDER.DIRECT2 [action_failed{reread fields=inventory -> FAILED (verify:fields_ok); 1 queued action(s) dropped}] gpt-6.1-sol 10.5s in 42.3k out 152, 1 img -> ok: Inspect surroundings and read supplies through the inventory screen. | scan views=4 pitch=10 ; inventory action=open
+- `   50.8s` DECIDE #3 gpt-6.1-sol 10.5s ~$0.000 ch1.3 saw "Two inventory rereads failed without movement; the cave and flowing water remain unchanged." why "Change approach after repeated failures: scan first, then open the inventory directly so supplies can be read from the screen. Both avoid disturbing water or..." -> scan views=4 pitch=10 | inventory action=open
+- `   50.8s` STEP #3 v2: scan views=4 pitch=10
+- `   50.8s` DIRECTIVE d-aed1363c51dc from commander:direct2: accepted (ok)
+- `   50.8s` PICK [commander] direct.scan (ok, 1 ms)
+- `   50.8s` RUN direct.scan {"views":4,"pitch":10.0} (by arbiter)
+- `   52.2s` END direct.scan: succeeded core.ok (0 ticks)
+- `   52.2s` ACT #3 scan views=4 pitch=10 -> OK | did not move; 0.0s IGT
+- `   52.2s` STEP #3 prims: inventory action=open
+- `   52.2s` DIRECTIVE d-4306eaca0fd6 from commander:direct2: accepted (ok)
+- `   52.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `   52.2s` RUN direct.prims {"actions":[{"do":"inventory","action":"open"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `   56.8s` END direct.prims: succeeded core.ok (6 ticks)
+- `   56.9s` ACT #3 inventory action=open -> OK | did not move; 0.3s IGT
+- `   56.9s` STUCK [L5 NO_EFFECT_DECISIONS] 3 decisions in a row changed nothing observable
+- `   56.9s` ADVISE [warn] stuck:L5: NO_EFFECT_DECISIONS: 3 decisions in a row changed nothing observable
+- `   76.3s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] gpt-6.1-sol 19.4s in 50.7k out 282, 2 img -> ok: Inspect the upper frame and water source, then drain water before attempting ignition. | inventory action=close ; look dpitch=-55
+- `   76.3s` DECIDE #4 gpt-6.1-sol 19.4s ~$0.000 ch1.4 saw "Inventory screen shows beds, tools, blocks, food, a shield, worn gold boots and iron leggings. The scan shows an enclosed stone workspace with water beside o..." why "The scan resolved the surroundings despite the no-effect warning. Supplies are visible directly; next inspect above the obsidian to locate the water source a..." -> inventory action=close; look dpitch=-55 dyaw=0
+- `   76.3s` STEP #4 prims: inventory action=close; look dpitch=-55 dyaw=0
+- `   76.3s` DIRECTIVE d-ac61d08d5f6c from commander:direct2: accepted (ok)
+- `   76.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `   76.3s` RUN direct.prims {"actions":[{"do":"inventory","action":"close"},{"do":"look","dyaw":0.0,"dpitch":-55.0}],"hazard_gate":true,"drop_lim... (by arbiter)
+- `   78.4s` END direct.prims: succeeded core.ok (0 ticks)
+- `   78.4s` ACT #4 inventory action=close; look dpitch=-55 dyaw=0 -> OK | did not move; facing 157/18 -> 157/-37; 0.0s IGT
+- `   90.2s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] gpt-6.1-sol 11.8s in 54.7k out 239, 2 img -> ok: Identify and collect the water source, then inspect the dry frame. | look_at target=px:730/349 ; hotbar slot=7
+- `   90.2s` DECIDE #5 gpt-6.1-sol 11.8s ~$0.000 ch1.5 saw "The obsidian column reaches near the low ceiling. Water descends immediately to its right; the crosshair still targets obsidian at (-146,14,183)." why "Aim at the top of the water column to identify its source before using an empty bucket. Removing the casting water should expose the frame without breaking a..." -> look_at target=px:730/349; hotbar slot=7
+- `   90.2s` STEP #5 prims: look_at target=px:730/349; hotbar slot=7
+- `   90.2s` DIRECTIVE d-6b5be749d105 from commander:direct2: accepted (ok)
+- `   90.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `   90.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-178.06,"pitch":-36.9},{"do":"hotbar","slot":7}],"hazard_gate":true,"drop_limit":3... (by arbiter)
+- `   91.8s` END direct.prims: succeeded core.ok (0 ticks)
+- `   91.8s` ACT #5 look_at target=px:730/349; hotbar slot=7 -> OK | did not move; facing 157/-37 -> -178/-37; target obsidian -> stone; 0.0s IGT
+- `  108.1s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] gpt-6.1-sol 16.3s in 61.5k out 343, 1 img -> ok: Get a clear view of the water source without mining near hidden lava. | move keys=forward ticks=5 ; look dpitch=-25
+- `  108.1s` DECIDE #6 gpt-6.1-sol 16.3s ~$0.000 ch1.6 saw "The targeted water is falling water at (-145,14,183), not a source. A stone ceiling hides the column above it; no lava is visible." why "Scooping flowing water would fail. Move a short distance along the visible flooded stone floor and look higher to see behind the ceiling lip; the next frame ..." -> move keys=forward ticks=5; look dpitch=-25 dyaw=0
+- `  108.1s` STEP #6 prims: move keys=forward ticks=5; look dpitch=-25 dyaw=0
+- `  108.1s` DIRECTIVE d-8ce1bd3e0110 from commander:direct2: accepted (ok)
+- `  108.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  108.1s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":5},{"do":"look","dyaw":0.0,"dpitch":-25.0}],"hazard_gate":true,"d... (by arbiter)
+- `  113.9s` END direct.prims: succeeded core.ok (11 ticks)
+- `  113.9s` ACT #6 move keys=forward ticks=5; look dpitch=-25 dyaw=0 -> OK ["DROP AHEAD: ground you can step onto runs about 2 blocks ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 4 of 5 ticks; look at it before moving on"] | moved 0.4b (dy +0.0) to -144.5 12.0 185.1; facing -178/-37 -> -178/-15; target stone -> redstone_ore; 0.7s IGT
+- `  127.2s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] gpt-6.1-sol 13.2s in 64.4k out 252, 1 img -> ok: Locate the source from safe footing; inspect the drop before any further movement. | sneak on=true ; look_at target=px:635/188
+- `  127.2s` DECIDE #7 gpt-6.1-sol 13.2s ~$0.000 ch1.7 saw "The approach stopped after 0.4 blocks with DROP AHEAD. Water still falls beside obsidian; the movement check changed the camera pitch, so the source remains ..." why "Honor the drop warning: crouch and make no further approach. Aim directly at the visible top of the waterfall from this position; this changes the inspection..." -> sneak on=True; look_at target=px:635/188
+- `  127.2s` STEP #7 prims: sneak on=True; look_at target=px:635/188
+- `  127.2s` DIRECTIVE d-2012a67f5081 from commander:direct2: accepted (ok)
+- `  127.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  127.2s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"look_abs","yaw":-179.45,"pitch":-49.5}],"hazard_gate":true,"drop_limit":3... (by arbiter)
+- `  128.5s` END direct.prims: succeeded core.ok (5 ticks)
+- `  128.5s` ACT #7 sneak on=True; look_at target=px:635/188 -> OK | did not move; facing -178/-15 -> -180/-50; target redstone_ore -> stone; 0.1s IGT
+- `  147.7s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] gpt-6.1-sol 19.2s in 67.2k out 418, 2 img -> ok: Target the cell above the falling water; collect its source if exposed. | look dpitch=-12
+- `  147.7s` DECIDE #8 gpt-6.1-sol 19.2s ~$0.000 ch1.8 saw "The upper visible water remains falling water; the source has not been targeted. Crouching is active and footing is unchanged." why "The current ray crosses the falling cell below the source. Raise the aim slightly to test the cell above it. No bucket use or movement until the source or bl..." -> look dpitch=-12 dyaw=0
+- `  147.7s` STEP #8 prims: look dpitch=-12 dyaw=0
+- `  147.7s` DIRECTIVE d-b5dc7698098f from commander:direct2: accepted (ok)
+- `  147.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  147.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-12.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- `  148.9s` END direct.prims: succeeded core.ok (0 ticks)
+- `  148.9s` ACT #8 look dpitch=-12 dyaw=0 -> OK | did not move; facing -180/-50 -> -180/-62; 0.0s IGT
+- `  165.4s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] gpt-6.1-sol 16.4s in 69.9k out 216, 1 img -> ok: Open the ceiling lip to expose the water source. | hotbar slot=9 ; mine_target expect=minecraft:stone
+- `  165.4s` DECIDE #9 gpt-6.1-sol 16.4s ~$0.000 ch1.9 saw "Stone at (-145,15,184) blocks the upward view into the waterfall. It is ahead of the player's cell, not directly overhead." why "The source is hidden behind this ceiling lip. Remove just this verified stone block from the current crouched position, then inspect the opening before doing..." -> hotbar slot=9; mine_target expect=minecraft:stone
+- `  165.4s` STEP #9 prims: hotbar slot=9; mine_target expect=minecraft:stone
+- `  165.4s` DIRECTIVE d-8e2d06ad6bee from commander:direct2: accepted (ok)
+- `  165.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `  165.4s` RUN direct.prims {"actions":[{"do":"hotbar","slot":9},{"do":"mine_target","expect":"minecraft:stone"}],"hazard_gate":true,"drop_limit"... (by arbiter)
+- `  169.2s` END direct.prims: succeeded core.ok (11 ticks)
+- `  169.2s` ACT #9 hotbar slot=9; mine_target expect=minecraft:stone -> OK | did not move; 0.5s IGT
+- `  179.1s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] gpt-6.1-sol 10.0s in 72.7k out 203, 1 img -> ok: Target the exposed water source and scoop it once verified. | look dpitch=9 ; hotbar slot=7
+- `  179.2s` DECIDE #10 gpt-6.1-sol 10.0s ~$0.000 ch1.10 saw "The ceiling lip was removed successfully. The ray now reaches stone at (-145,16,183), above the water column; health remains full." why "The obstruction is gone. Lower the aim slightly into the exposed cell beneath that stone and select the bucket; the next F3 fluid line should distinguish sou..." -> look dpitch=9 dyaw=0; hotbar slot=7
+- `  179.2s` STEP #10 prims: look dpitch=9 dyaw=0; hotbar slot=7
+- `  179.2s` DIRECTIVE d-b135e0b64e91 from commander:direct2: accepted (ok)
+- `  179.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  179.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":9.0},{"do":"hotbar","slot":7}],"hazard_gate":true,"drop_limit":3,"chunk_... (by arbiter)
+- `  180.7s` END direct.prims: succeeded core.ok (2 ticks)
+- `  180.7s` ACT #10 look dpitch=9 dyaw=0; hotbar slot=7 -> OK | did not move; facing -180/-62 -> -180/-52; 0.3s IGT
+- `  195.9s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] gpt-6.1-sol 15.2s in 76.3k out 322, 1 img -> ok: Trace the upper flow sideways to its source. | look dyaw=-23 dpitch=8
+- `  195.9s` DECIDE #11 gpt-6.1-sol 15.2s ~$0.000 ch1.11 saw "Exposed water at (-145,15,183) is flowing sideways, level 7. Its source is therefore adjacent rather than in this cell." why "The upper flow comes from the obsidian side. Turn left toward the cell above the column instead of trying to scoop flowing water. The next frame should ident..." -> look dyaw=-23 dpitch=8
+- `  195.9s` STEP #11 prims: look dyaw=-23 dpitch=8
+- `  195.9s` DIRECTIVE d-d76d64b30f84 from commander:direct2: accepted (ok)
+- `  195.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  196.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":-23.0,"dpitch":8.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- `  197.2s` END direct.prims: succeeded core.ok (0 ticks)
+- `  197.2s` ACT #11 look dyaw=-23 dpitch=8 -> OK | did not move; facing -180/-52 -> 158/-45; target stone -> obsidian; 0.0s IGT
+- `  210.8s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] gpt-6.1-sol 13.6s in 79.2k out 260, 1 img -> ok: Expose and collect the source above the obsidian column. | look dpitch=-10
+- `  210.8s` DECIDE #12 gpt-6.1-sol 13.6s ~$0.000 ch1.12 saw "The bucket is now visibly selected. Looking upstream reaches the top obsidian block at (-146,14,183), just below the suspected source." why "The last aim was below the upper cell. Raise it above the obsidian; if another stone lip blocks the source, identify that exact obstruction before removing i..." -> look dpitch=-10 dyaw=0
+- `  210.8s` STEP #12 prims: look dpitch=-10 dyaw=0
+- `  210.8s` DIRECTIVE d-84679c05d21e from commander:direct2: accepted (ok)
+- `  210.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  210.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-10.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- `  212.1s` END direct.prims: succeeded core.ok (0 ticks)
+- `  212.1s` ACT #12 look dpitch=-10 dyaw=0 -> OK | did not move; facing 158/-45 -> 158/-55; target obsidian -> stone; 0.0s IGT
+- `  222.0s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] gpt-6.1-sol 9.9s in 81.9k out 155, 1 img -> ok: Expose the upstream source, collect water, and inspect the frame. | hotbar slot=9 ; mine_target expect=minecraft:stone
+- `  222.0s` DECIDE #13 gpt-6.1-sol 9.9s ~$0.000 ch1.13 saw "A second stone lip at (-146,15,184) blocks the view above the obsidian. The neighboring lip is already removed; no lava is exposed." why "Remove this single identified obstruction while staying crouched. This should expose the upstream water cell without touching the obsidian frame or advancing..." -> hotbar slot=9; mine_target expect=minecraft:stone
+- `  222.0s` STEP #13 prims: hotbar slot=9; mine_target expect=minecraft:stone
+- `  222.0s` DIRECTIVE d-c2c5102d6086 from commander:direct2: accepted (ok)
+- `  222.0s` PICK [commander] direct.prims (ok, 2 ms)
+- `  222.0s` RUN direct.prims {"actions":[{"do":"hotbar","slot":9},{"do":"mine_target","expect":"minecraft:stone"}],"hazard_gate":true,"drop_limit"... (by arbiter)
+- `  226.3s` END direct.prims: succeeded core.ok (13 ticks)
+- `  226.3s` ACT #13 hotbar slot=9; mine_target expect=minecraft:stone -> OK | did not move; facing 158/-55 -> 131/-45; 0.4s IGT
+- `  244.1s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] gpt-6.1-sol 17.8s in 89.1k out 269, 1 img -> ok: Collect the upper water source, then inspect the drained portal site. | look dyaw=21 dpitch=-2 ; hotbar slot=7
+- `  244.2s` DECIDE #14 gpt-6.1-sol 17.8s ~$0.000 ch1.14 saw "The second lip is removed. Mining turned the camera toward its center; water is now exposed above the obsidian to the right of the crosshair." why "Re-aim into the exposed upper water cell, correcting for the mining action's camera turn. Verify its fluid type before scooping; no further mining or movemen..." -> look dyaw=21 dpitch=-2; hotbar slot=7
+- `  244.2s` STEP #14 prims: look dyaw=21 dpitch=-2; hotbar slot=7
+- `  244.2s` DIRECTIVE d-3cb7a3320084 from commander:direct2: accepted (ok)
+- `  244.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  244.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":21.0,"dpitch":-2.0},{"do":"hotbar","slot":7}],"hazard_gate":true,"drop_limit":3,"chun... (by arbiter)
+- `  245.8s` END direct.prims: succeeded core.ok (6 ticks)
+- `  245.8s` ACT #14 look dyaw=21 dpitch=-2; hotbar slot=7 -> OK | did not move; facing 131/-45 -> 152/-47; target stone -> obsidian; 0.0s IGT
+- `  257.7s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] gpt-6.1-sol 11.9s in 93.1k out 202, 1 img -> ok: Target and scoop the exposed source water. | look_at target=px:596/299 ; hotbar slot=7
+- `  257.7s` DECIDE #15 gpt-6.1-sol 11.9s ~$0.000 ch1.15 saw "Both ceiling lips are clear, and water is visible directly above the top obsidian. The crosshair still hits obsidian below it." why "Aim at the exposed water itself rather than the obsidian edge. This should finally identify the upstream cell; the bucket must be confirmed selected before i..." -> look_at target=px:596/299; hotbar slot=7
+- `  257.7s` STEP #15 prims: look_at target=px:596/299; hotbar slot=7
+- `  257.7s` DIRECTIVE d-0536c3851e7d from commander:direct2: accepted (ok)
+- `  257.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  257.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":132.98,"pitch":-59.3},{"do":"hotbar","slot":7}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- `  259.2s` END direct.prims: succeeded core.ok (6 ticks)
+- `  259.2s` ACT #15 look_at target=px:596/299; hotbar slot=7 -> OK | did not move; facing 152/-47 -> 133/-59; target obsidian -> stone; 0.1s IGT
+- `  282.6s` COMMANDER.DIRECT2 [next{actions of decision #15 done}] gpt-6.1-sol 23.4s in 100.3k out 512, 1 img -> ok: Collect the upstream source with one bucket use, then check the result. | look dyaw=19 dpitch=6 ; use ticks=1 ; wait_ticks ticks=20
+- `  282.6s` DECIDE #16 gpt-6.1-sol 23.4s ~$0.000 ch1.16 saw "Water has spread into the cleared lip at (-146,15,184), confirming flow from behind it. The empty bucket is selected; health and hunger remain full." why "The cleared front cell contains flowing water, which an empty bucket ignores while targeting a source behind it. Aim through that cell toward the water above..." -> look dyaw=19 dpitch=6; use ticks=1; wait_ticks ticks=20
+- `  282.6s` STEP #16 prims: look dyaw=19 dpitch=6; use ticks=1; wait_ticks ticks=20
+- `  282.6s` DIRECTIVE d-84a36310bb02 from commander:direct2: accepted (ok)
+- `  282.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  282.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":19.0,"dpitch":6.0},{"do":"use","ticks":1},{"do":"wait_ticks","ticks":20}],"hazard_gat... (by arbiter)
+- `  287.1s` END direct.prims: succeeded core.ok (13 ticks)
+- `  287.1s` ACT #16 look dyaw=19 dpitch=6; use ticks=1; wait_ticks ticks=20 -> OK | did not move; facing 133/-59 -> 152/-53; 0.6s IGT
+- `  307.7s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] gpt-6.1-sol 20.7s in 103.6k out 473, 1 img -> ok: Map the dry obsidian frame and floor, then complete and light the portal. | look dpitch=73 ; scan views=4 pitch=25
+- `  307.8s` DECIDE #17 gpt-6.1-sol 20.7s ~$0.000 ch1.17 saw "Source collection succeeded: slot 7 holds a water bucket, and the waterfall has receded. The obsidian column and surrounding stone are exposed." why "Now inspect the dry site and the reported drop before moving. A lower scan should reveal the frame base, safe floor and any visible lava; the stale no-progre..." -> look dpitch=73 dyaw=0 | scan views=4 pitch=25
+- `  307.8s` STEP #17 prims: look dpitch=73 dyaw=0
+- `  307.8s` DIRECTIVE d-8435f3324dbd from commander:direct2: accepted (ok)
+- `  307.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  307.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":73.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  308.8s` END direct.prims: succeeded core.ok (11 ticks)
+- `  308.8s` ACT #17 look dpitch=73 dyaw=0 -> OK | did not move; facing 152/-53 -> 152/20; target stone -> obsidian; 0.0s IGT
+- `  308.8s` STEP #17 v2: scan views=4 pitch=25
+- `  308.8s` DIRECTIVE d-577407e273bf from commander:direct2: accepted (ok)
+- `  308.8s` PICK [commander] direct.scan (ok, 1 ms)
+- `  308.8s` RUN direct.scan {"views":4,"pitch":25.0} (by arbiter)
+- `  310.0s` END direct.scan: succeeded core.ok (1 ticks)
+- `  310.0s` ACT #17 scan views=4 pitch=25 -> OK | did not move; 0.6s IGT
+- `  326.6s` COMMANDER.DIRECT2 [next{actions of decision #17 done}] gpt-6.1-sol 16.5s in 108.1k out 182, 2 img -> ok: Expose the floor and identify the portal base and lava supply. | look dpitch=35 ; wait_ticks ticks=40
+- `  326.6s` DECIDE #18 gpt-6.1-sol 16.5s ~$0.000 ch1.18 saw "Obsidian forms a vertical column at (-146,12–14,183). Residual flowing water still obscures the floor; no complete portal opening is visible." why "Only a little game time has passed since scooping. Let the remaining flow drain and inspect downward before approaching the reported drop or deciding where f..." -> look dpitch=35 dyaw=0; wait_ticks ticks=40
+- `  326.6s` STEP #18 prims: look dpitch=35 dyaw=0; wait_ticks ticks=40
+- `  326.6s` DIRECTIVE d-681d1e8c6d8c from commander:direct2: accepted (ok)
+- `  326.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  326.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":35.0},{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- `  331.4s` END direct.prims: succeeded core.ok (27 ticks)
+- `  331.4s` ACT #18 look dpitch=35 dyaw=0; wait_ticks ticks=40 -> OK | did not move; facing 152/20 -> 152/55; target obsidian -> stone; 1.3s IGT
+- `  351.1s` COMMANDER.DIRECT2 [next{actions of decision #18 done}] gpt-6.1-sol 19.6s in 110.9k out 387, 2 img -> ok: Inspect the whole frame, then ignite it if complete. | look_at target=bearing:180 ; look dpitch=-65 ; hotbar slot=2
+- `  351.1s` DECIDE #19 gpt-6.1-sol 19.6s ~$0.000 ch1.19 saw "Water has drained, exposing a solid stone approach and an obsidian base extending right from the column. No lava is visible on the approach." why "The base suggests more of the frame lies to the right. Face north squarely and lower the held bucket out of the way by selecting a tool; the next view should..." -> look_at target=bearing:180; look dpitch=-65 dyaw=0; hotbar slot=2
+- `  351.1s` STEP #19 prims: look_at target=bearing:180; look dpitch=-65 dyaw=0; hotbar slot=2
+- `  351.1s` DIRECTIVE d-5947da6fe8d4 from commander:direct2: accepted (ok)
+- `  351.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  351.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"look","dyaw":0.0,"dpitch":-65.0},{"do":"hotbar","slot":2}],"hazard_... (by arbiter)
+- `  353.7s` END direct.prims: succeeded core.ok (6 ticks)
+- `  353.7s` ACT #19 look_at target=bearing:180; look dpitch=-65 dyaw=0; hotbar slot=2 -> OK | did not move; facing 152/55 -> 180/-10; target stone -> cobblestone; 0.8s IGT
+- `  380.0s` COMMANDER.DIRECT2 [next{actions of decision #19 done}] gpt-6.1-sol 26.3s in 113.8k out 500, 2 img -> ok: Find a visible lava access and map the unfinished frame before casting the remaining blocks. | scan views=8 pitch=45
+- `  380.0s` DECIDE #20 gpt-6.1-sol 26.3s ~$0.000 ch1.20 saw "The dry site shows an incomplete L-shaped frame: a left obsidian column and base, with stone behind the opening. The opposite column and top are not visible." why "Ignition is premature. Change from source inspection to finding the visible lava supply and remaining frame positions. A downward eight-way scan can reveal f..." -> scan views=8 pitch=45
+- `  380.0s` STEP #20 v2: scan views=8 pitch=45
+- `  380.0s` DIRECTIVE d-070aadad72ae from commander:direct2: accepted (ok)
+- `  380.0s` PICK [commander] direct.scan (ok, 0 ms)
+- `  380.0s` RUN direct.scan {"views":8,"pitch":45.0} (by arbiter)
+- `  381.7s` END direct.scan: succeeded core.ok (3 ticks)
+- `  381.7s` ACT #20 scan views=8 pitch=45 -> OK | did not move; 0.1s IGT
+- `  400.8s` COMMANDER.DIRECT2 [next{actions of decision #20 done}] gpt-6.1-sol 19.0s in 119.9k out 211, 3 img -> ok: Look into the southern passage, then follow it only after checking its floor. | look_at target=bearing:0 ; look dpitch=25
+- `  400.8s` DECIDE #21 gpt-6.1-sol 19.0s ~$0.000 ch1.21 saw "The floor scan shows solid footing around the frame and a narrow opening south of the workspace. Lava remains unseen; the frame still lacks its right side an..." why "Inspect the existing southern opening rather than excavating toward lava sounds. This changes the approach from repeated frame inspection to finding an acces..." -> look_at target=bearing:0; look dpitch=25 dyaw=0
+- `  400.8s` STEP #21 prims: look_at target=bearing:0; look dpitch=25 dyaw=0
+- `  400.8s` DIRECTIVE d-dcdde0f45ff0 from commander:direct2: accepted (ok)
+- `  400.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  400.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":0.0},{"do":"look","dyaw":0.0,"dpitch":25.0}],"hazard_gate":true,"drop_limit":3,"ch... (by arbiter)
+- `  402.9s` END direct.prims: succeeded core.ok (0 ticks)
+- `  402.9s` ACT #21 look_at target=bearing:0; look dpitch=25 dyaw=0 -> OK | did not move; facing 180/-10 -> 0/15; target cobblestone -> stone; 0.0s IGT
+- `  418.2s` COMMANDER.DIRECT2 [next{actions of decision #21 done}] gpt-6.1-sol 15.3s in 122.8k out 313, 2 img -> ok: Inspect the existing passage for lava access or a route out. | move keys=right ticks=15 ; move keys=forward ticks=15
+- `  418.2s` DECIDE #22 gpt-6.1-sol 15.3s ~$0.000 ch1.22 saw "A narrow passage opens to the right of the southern stone wall. Its entrance has a visible solid granite-and-stone floor; no mobs or lava are visible." why "Stay crouched while shifting west into line with the passage, then approach its entrance briefly. The next frame should show the corridor beyond the wall wit..." -> move keys=right ticks=15; move keys=forward ticks=15
+- `  418.2s` STEP #22 prims: move keys=right ticks=15; move keys=forward ticks=15
+- `  418.2s` DIRECTIVE d-db6949e5015c from commander:direct2: accepted (ok)
+- `  418.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  418.2s` RUN direct.prims {"actions":[{"do":"move","keys":["right"],"ticks":15},{"do":"move","keys":["forward"],"ticks":15}],"hazard_gate":true... (by arbiter)
+- `  421.4s` END direct.prims: succeeded core.ok (34 ticks)
+- `  421.4s` ACT #22 move keys=right ticks=15; move keys=forward ticks=15 -> OK | moved 1.3b (dy +0.0) to -145.4 12.0 186.3; target stone -> dirt; 1.5s IGT
+- `  436.7s` COMMANDER.DIRECT2 [next{actions of decision #22 done}] gpt-6.1-sol 15.3s in 125.7k out 277, 2 img -> ok: Check the corridor's existing turns for access to the lava supply. | move keys=forward ticks=25 ; scan views=4 pitch=15
+- `  436.7s` DECIDE #23 gpt-6.1-sol 15.3s ~$0.000 ch1.23 saw "Aligned with a short southern corridor at (-145.4,12,186.3). Its floor is solid, with dirt at the far end; lava is audible ahead but unseen." why "Follow only the already visible corridor and inspect its sides near the end. Do not mine the dirt toward the lava sound. A closer scan may reveal an existing..." -> move keys=forward ticks=25 | scan views=4 pitch=15
+- `  436.7s` STEP #23 prims: move keys=forward ticks=25
+- `  436.7s` DIRECTIVE d-ffa1826aa164 from commander:direct2: accepted (ok)
+- `  436.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  436.7s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":25}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  438.5s` END direct.prims: succeeded core.ok (29 ticks)
+- `  438.5s` ACT #23 move keys=forward ticks=25 -> OK | moved 1.6b (dy +0.0) to -145.4 12.0 188.0; 1.7s IGT
+- `  438.5s` STEP #23 v2: scan views=4 pitch=15
+- `  438.5s` DIRECTIVE d-252c85513ed0 from commander:direct2: accepted (ok)
+- `  438.5s` PICK [commander] direct.scan (ok, 1 ms)
+- `  438.5s` RUN direct.scan {"views":4,"pitch":15.0} (by arbiter)
+- `  439.9s` END direct.scan: succeeded core.ok (7 ticks)
+- `  439.9s` ACT #23 scan views=4 pitch=15 -> OK | did not move; target dirt -> stone; 0.3s IGT
+- `  467.6s` COMMANDER.DIRECT2 [next{actions of decision #23 done}] gpt-6.1-sol 27.7s in 130.1k out 545, 2 img -> ok: Find an open cave or visible lava east of the workspace, then return to finish the frame. | look_at target=bearing:-90 ; tunnel n=8
+- `  467.6s` DECIDE #24 gpt-6.1-sol 27.7s ~$0.000 ch1.24 saw "The southern corridor is a dead end with solid walls. Lava is audible south, but there is no visible access or existing turn." why "Stop following the blocked corridor. Search east at the existing safe height with the guarded tunnel action, perpendicular to the lava sound. It checks each ..." -> look_at target=bearing:-90; tunnel n=8
+- `  467.6s` STEP #24 prims: look_at target=bearing:-90; tunnel n=8
+- `  467.6s` DIRECTIVE d-f345f176d670 from commander:direct2: accepted (ok)
+- `  467.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  467.6s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"tunnel","n":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"s... (by arbiter)
+- `  511.7s` ALARM alarm.lava_in_view -> pause: lava at 1.4 blocks (margin 2)
+- `  511.7s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 1.4 blocks (margin 2)
+- `  540.5s` ALARM alarm.lava_in_view -> pause: lava at 1.6 blocks (margin 2)
+- `  564.0s` END direct.prims: failed motor.blocked (499 ticks)
+- `  564.0s` MAP blocked noted near (-138, 189) from motor.blocked
+- `  564.0s` ACT #24 look_at target=bearing:-90; tunnel n=8 -> FAILED (motor.blocked) ["tunnel n=8 -> motor.blocked (tunnel east: stopped after ~7 of 8 blocks, 1 floor hole filled, now at -138.2 11.0 188.7: no progress at -138.2,11.0,188.7); done before: look_abs yaw=-90"] | moved 7.3b (dy -1.0) to -138.2 11.0 188.7; facing 0/15 -> 164/30; target stone -> cobblestone; 25.2s IGT
+- `  581.8s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:-90; tunnel n=8 -> FAILED (motor.blocked)}] gpt-6.1-sol 17.8s in 133.9k out 313, 2 img -> ok: Reach breathable air, then inspect the flooded lava site from stable footing. | look dpitch=-65 ; sneak on=false ; move keys=jump ticks=20
+- `  581.8s` DECIDE #25 gpt-6.1-sol 17.8s ~$0.000 ch1.25 saw "The tunnel reached a flooded obsidian area and stopped blocked at Y11. Air is down to 8; health is full. A lava sighting was reported nearby." why "Air takes priority over further exploration. Rise vertically in the water without moving toward the lava or blocked passage; the next frame should show recov..." -> look dpitch=-65 dyaw=0; sneak on=False; move keys=jump ticks=20
+- `  581.8s` STEP #25 prims: look dpitch=-65 dyaw=0; sneak on=False; move keys=jump ticks=20
+- `  581.8s` DIRECTIVE d-dc2b04c67e52 from commander:direct2: accepted (ok)
+- `  581.8s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 1.6 blocks (margin 2)
+- `  581.8s` PICK [commander] direct.prims (ok, 45 ms)
+- `  581.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-65.0},{"do":"sneak","on":false},{"do":"move","keys":["jump"],"ticks":20... (by arbiter)
+- `  584.1s` END direct.prims: succeeded core.ok (4 ticks)
+- `  584.1s` ACT #25 look dpitch=-65 dyaw=0; sneak on=False; move keys=jump ticks=20 -> OK | moved 0.3b (dy +2.0) to -138.0 13.0 188.9; facing 164/30 -> 164/-35; target cobblestone -> stone; 0.5s IGT
+- `  597.6s` COMMANDER.DIRECT2 [next{actions of decision #25 done}] gpt-6.1-sol 13.4s in 137.0k out 220, 2 img -> ok: Identify a dry ledge and visible lava supply in the ravine. | scan views=8 pitch=40
+- `  597.6s` DECIDE #26 gpt-6.1-sol 13.4s ~$0.000 ch1.26 saw "Swimming upward raised the player to Y13 and restored air to 10. An open ravine is visible above; nearby lava is still reported west of the player." why "Air is recovered, but the footing and lava edge need inspection. Scan downward from this raised position before any horizontal movement; this acts on the lav..." -> scan views=8 pitch=40
+- `  597.6s` STEP #26 v2: scan views=8 pitch=40
+- `  597.6s` DIRECTIVE d-b587c129807b from commander:direct2: accepted (ok)
+- `  597.6s` PICK [commander] direct.scan (ok, 1 ms)
+- `  597.6s` RUN direct.scan {"views":8,"pitch":40.0} (by arbiter)
+- `  599.5s` END direct.scan: succeeded core.ok (11 ticks)
+- `  599.5s` ACT #26 scan views=8 pitch=40 -> OK | did not move; 0.9s IGT
+- `  623.9s` COMMANDER.DIRECT2 [next{actions of decision #26 done}] gpt-6.1-sol 24.4s in 144.1k out 498, 3 img -> ok: Get onto the cobblestone footing, then inspect a safe lava-source target. | move keys=forward,jump ticks=10 ; sneak on=true ; look dpitch=65
+- `  623.9s` DECIDE #27 gpt-6.1-sol 24.4s ~$0.000 ch1.27 saw "The scan reveals a ravine with cobblestone walkways, a crafting table east, and exposed lava south. A placed cobblestone block lies immediately north beneath..." why "Move north onto the visible block, away from the southern lava. Keep jumping through the water, then crouch to secure the landing. The next frame should show..." -> move keys=forward,jump ticks=10; sneak on=True; look dpitch=65 dyaw=0
+- `  623.9s` STEP #27 prims: move keys=forward,jump ticks=10; sneak on=True; look dpitch=65 dyaw=0
+- `  623.9s` DIRECTIVE d-4c9b6271dca2 from commander:direct2: accepted (ok)
+- `  624.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `  624.0s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","jump"],"ticks":10},{"do":"sneak","on":true},{"do":"look","dyaw":0.0,"dpit... (by arbiter)
+- `  626.6s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  627.2s` END direct.prims: succeeded core.ok (3 ticks)
+- `  627.2s` ACT #27 move keys=forward,jump ticks=10; sneak on=True; look dpitch=65 dyaw=0 -> OK ["DROP AHEAD: ground you can step onto runs about 2 blocks ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 0 of 10 ticks; look at it before moving on"] | moved 0.2b (dy -0.8) to -138.0 12.0 189.1; facing 164/-35 -> 164/75; target stone -> obsidian; 0.1s IGT
+- `  682.5s` COMMANDER.DIRECT2 [next{actions of decision #27 done}] gpt-6.1-sol 55.3s in 147.6k out 1.6k, 2 img -> ok: Inspect the southern lava pool from the walkway, collect a source safely, then finish the partial po | look_at target=bearing:0 ; look dpitch=-40 ; hotbar slot=4
+- `  682.5s` SUMMARY chapter 1: Goal remains beat dragon safely. This chapter began already equipped underground despite fresh-start GOAL/TREE text; ignore obsolete logs advice in favor of actual scene. Health20 food20 throughout, worn gold boots/iron leggings and shield offhand. Hotbar: 1 bed (visually), 2 stone axe, 3 iron pickaxe, 4 empty bucket, 5 flint&steel, 6 cobble63, 7 WATER BUCKET, 8 bread14, 9 stone pick. Inventory counts remain unknown because reread fields=inventory,vitals and fields=inventory both FAILED verify:fields_ok. Do not keep retrying unchanged. Opening inventory works visually: beds,
+- `  682.5s` DECIDE #28 gpt-6.1-sol 55.3s ~$0.000 ch1.28 saw "The forward move was stopped before running. The player settled at Y12 beside a visible cobblestone walkway; crouch is on. Water and obsidian are below, whil..." why "Do not retry the blocked movement. Inspect south toward the lava seen in the scan while remaining crouched on the current footing. Prepare the empty bucket, ..." -> look_at target=bearing:0; look dpitch=-40 dyaw=0; hotbar slot=4
+- `  682.5s` STEP #28 prims: look_at target=bearing:0; look dpitch=-40 dyaw=0; hotbar slot=4
+- `  682.5s` DIRECTIVE d-7c906a0d1cca from commander:direct2: accepted (ok)
+- `  682.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  682.5s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":0.0},{"do":"look","dyaw":0.0,"dpitch":-40.0},{"do":"hotbar","slot":4}],"hazard_gat... (by arbiter)
+- `  685.1s` END direct.prims: succeeded core.ok (6 ticks)
+- `  685.1s` ACT #28 look_at target=bearing:0; look dpitch=-40 dyaw=0; hotbar slot=4 -> OK | did not move; facing 164/75 -> -0/35; target obsidian -> diorite; 0.0s IGT
+- `  685.1s` SESSION chapter 1 closed: 28 steps / 149197 tokens
+- `  685.1s` SESSION chapter 2 opened (SEED)
+- `  701.5s` COMMANDER.DIRECT2 [next{actions of decision #28 done}] gpt-6.1-sol 16.4s in 40.6k out 450, 8 img -> ok: Verify a reachable lava source, scoop once, then return to finish the portal. | hotbar slot=4 ; look_at target=px:1167/302 ; wait_ticks ticks=1
+- `  701.5s` DECIDE #29 gpt-6.1-sol 16.4s ~$0.000 ch2.1 saw "Full health and food; standing at Y12 beside water and cobblestone. Exposed lava is visible to the right, but the crosshair currently names diorite and flowi..." why "Act on the lava warning by staying still and crouched. Aim into the visible pool and confirm its fluid coordinates before scooping; the bucket selection also..." -> hotbar slot=4; look_at target=px:1167/302; wait_ticks ticks=1
+- `  701.6s` STEP #29 prims: hotbar slot=4; look_at target=px:1167/302; wait_ticks ticks=1
+- `  701.6s` DIRECTIVE d-1b60423169f7 from commander:direct2: accepted (ok)
+- `  701.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  701.6s` RUN direct.prims {"actions":[{"do":"hotbar","slot":4},{"do":"look_abs","yaw":65.41,"pitch":9.44},{"do":"wait_ticks","ticks":1}],"hazar... (by arbiter)
+- `  703.7s` END direct.prims: succeeded core.ok (3 ticks)
+- `  703.7s` ACT #29 hotbar slot=4; look_at target=px:1167/302; wait_ticks ticks=1 -> OK | did not move; facing -0/35 -> 66/10; target diorite -> stone; 0.1s IGT
+- `  715.8s` COMMANDER.DIRECT2 [next{actions of decision #29 done}] gpt-6.1-sol 12.0s in 45.2k out 300, 2 img -> ok: Identify whether the nearby lava contains a reachable source. | look_at target=px:548/419
+- `  715.8s` DECIDE #30 gpt-6.1-sol 12.0s ~$0.000 ch2.2 saw "The empty bucket is now confirmed held. A cobblestone walkway separates us from lava fed by a tall lavafall; the crosshair points at distant stone." why "The lava warning warrants remaining crouched on the walkway. Inspect the nearest visible lava surface before any movement or bucket use; it may be flowing la..." -> look_at target=px:548/419
+- `  715.8s` STEP #30 prims: look_at target=px:548/419
+- `  715.8s` DIRECTIVE d-adde854f63cd from commander:direct2: accepted (ok)
+- `  715.8s` PICK [commander] direct.prims (ok, 3 ms)
+- `  715.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":44.44,"pitch":21.3}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode... (by arbiter)
+- `  717.0s` END direct.prims: succeeded core.ok (0 ticks)
+- `  717.0s` ACT #30 look_at target=px:548/419 -> OK | did not move; facing 66/10 -> 44/21; 0.0s IGT
+- `  740.1s` COMMANDER.DIRECT2 [next{actions of decision #30 done}] gpt-6.1-sol 23.1s in 52.5k out 504, 1 img -> ok: Approach the source along the cobblestone walkway, staying above and beside the lava. | look_at target=px:800/430 ; move keys=forward ticks=20
+- `  740.1s` DECIDE #31 gpt-6.1-sol 23.1s ~$0.000 ch2.3 saw "F3 identifies a lava source at (-143,10,193), currently beyond bucket reach. A broad cobblestone walkway runs toward it on the right; health remains full." why "The source is real, but using the bucket here would miss. Follow only the visible cobblestone while crouched for a short approach, then check position and th..." -> look_at target=px:800/430; move keys=forward ticks=20
+- `  740.1s` STEP #31 prims: look_at target=px:800/430; move keys=forward ticks=20
+- `  740.1s` DIRECTIVE d-cec182c8c338 from commander:direct2: accepted (ok)
+- `  740.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  740.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":81.88,"pitch":30.75},{"do":"move","keys":["forward"],"ticks":20}],"hazard_gate":tr... (by arbiter)
+- `  743.0s` END direct.prims: succeeded core.ok (20 ticks)
+- `  743.0s` ACT #31 look_at target=px:800/430; move keys=forward ticks=20 -> OK | moved 1.2b (dy +0.0) to -139.2 12.0 189.6; facing 44/21 -> 82/31; target stone -> cobblestone; 0.7s IGT

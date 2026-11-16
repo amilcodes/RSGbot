@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), behind (F3 yaw -180): Front shows village buildings and a stone tower on the right horizon. Right and behind show several wood-and-cobblestone houses with roofs. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld -284 11..13 -99..-98; Nether -21..-20 33..35 2\n\nRESTORED SAVE: you died after this point and the world was put back to a save from just before it. What you lived through in the lost timeline: tunnels west and south into this landmass (x 22-34, z 42-47, Y 39) each met lava pockets; you later went down to the soul-sand slope near (20,44,65) and bridged east at Y44 out over the lava sea. 23 blocks out (about 49,44,65) a ghast was heard, the bridge stopped, and while you walked back a fireball knocked you off into the lava: dead, the whole kit lost. That is the fourth death on this instance from a long bridge over a Nether lava sea. Do not cross this lava sea on a bridge: find a way that keeps netherrack under or around you (a tunnel at another height, the shore, or another direction).\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: -262 70 -230 > -278 69 -232 > -295 70 -236 > -308 68 -226 > -288 67 -230 > -278 56 -224 > -278 56 -207 > -278 64 -174 > -296 39 -165 > -292 27 -155 > -292 15 -143 > -292 12 -127 > -292 12 -111 > -280 12 -100 > -286 12 -115 > -282 12 -98 > -287 17 -114 > -294 42 -131 > -295 31 -118 > -286 17 -113 > -282 12 -100\nNether: -20 33 2 > -3 35 1 > 13 36 2 > 30 37 2 > 36 37 16 > 52 37 20 > 38 37 28 > 35 39 42\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#728 saw: A soul-sand block (35,36,32) is just ahead at head level on the right, and the ground falls toward the lava sea on the left. Beyond is uneven soul-sand terra... | why: I'll step up onto the block ahead and continue south along the higher ground beside the cliff, staying crouched so I can't fall. That's a short unchecked mov...\n#729 saw: The jump didn't move me. I'm at (35.96,35.9,31.7) with a soul-sand wall right ahead (35,36,32), apparently more than 1 high, and the lava sea down-left. | why: I'll cut through instead of climbing: mine the soul sand ahead at head level (F3 names it, 35,36,32). That opens the way south at this level. Next frame: tha...\n#730 saw: The soul-sand block broke. The ground south is still lumpy soul-sand slope, with the lava sea down to the left; the map flags lava near (36,32), probably the... | why: Step-by-step hand digging across lumpy soul sand is slow. A cobble pillar gives a clean edge in every direction and lifts me over the lumps. I'll pillar 3 (f...\n#731 saw: I'm on top of my cobble pillar, feet at (36,39,31.7), crouched. The lumpy soul sand is below me, and the lava sea lies to the NE/E in the frame. The 'lava 0.... | why: The pillar top gives a clean edge, so I can bridge south at y38, clear of the slope lumps and 7 above the sea. The action checks each block. Next frame: the ...\n#732 saw: The bridge placed 3 blocks south (I'm at 36,39,34.4) and stopped because a ghast cried to the S/W. I haven't been hit, health is 20, and the bridge here is s... | why: A cry isn't a shot. Under this part of the bridge is soul sand about 3 below, so a knock-off would not be lethal, though lava lies to the east. Turning back ...\n#733 saw: I'm 8 blocks out on the bridge at (36,39,42.4), now over the lava sea (8 blocks down), and the ghast keeps crying to the S/W. No damage yet. A grey stone-lik... | why: Standing over lava with a ghast around is the deadly case. The quickest cover may be the solid wall right beside me to the west: if it's stone or netherrack,...\n#734 saw: West of the bridge is solid land: a gravel column (33-34, 39-40, 42) set in netherrack, rising above me. So there is a landmass right beside the bridge, at m... | why: Cover is right here. I'll tunnel west into this landmass (feet Y39, well above the Y35 limit). The tunnel re-mines falling gravel and checks for lava. Once i...\n#735 saw: The tunnel mined the gravel and stopped: the cell west of me (34,39,42) has no floor. Below it is a pocket with netherrack at y36 and lava further down-left.... | why: I need a floor block at (34,38,42) to step into the landmass. I'll crouch first for safety, then bridge 1 block west with cobble; it places against the edge ...\n\nPINNED NOTES: PORTAL (overworld): obsidian frame plane x=-284, opening z -99..-98, y11-13, entered west from the tunnel x=-283 (feet Y11). RESPAWN: white bed at (-283,11,-99)(foot)/-100(head), set. NETHER PORTAL: blocks (-20..-21,33..,2), axis x, soul sand valley on the lava-sea edge; cobble pad (-20..-18,32,1). Path out: east along z~1.4 up soul-soil steps to (-1,36,1), tunnel/bridge east along z=1 to the mouth (30,37,1), SE to (36.7,37,6.7), tunnel south along x=36 to z 21, then a tunnel east along z=20 (sealed with cobble at x 54; magma/lava east of x 55 and at (53,23)). Now tunnelling south from (46,37,20). pie_scan nothing at the portal, (29,37,1), (53,37,20). Head SE. Kit: 2 stone picks, crafting table, iron pick in main, 4 sticks, 2 planks.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: Nether exploration. Travel SE from the arrival portal in cover (tunnels), pie_scan every ~100 blocks, and find a fortress (blaze rods 7+), a bastion (gold/pearls; need gold boots first) or a warped forest (endermen, pearls). STATUS (IGT ~401s, world time ~15670 night, irrelevant in the Nether): health 20, food 20. In a 1x2 netherrack tunnel going south along x=36 at feet Y37, standing at (36.5,37,17.6), facing south. A CRAFTING TABLE is placed on the floor at (36,37,18), right in front of me, and its screen was OPEN at chapter end. I was crafting a spare stone pickaxe: grid 1-3 hold cobblestone, sticks were picked up from slot 45 and one put into grid 5; still to do: right-click a stick into grid 8, return the sticks to slot 45, shift-click slot 0 (takes the pickaxe), close the screen. Then mine the table back (mine_target with the table targeted; the axe is fine) and carry it. KIT: cobblestone ~436 (hotbar 1 ~49), soul_sand 7 (2), bread 11 (3), water_bucket (4, useless here), stone axe (5), empty bucket (6), stone pickaxe NEW (7), flint_and_steel (8), sticks (9: about 4 after crafting); in main: iron_pickaxe (keep for gold blocks), wooden_pickaxe, oak planks 2, coal 7, netherrack 45, soul_soil 11, gravel 9, junk (granite 44, diorite 41, dirt 34, andesite 10), sand 3. Table screen slot ids: grid 1-9, main 10-36, hotbar 37-45. No shield, no gold armour, no boat. OVERWORLD: the portal is a bucket-cast obsidian frame in the plane x=-284, opening z -99..-98, y11-13, underground in a desert, entered from the N-S tunnel x=-283 (feet Y11). The respawn bed at (-283,11,-99/-100) is SET. NETHER PORTAL at (-20..-21,33..35,2), axis x, on the lava-sea edge; cobble pad (-20..-18,32,1). ROUTE BACK: north up my tunnel along x=36 to (36.7,37,6.7), NW across the open slope to the tunnel mouth (30,37,1), west through the tunnel/bridge along z=1 (y36-37; cobble bridge blocks at (15..17,36,1) and a pillar block at (14,36,1)) to (-1,36,1), then down the soul-soil steps west along z~1.4 to the cobble pad and south into the portal. pie_scan results: nothing within ~128 at the portal or at (29,37,1). Region logic: region 0 (x 0-432, z 0-432) has its structure start within x/z 0-368; the unscanned part is SE, so I'm heading SE (tunnel south and east legs alternately). The next pie_scan is due around (90-110, ?, 60-90), from inside a tunnel. Code hints (low reliability) keep listing a fortress, warped forest, basalt deltas and a bastion at shifting bearings; ignore them except as weak hints. LESSONS / QUIRKS: The tunnel action refuses when feet Y \u2264 35 (within 3 of the lava sea at 32): pillar 1 first. Soul sand (top at y+0.875) confuses the tunnel's floor checks (no_progress / no_support): step onto a full block (forward+jump) and retry. The tunnel stops at holes deeper than 1 (no_support): bridge n=2-3 over them with cobble (the bridge stops when a ghast cries; in a narrow ravine that's harmless, just retry). Stairs failed 4/4 on soul soil: avoid. The forward-move guard misreads distant lava; sideways moves are not checked. mine_target aimed slightly down can take the block under the feet. A stone pickaxe lasts ~60 tunnel blocks: craft spares at the table (3 cobble + 2 sticks; 2 planks give 4 sticks). Quartz ore stopped the tunnel at (36,37,20) when the pickaxe broke; mine it with the new pickaxe or tunnel east instead. Skeletons rattle nearby (soul sand valley); ghasts cry often: stay in tunnels, never pie_scan on a ledge or bridge. NEXT: (1) Finish the spare pickaxe and close the screen; mine the crafting table back. (2) Tunnel south 16, then east 16, alternating toward SE (~x 100, z 80), keeping feet at Y37+. (3) pie_scan inside the tunnel after ~80-100 blocks; if something is listed, directions=8, then a second reading 30-40 blocks to the side to triangulate. (4) A fortress: approach from below, fight blazes from a pocket/shelter. A bastion: gold boots first (no gold yet). AVOID: open ground with ghasts in view; standing still near the lava sea; beds in the Nether; long forward moves near lava."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

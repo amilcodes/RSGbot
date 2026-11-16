@@ -1,0 +1,33 @@
+# END_one_cycle attempt 20261107-133858-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one cycle (beds at its first perch); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.9s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   14.9s` **MILESTONE** ow.bucket (overworld_kit)
+- `   14.9s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   14.9s` **MILESTONE** ow.shield (overworld_kit)
+- `   14.9s` **MILESTONE** ow.bed (overworld_kit)
+- `   14.9s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   14.9s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   14.9s` **MILESTONE** end.arrived (end_arrival)
+- `   16.0s` SESSION chapter 1 opened in 0.7s
+- `   24.5s` COMMANDER.DIRECT2 [start] claude-opus-5-5 8.4s in 33.2k out 822, 1 img -> ok: Stairs up south to surface, then walk SW to z 12-15, west along z ~13 to fountain, goto_cell 4,2, be | hotbar slot=7 ; look_at target=bearing:0 ; stairs dy=10
+- `   24.5s` DECIDE #1 claude-opus-5-5 8.4s ~$0.080 ch1.1 saw "On the obsidian platform at 100.5,49,0.5 enclosed in end stone (walls all round, dark). Full health/food. Dragon bar visible. Pumpkin on. Beds hotbar 2,4,5,8." why "Platform is buried: per plan go straight up to surface by stairs, never tunnel. Facing south also moves me off the z=0 tower line toward z 12-15. Expect feet..." -> hotbar slot=7; look_at target=bearing:0; stairs dy=10
+- `   24.5s` STEP #1 prims: hotbar slot=7; look_at target=bearing:0; stairs dy=10
+- `   24.5s` DIRECTIVE d-2888964718ee from commander:direct2: accepted (ok)
+- `   24.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `   24.5s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"look_abs","yaw":0.0},{"do":"stairs","dy":10}],"hazard_gate":true,"drop_li... (by arbiter)
+- `  165.3s` END direct.prims: failed motor.no_support (870 ticks)
+- `  165.3s` MAP blocked noted near (100, 16) from motor.no_support
+- `  165.3s` ACT #1 hotbar slot=7; look_at target=bearing:0; stairs dy=10 -> FAILED (motor.no_support) ["stairs dy=10 -> motor.no_support (stairs south: stopped at +9 of +10 blocks, now at 100.5 58.0 16.4 (43 s): no step and no floor at BlockPos(x=100, y=58, z=17)); done before: hotbar slot=7, look_abs yaw=0"] | moved 15.9b (dy +9.0) to 100.5 58.0 16.4; facing 90/0 -> 0/55; 43.9s IGT
+- `  169.5s` COMMANDER.DIRECT2 [action_failed{hotbar slot=7; look_at target=bearing:0; stairs dy=10 -> FAILED (motor.no_support)}] claude-opus-5-5 4.1s in 37.1k out 370, 2 img -> ok: Scan, then walk west along z ~14 in short moves toward the fountain. | scan views=4 pitch=10
+- `  169.5s` DECIDE #2 claude-opus-5-5 4.1s ~$0.045 ch1.2 saw "Out on the surface at 100.5,58,16.4; end stone slopes down south ahead, void to the left (east). Full health." why "Now at z 16, off the tower line. Scan 4 views slightly down to see the way west toward the fountain before walking near the edge." -> scan views=4 pitch=10
+- `  169.5s` STEP #2 v2: scan views=4 pitch=10
+- `  169.5s` DIRECTIVE d-11b2edc18629 from commander:direct2: accepted (ok)
+- `  169.7s` PICK [commander] direct.scan (ok, 147 ms)
+- `  169.7s` RUN direct.scan {"views":4,"pitch":10.0} (by arbiter)
+- `  171.1s` END direct.scan: succeeded core.ok (7 ticks)
+- `  171.1s` ACT #2 scan views=4 pitch=10 -> OK | did not move; 0.6s IGT

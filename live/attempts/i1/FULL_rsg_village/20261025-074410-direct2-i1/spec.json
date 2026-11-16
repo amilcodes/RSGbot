@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90): Front shows distant village houses with peaked roofs. Right shows wooden village houses with roofs at the far left, beside the trees. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#53 saw: HEALTH 2. The zombie (maybe with help) caught me as I sprinted into a wall. I'm at -104.7 18 308.7, facing a stone wall to the south. The zombie is behind-le... | why: Running failed and fighting is impossible. A zombie's melee reach is about 1.4 blocks in 3D from my feet, so standing 2 blocks up puts me out of its reach. P...\n#54 saw: HEALTH 1. The zombie is right on top of me (green body filling the lower view, toward the south), which is why the pillar couldn't place. A skeleton and a sp... | why: This is the last chance. A punch knocks the zombie back about 1 block. Then I turn and sprint north away from it. Next frame: health still 1+, zombie behind.\n#55 saw: I died: \\\"slain by Zombie\\\" at -104.7 18 308.7. Two zombies were around me (two bodies in view). The only loss is 2 dirt. The world spawn and respawn point is ... | why: Nothing of value was lost. I need to respawn, and I have no click-at-pixel action for the death screen, so I'll wait briefly and see whether the harness resp...\n#56 saw: Death confirmed. The frame is stale (13 s old, still showing the zombies). The inventory is empty (the 2 dirt dropped at the death point). | why: Reflecting: I died by punch-fighting two zombies in a dark cave with no weapon. Next life: no fights; carry blocks and wall in early. I'll wait briefly so th...\n#57 saw: Respawned at -92.5 11 311.5 with health 20 and food 20, standing in a falling water column (air bubbles showing). Lava is about 3 blocks west. A minecart sou... | why: Get out of the water first, east toward my original start spot (-91 311.7), away from the lava to the west. Then look up the water column: falling water come...\n\nPINNED NOTES: Start/world spawn -92.5 11 311.5 (Y 11, cave), in a falling water column; lit nether portal beside it (obsidian -92 12 310). Lava around -88..-84 z310, -95/-97 312, -93 315. Infested stone at -100 19 313, -101 20 313, -107 18 303: don't break. Probable MINESHAFT (planks) NE of -103 19 301 (minecart sounds near spawn too). Gravel at -98 20 300. DIED to 2 zombies at -105 18 309 (passage x -100..-105, z 300-310): avoid there without a weapon. Lesson: no punch-fights; wall in or retreat early.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (for my successor). SUB-GOAL: get out of the cave to the surface and collect wood (5-7 logs) -> crafting table -> wooden pickaxe -> stone tools. Inventory EMPTY after a death. Health 20, food 20. Day time ~22625 (dawn; day proper from ~23500/0). WORLD: I spawn underground in a mountains-biome cave at Y 11: world spawn/respawn ~ -92.5 11 311.5, which is inside a falling water column (step out east). A LIT NETHER PORTAL stands right beside spawn (obsidian at -92 12 310): useful later as the Nether entry, so note it. Lava: along the north of the spawn room (-88..-84, z 310-311), plus -95/-97 312-313 and -93 315 (Y 11-17). Iron ore at -88 12 310 and near -97 18 314. Infested stone (silverfish; never break): -100 19 313, -101 20 313, -107 18 303. Gravel at -98 20 300. Wooden blocks (probably a MINESHAFT: planks/beams, a crafting-table-like block) seen NE/N of -103 19 301 in a lit corridor around -100..-104, Y 20-24, z ~297-300. Minecart sounds near spawn too. Planks can be broken by hand quickly and give wood without trees. ROUTE KNOWLEDGE: from spawn I climbed WSW: -92.8 16 315.7 -> step at -95 16 315 -> -97.7 18-19 314 (ceiling low; jumps fail where the block over the head is solid, so strafe to a cell with headroom) -> -98 20 313 -> -100 21 313 -> a pit at about -102 20 313 (I fell into it to -103 18 311) -> a lower passage running north from -103 18 311 to -104 19 300 (dirt floor around -106 19 303 and -103 17 304) -> an open cave room around -103 19 300 that leads NE to the mineshaft-looking corridor. DEATH: in that lower passage/room (x -100..-105, z 300-310), 2 zombies plus a skeleton and a spider. I tried to punch a zombie (fists 1 damage; the fight tool kept losing aim), fled at 11 HP into a dead-end wall at -104.7 18 308.7, the pillar failed (zombie in my space), and I died at -105 18 309. The 2 dirt I held dropped there (worthless). LESSONS: (1) Never fight with fists; at the first hostile sound with no weapon, wall in (needs blocks: dirt/cobble) or leave by a known route early, at 16+ HP. (2) The forward-move hazard check gives false DROP/LAVA stops; check F3 and use unchecked back moves facing away if needed. (3) In this cave the jump often fails from low ceilings: look up first. (4) mine_at on stone by hand wastes 30 s: verify the target is dirt/wood. NEXT: step out of the water east; look up the water column (falling water from above: maybe a swimmable route up, watch air). Otherwise consider: (a) the mineshaft corridor for planks (by daylight the zombies are still underground, so be careful; approach only with blocks to wall in), (b) other passages from the spawn room (east is a dead end by lava). Get dirt early (punchable) as emergency blocks. Once out: trees, crafting table, wooden pickaxe, stone pickaxe/axe/sword, then the village (the goal says one is visible from the world spawn at yaw 0 and 90; the real spawn here is underground, so the village is probably on the surface roughly south/west of -92 312), beds, food, iron."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

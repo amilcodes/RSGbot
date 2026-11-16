@@ -1,0 +1,789 @@
+{
+ "attempt_id": "20261028-100237-direct2-i1",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-28T10:02:37",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 2315,
+    "outcomes": {
+     "ok": 2114,
+     "timeout": 2,
+     "provider_error": 199
+    },
+    "latency_s": 24633.3,
+    "tokens_in": 205682770,
+    "tokens_out": 430047
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261028-100237-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261028-100237-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 85909,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 85909,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 4257.7,
+ "igt_budget_s": 21600.0,
+ "rta_s": 63022.47,
+ "pauses": {
+  "count": 23066,
+  "paused_s": 52490.93,
+  "by_reason": {
+   "think_arbiter": 46407.36,
+   "aim_check": 6083.58
+  }
+ },
+ "agent_igt_estimate_s": 4263.45,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.flint_and_steel",
+   "ow.iron_8",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 2756,
+ "decisions": 2756,
+ "skills": {
+  "direct.scan": 102,
+  "direct.prims": 2066,
+  "commander.reread": 44,
+  "direct.block": 26,
+  "direct.pie_scan": 15
+ },
+ "skill_results": {
+  "direct.scan:succeeded:core.ok": 102,
+  "direct.prims:succeeded:core.ok": 2038,
+  "commander.reread:succeeded:core.ok": 44,
+  "direct.prims:failed:motor.break_timeout": 1,
+  "direct.block:succeeded:core.ok": 18,
+  "direct.prims:unverified:core.evidence_missing": 2,
+  "direct.block:failed:direct.out_of_reach": 7,
+  "direct.prims:failed:motor.target_occluded": 2,
+  "direct.prims:failed:direct.bridge_blocked": 1,
+  "direct.prims:failed:direct.pillar_missed": 3,
+  "direct.prims:failed:motor.hud_unreadable": 5,
+  "direct.prims:failed:core.timeout": 1,
+  "direct.prims:failed:direct.damaged": 4,
+  "direct.prims:failed:direct.target_mismatch": 1,
+  "direct.block:failed:direct.damaged": 1,
+  "direct.prims:failed:motor.cell_refilled": 1,
+  "direct.pie_scan:succeeded:core.ok": 15,
+  "direct.prims:failed:motor.no_support": 4,
+  "direct.prims:failed:direct.held_unknown": 1,
+  "direct.prims:failed:motor.unbreakable": 1,
+  "direct.prims:failed:motor.lava_ahead": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 372922,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 678148.371,
+  "igt_ticks": 85909,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -11.300000011920929,
+   52.0,
+   28.59644201175866
+  ],
+  "yaw": -84.7548828125,
+  "pitch": 0.44990137219429016,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": true,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 0,
+  "screen": null,
+  "inventory": {
+   "minecraft:bread": 8,
+   "minecraft:water_bucket": 1,
+   "minecraft:stone_axe": 1,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:stick": 2,
+   "minecraft:crafting_table": 1,
+   "minecraft:netherrack": 494,
+   "minecraft:white_bed": 1,
+   "minecraft:stone_pickaxe": 1,
+   "minecraft:oak_door": 1,
+   "minecraft:mossy_cobblestone": 2,
+   "minecraft:cobblestone_stairs": 1,
+   "minecraft:dirt": 18,
+   "minecraft:wheat": 30,
+   "minecraft:yellow_bed": 1,
+   "minecraft:iron_ingot": 2,
+   "minecraft:furnace": 1,
+   "minecraft:chest": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:oak_log": 2,
+   "minecraft:gravel": 3,
+   "minecraft:sand": 5,
+   "minecraft:cactus": 1,
+   "minecraft:rotten_flesh": 2,
+   "minecraft:quartz": 10,
+   "minecraft:oak_boat": 1,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:oak_planks": 3,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 61429,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261028-100237-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 23066,
+  "frozen_s": 52525.04,
+  "oracle_calls": 32
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 83247,
+  "free_wall_s": 134.63,
+  "watchdog_freezes": 0,
+  "steps": 30212,
+  "step_wall_s": 5993.56,
+  "barrier_wall_s": 439.62,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 2106,
+  "steps": 2253,
+  "verified": 44,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 2070,
+   "action_failed": 33,
+   "loop_detected": 3,
+   "repair_failed": 192
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 8,
+  "invalid_programs": 192,
+  "coded_decisions": 0,
+  "commander_decisions": 2253,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-terra": {
+    "provider": "codex",
+    "calls": 2315,
+    "outcomes": {
+     "ok": 2114,
+     "timeout": 2,
+     "provider_error": 199
+    },
+    "tokens_in": 12939858,
+    "cache_read": 192742912,
+    "cache_write": 0,
+    "tokens_out": 430047,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 9.36,
+    "latency_p90_s": 13.32
+   }
+  },
+  "calls_by_role": {
+   "direct2": 2315
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 46401.0,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 2298,
+  "prefix_sha": "bc08aae3d7fd90e1",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 390,
+     "trail": 1458
+    },
+    "the_nether": {
+     "cells": 127,
+     "trail": 1218
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 3,
+   "deaths": 0,
+   "stats": {
+    "observations": 372307,
+    "refused": 0,
+    "samples": 2676,
+    "sightings": 357594,
+    "outcomes": 8,
+    "spots": 0,
+    "transits": 1
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261028-100237-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.488
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "furnace",
+    "iron_ingots",
+    "iron_ore",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 11,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "food"
+    ],
+    "done_milestones": [
+     "bed",
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "furnace",
+     "iron_ingots",
+     "iron_ore",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 3,
+    "ops_rejected": 0,
+    "stuck": 13,
+    "code_steers": 11,
+    "status_changes": 122,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 2306,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 120,
+   "refreshed": 186,
+   "yields": 0,
+   "by_source": {
+    "stuck:L5": 23,
+    "stuck:L1": 19,
+    "stuck:L4": 4,
+    "supervisor.clock": 18,
+    "alarm": 32,
+    "stuck:L4 supervisor.stall": 15,
+    "stuck:L5 watchdog": 4,
+    "safety_screen": 5
+   },
+   "by_severity": {
+    "warn": 81,
+    "info": 26,
+    "high": 13
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.0 blocks (margin 2)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 4246.3,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "safety_screen",
+     "key": "safety:safety.eat",
+     "severity": "warn",
+     "what": "safety rule safety.eat: hungry: would pick survival.eat",
+     "why": "the coded safety screen's rule holds on this view",
+     "options": [
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 4246.8,
+     "count": 6,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4 supervisor.stall",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "level 2: no ledger progress for 241s in overworld_kit",
+     "why": "the phase's stall window passed without ledger progress",
+     "options": [
+      "change the approach or the place"
+     ],
+     "evidence": "",
+     "igt_s": 4229.0,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:ow.go_structureless",
+     "severity": "warn",
+     "what": "ow.go_structureless: stall level 2: no ledger progress for 241 s in overworld_kit",
+     "why": "a milestone deadline of the phase table expired (in guarded control its skill is forced only when it can run)",
+     "options": [
+      "its skill is offered as an option; take it, or keep your plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 4229.0,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 2299,
+   "opus_reasons": {},
+   "actions": {
+    "scan": 102,
+    "look_at": 886,
+    "move": 843,
+    "use": 138,
+    "click_slot": 357,
+    "inventory": 75,
+    "mine_target": 109,
+    "reread": 44,
+    "look": 164,
+    "mine_at": 26,
+    "hotbar": 107,
+    "wait_ticks": 53,
+    "sneak": 143,
+    "stairs": 23,
+    "swap_hands": 1,
+    "retrace": 39,
+    "bridge": 5,
+    "pillar": 16,
+    "shelter": 4,
+    "fight": 1,
+    "tunnel": 43,
+    "pie_scan": 15,
+    "seal": 2,
+    "drop": 7,
+    "attack": 24
+   },
+   "results": {
+    "OK": 2219,
+    "FAILED": 34
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 2040,
+     "FAILED": 26
+    },
+    "skill": {
+     "OK": 44
+    },
+    "v2": {
+     "OK": 135,
+     "FAILED": 8
+    }
+   },
+   "refusals": {
+    "direct.damaged": 5,
+    "direct.held_unknown": 1
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 95,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 348,
+   "notes": "Nether portal 9 52 28; Overworld portal 52 66 173. Spawn/cache unset. Shield offhand. Portal approach exposed to ghast; portal state after blast unconfirmed. South tunnel x -17.5 from z28 to 75; lava pocket sealed near -18 54 77. Ghast-exposed opening at -12 53 32 and suspected lava plugged near -7 53 36. Chest signal at 36 53 182 did not repeat.",
+   "last_actions": [
+    "#2294 look_at target=px:603/380 -> OK | did not move; facing -90/10 -> -99/14; 0.0s IGT",
+    "#2295 look_at target=px:820/340 -> OK | did not move; facing -99/14 -> -63/8; 0.0s IGT",
+    "#2296 look_at target=px:640/315 -> OK | did not move; facing -63/8 -> -63/-2; target netherrack -> none; 0.0s IGT",
+    "#2297 look_at target=bearing:-90; move keys=forward ticks=15 -> OK | moved 0.8b (dy -0.8) to -11.3 52.0 28.6; facing -63/-2 -> -90/-2; target none -> obsidian; 1.0s IGT",
+    "#2298 look_at target=px:663/371 -> OK | did not move; facing -90/-2 -> -85/0; target obsidian -> none; 0.3s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 4258.4,
+    "think_wall_s": 46401.0,
+    "think_wall_s_per_decision": 20.18,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 32.4,
+    "think_wall_s_per_igt_min": 653.8
+   }
+  },
+  "direct2": {
+   "turns": 2315,
+   "step_turns": 2307,
+   "summary_turns": 83,
+   "repair_turns": 8,
+   "seed_turns": 283,
+   "chapters": 284,
+   "restarts": 201,
+   "restart_reasons": {
+    "timeout": 2,
+    "crash": 199
+   },
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 158565,
+   "tokens": {
+    "input": 12939858,
+    "cache_read": 192742912,
+    "cache_write": 0,
+    "output": 430047
+   },
+   "images": 5590,
+   "reflects": {
+    "start": 1,
+    "stuck": 350,
+    "loop": 19,
+    "periodic review": 30,
+    "tree node cobblestone_16 stuck": 1,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "tree node iron_ore.cave_walls.s.staircase_to_y50 stuck": 1,
+    "loop_detected": 3,
+    "tree node iron_ingots.g.smelt_iron_ingot stuck": 1,
+    "damaged": 6,
+    "tree node iron_ingots.g.smelt_iron_ingot.s.open_furnace stuck": 1,
+    "tree node food stuck": 1,
+    "new dimension minecraft:the_nether": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 102
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 9.36,
+   "latency_p90_s": 13.32,
+   "tokens_per_turn": {
+    "input": 5590,
+    "cache_read": 83258,
+    "cache_write": 0,
+    "output": 186
+   },
+   "chapter_summaries": [
+    "Fresh run, day 0, full health and hunger. Spawn 210 65 238 in a plains village. Scanned surroundings: houses in several directions, trees and swamp water nearby. Looted house chest at 224 64 255 for 4 apples and 2 bread. Broke its yellow bed at 227 64 254 and walked over it; item plop and held Yello",
+    "Day 0, IGT 82s, full health and hunger. Spawn 210 65 238 in a village. Looted chest at 224 64 255 for 4 apples and 2 bread; collected yellow bed from 227 64 254 (visible in slot 1, though unreadable to inventory reader). Gathered oak logs from house pillar, crafted planks, table, sticks and wooden p",
+    "Day 0, IGT 106s, health 20 and food 20. Spawn 210 65 238 in a village. Looted chest 224 64 255 for four apples and two bread; yellow bed visibly collected in hotbar 1, though inventory reader cannot read it. Crafted stone pickaxe (slot 5) and stone axe (slot 3, held). Two sticks remain; one oak log ",
+    "Day 0, IGT 142s, health 20 and food 20. Spawn 210 65 238 in a village. Looted chest at 224 64 255 for four apples and two bread; yellow bed visibly collected in hotbar 1, though that slot remains unreadable. Crafted stone axe and stone pickaxe, recovered crafting table (confirmed by inventory reread",
+    "Day 0, IGT 166s, health 20, hunger 20. Spawn 210 65 238 in village. Looted chest 224 64 255 for apples and bread; yellow bed visibly in hotbar 1, though reader cannot identify that slot. Gathered wood, flint and stone tools. Collected four hay bales, crafted nine bread, recovered crafting table. Con",
+    "Day 0, IGT 195s, health 20 and food 20. Spawn 210 65 238 in village. Looted chest 224 64 255. Carry 11 bread, 9 wheat, 4 apples, 6 oak logs, 2 sticks, crafting table, flint, 1 mossy cobblestone, 1 plank, stone axe, stone pickaxe and wooden pickaxe. Yellow bed visibly in hotbar 1 despite unreadable s",
+    "Day 0, IGT 243s, full health and hunger. Spawn 210 65 238 in plains village; looted chest 224 64 255, collected yellow and white beds (both visible in inventory), flint, stone axe and pickaxe, 11 bread, 9 wheat, 4 apples, 6 oak logs and 2 sticks. A guarded staircase from 190.5 65 231.6 east descende",
+    "Day 0, IGT 328s, health 20, hunger 20. In village excavation at feet 197.3 56 231.5. Crafting table at 197 56 232, furnace at 196 56 232. Eight iron ore smelted; used five ingots to craft a bucket (hotbar 2), flint and steel (inventory), and shield (equipped offhand). Three remaining ingots are bein",
+    "Day 0, IGT 353s, health 20 and hunger 20. In village excavation/staircase at feet 196.7 57 231.6, facing west, crouched. Eight iron ore were smelted and crafted into a bucket, flint and steel, shield in offhand and iron pickaxe. Furnace and crafting table were recovered, along with a coal drop; inve",
+    "Day 0, IGT 367s, health 20 and hunger 20. In the village staircase at feet 193.3 60 231.6, facing west, standing. Ascending toward surface near 190 65 231 after recovering crafting table and furnace. Eight iron were smelted into bucket, flint and steel, iron pickaxe and shield (shield visibly in off",
+    "Day 0, IGT 382s, health 20 and hunger 20. Spawn 210 65 238 in plains village. Gathered food, flint, stone tools and eight iron ore, smelted and crafted bucket, flint and steel, iron pickaxe and shield (visibly in offhand). Recovered crafting table and furnace. Inventory last confirmed: 12 cobbleston",
+    "Day 0, IGT 400s, health 20, hunger 20. In plains/desert village at 174.7 64 224.4, facing east yaw -90 pitch 16, standing. Current action walks east 25 ticks along visible sand; verify result. Spawn 210 65 238. Excavation and repaired staircase run near 190 65 231 to 198 57 231; avoid the surface op",
+    "Day 0, IGT 420s, health 20, hunger 20. Current feet 187.9 66.9 246.5, facing east; current action walks 25 ticks east on visible village path, so verify result. Spawn 210 65 238. Excavation and repaired staircase near 190\u2013198 231; avoid surface openings. A separate depression beside a house was skir",
+    "Day 0, IGT 444s; health 20, food 20. At 220.7 62.2 242.3 in shallow swamp water, facing yaw 150, pitch 49, targeting gravel 220 62 241. Current action retraces 4 blocks toward the known gravel bank; verify effect. Two short forward+jump attempts toward the north bank stopped after 3 ticks without pr",
+    "Day 0, IGT 480s, health 20, food 20; feet 239.7 62.6 239.7 in shallow swamp water, facing yaw -59 pitch 10. Current action mines oak leaves at 240 64 239; verify. Earlier direct jumps at the gravel bank near 220 62 242 and retrace failed. Mining gravel at 221\u2013222 62 243 and sand at 223 62 243 opened",
+    "Day 0, IGT 504s, day time 11761, health 20, food 20. Feet 225.7 66.3 227.3, facing yaw 143 pitch 26, targeting grass block 223 65 224. Current actions select visible yellow bed in slot 1 and place it; verify the result and F3 target before using. Sleep when possible (guide says around tick 12542; ra",
+    "Day 0, IGT 538s, day time 12449 (dusk), health 20 and food 20 at last reading. Feet 221.4 63.9 248.8 on village path, SNEAK on, facing yaw -84 pitch 21. Current actions aim at the torch-lit house steps and crouch forward 18 ticks; verify result. House entrance is to the right of the path; remembered",
+    "Day 1, IGT 1133s, day time 337, health 20 and food 20 at last reading. Feet 233.8 63.1 243.7, facing north yaw 173 pitch 15, standing; current action walks forward 30 ticks toward grassy rise across visible shallow swamp ground, so verify result. At dusk the house approach failed, then shelter attem",
+    "Day 1, IGT 1174s, day time 1161, health and food 20. Feet 246.5 64.0 227.7 on plains grass, facing south yaw 7 pitch 27; current actions turn toward cell g3 and walk 15 ticks around tree foliage, so verify result. Surface lava search: traveled northeast from village to 244.3 64 219.4, entered swamp,",
+    "Day 1, IGT 1219s, day time 2058, health and food 20 at last reading. Feet 177.9 63.0 193.8 on beach, facing yaw 141.8 pitch 12.6; current action walks forward 10 ticks toward hay drops, so verify position and pickup. Two hay blocks at 174 64 191 and 175 63 190 broke successfully, but neither pickup ",
+    "Day 1, IGT 1261s, day time 2910, health and food 20 at last reading. Feet 50.5 67.0 222.2 in desert, facing yaw 75 pitch 15, standing. Current action sprints forward 40 ticks toward a low sandy rise; verify effect. No lava or hostile seen in recent scans; savanna and water lie southwest. Since 177 6",
+    "Day 1, IGT 1294s, day time 3567, health and food 20 at last reading. Feet 31.8 66.0 190.7 in desert, yaw 131 pitch 18, standing; current action scans eight directions for a cave or exposed stone, so inspect its result. Found a surface lava pool visually and in MAP near 47 184. Approached from south ",
+    "Day 1, IGT 1337s, day time 4430, health 20 and food 18 at last reading. Feet -17.3 65.0 187.5, facing yaw 48 pitch 15, standing in a sandy corridor toward badlands hills. Current action sprints forward 35 ticks; verify its result. Sub-goal: find accessible stone and at least two additional iron ore ",
+    "Day 1, IGT 1396s, day time 5614, health 20 and food 20. Feet -67.5 71 131.0 in desert, facing yaw -170 pitch 15, standing. Current actions turn to yaw -150 and sprint 40 ticks; verify the result and avoid cacti. Sub-goal: find accessible stone and at least two additional iron ore for a second bucket",
+    "Day 1, IGT 1429s, day time 6259, health 20 and food 19. Feet 13.5 64.8 152.4, facing yaw -41 pitch 70 after a DROP AHEAD stop; current action scans eight directions, so inspect its result before moving. Sub-goal: reach known surface lava, inspect it from safety, gather solid building blocks away fro",
+    "Day 1, IGT 1449s, day time 6666; health 20, food 19. Feet 15.1 66 157.9 in desert, facing yaw -71 pitch 15. Current actions aim at px:810/390 and move forward 12 ticks between two cacti; verify effect and avoid touching them. Sub-goal: inspect known lava near 35 165 and 47 184 from a safe distance, ",
+    "Day 1, IGT 1471s, day time 7108, health 20, food 19. Feet 21.4 64.2 168.2, yaw 25 pitch 35, standing; current action turns toward cell c2 and walks 10 ticks to pass a close cactus, so verify position and health. Sub-goal: obtain solid building blocks and two additional iron ore for a second bucket, ",
+    "Day 1, IGT 1492s, day time 7523; health 20, food 19 at last reading. Feet 25.1 65 200.7 in desert, standing; current action turns to yaw -80 and walks 20 ticks east, so verify its effect and cactus clearance. Sub-goal: reach known stone near 168 208, obtain building blocks and at least two additiona",
+    "Day 1, IGT 1527s, day time 8229; health 20, food 18 at last reading. Feet 115.4 64 209.8, yaw -107, standing; current action walks forward 20 ticks, so verify its effect and cactus clearance. Sub-goal: reach known stone near 168 208, gather building blocks and at least two additional iron ore for a ",
+    "Day 1, IGT 1558s, day time 8847; health 20, food 20. Feet 168.4 64 227, yaw 9 pitch 15 beside a village house; current action moves forward 15 ticks, so verify its result. Sub-goal: obtain two additional iron ore for a second bucket and bulk solid building blocks, then return to known lava for a wat",
+    "Day 1, IGT 1579s, day time 9266. Health 20, food 20; crouched at 187.6 64.9 232.0, facing yaw -97 pitch 37. Current action moves forward crouched 15 ticks; inspect its effect before moving again. Sub-goal: obtain two additional iron ore for a second bucket and bulk solid blocks, then return to known",
+    "Day 1, IGT 1592s, day time 9534; health 20, food 20, crouched at 192.7 64.9 230.9, facing yaw 43 pitch 73. Current actions turn NE and move 15 ticks toward a grassy depression beside the house; check their effect. Sub-goal: obtain bulk solid blocks and two additional iron ore for a second bucket, th",
+    "Day 1, IGT 1619s, day time 10074; health 18, food 20, standing at 184.6 64.4 222.5 near village hay. Scan shows a burning zombie immediately behind, between yaw -65 and -20. Current actions turn to yaw -45, level the view, and fight it with stone axe and shield; verify result and health before anyth",
+    "Day 1, IGT 1648s, daytime 10656. Health and food 20; at 179.5 61 215.6 in a dirt staircase facing north. Current action mines grass_block at 179 61 214, which stopped stairs dy=-1 with cell_refilled; verify result, inspect the floor and any opening before moving. Stone is visible low ahead, but do n",
+    "Day 1, IGT 1750s, dusk tick 12687; health and food 20. At 185.8 64 220 facing a village house entrance; current action aims at its door. Verify F3 names oak_door, select a readable non-use item such as axe, open it, enter and sleep in the house bed. Scan at staircase exit showed no obvious hostile; ",
+    "Day 1 night, IGT 1815s, day time 13991; health and food 20. Inside a lit village house at 193.5 65 222.5, door closed. Skeleton rattles nearby, unlocated; enderman also heard earlier. Axe selected slot 3, shield visibly offhand. Current actions turn west and look down toward the bed; verify result b",
+    "Day 2 appears to have begun: sleeping awarded Sweet Dreams, and a later bed use said sleep is only possible at night; the sky is bright, although the code's day-time counter still reports night. At 188.7 64.5 222.4 outside a village house, health 20 and food 20, standing, axe selected and shield vis",
+    "Day 2, IGT 1904s; bright daylight despite code's stale night counter. At 167.0 64 218.3, facing west, health and food 20, axe held and shield visibly offhand. Current actions turn to yaw 105 and walk 30 ticks toward the known lava; inspect the result and avoid the visible pool ahead-left. Sub-goal: ",
+    "Day 2, IGT 1944s, bright sky despite stale night counter. Health and food last confirmed 20. Crouched at 64.5 67 188.7, facing yaw 142 pitch 5 before current actions; current actions face yaw 162 and look down to inspect mapped lava at 63 185, reported 3 blocks away. Verify F3 and frame before movin",
+    "Day 2, IGT 1974s, bright sky despite stale night counter. Health and food 20. Crouched at 51.0 66 174.4, facing yaw 161 pitch 14, near a surface lava pool. F3 targeted fluid lava at 49 65 169; another verified lava point is 47 65 165. Pool surface is Y65 and surrounding floor Y66; stone rims parts o",
+    "Day 2, IGT 1978s; bright daylight despite stale night counter. Health and food 20. Crouched at 51.7 66 174.5 facing yaw 148 pitch 31 before the current action, which aims at the top of the west wall block; verify F3 and face before placing. Sub-goal is a safe water-first portal beside a surface lava",
+    "Day 2, IGT 1980s, bright daylight despite the stale night counter. Health and food last confirmed 20. Crouched on a two-block cobblestone pillar at 51.7 68 174.5, facing yaw 166 pitch 7. Current action places on the verified top of cobblestone at 51 68 172; check EFFECTS and F3 for a new block at 51",
+    "Day 2, IGT 1989s, health and food 20, crouched at 51.7 66 176.3 facing yaw -160 pitch 22. Current actions select water bucket in slot 2 and use once against the verified rear sand face at 52 65 172, aiming to place water in middle trench cell 52 65 173. Verify EFFECTS, water source location and cont",
+    "Day 2, IGT 2004s, health and food 20. Crouched at 49.8 66 173.3, facing north beside the surface lava pool. Current action aims at near lava; verify F3 fluid and reach before using the empty bucket. Goal: water-first cast a Nether portal. Back wall completed at x=50\u201353, z=172, y=66\u201369. Trench x=51\u20135",
+    "Day 2, IGT 2015s; health and food 20. Crouched at 48.7 66 175.3 before current actions, which turn west and move 6 ticks to clear the new barrier; verify EFFECTS and ground before further movement. Goal: safely cast a Nether portal at a surface lava pool. The mould back wall spans x=50\u201353, z=172, y=",
+    "Day 2, IGT 2039s, health and food 20, crouched at 51.7 66 176.2, facing yaw 131 pitch 7 before the current look. The current look aims at the original barrier's top; verify F3 and the face before placing. Sub-goal: water-first cast a Nether portal beside the surface lava pool. Cobblestone back wall ",
+    "Day 2, IGT 2057s; health and food 20, crouched at 54.8 66 172.9 facing yaw 150 pitch 24 before the current action. Current action moves 35 ticks diagonally toward the previously used lava collection position; verify EFFECTS, position, water and pool before proceeding. Goal: safely cast a Nether port",
+    "Day 2, IGT 2075s, health and food 20. Crouched at 54.8 66.2 171.1 facing south, lava bucket in slot 2. Current action moves south 30 ticks along the previously checked eastern route; verify position and water displacement. Goal: water-first cast a Nether portal at the surface lava pool. Cobblestone ",
+    "Day 2, IGT 2087s, health and food 20. Crouched on a temporary one-block cobblestone pillar at 50.6 67 177.6, facing yaw 161.5 pitch 30.4. Current action places cobblestone against the south face of 49 66 174; verify EFFECTS and F3 for a block at 49 66 175 before proceeding. Goal: safely water-first ",
+    "Day 2, IGT 2103s, health and food 20, crouched at 53.6 67 168.9 near the surface lava pool. Current action aims at a nearer lava patch; verify F3 fluid position, non-falling status and reach before using the empty bucket in slot 2. Goal: water-first cast a Nether portal. Back wall x=50\u201353, z=172, y=",
+    "Day 2, IGT 2113s; health and food 20. Before current actions, crouched at 54.8 67 170.3, facing south, pitch 59. F3 directly targets sand at 54 65 171, the one-block landing ahead. Current actions briefly stand, move forward 6 ticks to descend, then crouch; verify EFFECTS and position before continu",
+    "Day 2, IGT 2128s; health and food 20. Crouched at 54.1 66 177.5 before the current look; verify its F3 target. Goal: safely water-first cast a Nether portal at the surface lava pool. Back wall spans x=50\u201353, z=172, y=66\u201369. Confirmed obsidian at 51 and 52 65 173 and 50 66\u201368 173. The newest cast at ",
+    "Day 2, IGT 2143s, full health and food, crouched at 52.6 67 168.1 on sand beside the surface lava pool. Goal: safely water-first cast a Nether portal. Back wall x50\u201353 z172 y66\u201369; confirmed obsidian at 51 and 52 65 173 and 50 66\u201368 173. Next cast target is 53 66 173. Water was placed against 52 67 ",
+    "Day 2, IGT 2154s; health and food 20. Crouched on a temporary one-block cobblestone pillar at 54.5 67 176.6. Current actions look east and down to inspect the landing; check F3 and frame before descending. Goal: safely water-first cast a Nether portal at the surface lava pool. Back wall x50\u201353 z172 ",
+    "Day 2, IGT 2178s; health and food 20. Crouched at 53.6 67 168.0 before current actions, facing west toward the surface lava pool. Current actions face west and move 12 ticks over inspected sand toward the previous collection position; verify position and ground. Goal: water-first cast the Nether por",
+    "Day 2, IGT 2186s; health and food 20. Before current actions, crouched at 56.0 67 165.7, facing north; F3 targets sand 56 65 163. Current actions face east and move left 18 ticks crouched (north); verify EFFECTS and footing. Goal: water-first cast a Nether portal at the surface lava pool. Mould back",
+    "Day 2, IGT 2229s, health and food 20, crouched at 55.3 66 179.9 before current actions. Goal: water-first cast Nether portal at surface pool. Mould wall x50\u201353 z172 y66\u201369; confirmed obsidian 51\u201352 65 173, 50 66\u201368 173, 53 66 173. Next target 53 67 173; non-falling water source previously confirmed ",
+    "Day 2, IGT 2258s; health and food 20. Before current actions crouched at 54.1 67 175.7 on a raised cobblestone approach, facing yaw 147.6 pitch -13. Current actions select cobblestone slot 7 and pillar one block; verify EFFECTS and footing. Goal: water-first cast Nether portal at surface lava pool. ",
+    "Day 2, IGT 2279s, health and food 20. Crouched at 53.9 66 163.3 on the northern shore of the surface lava pool, empty bucket in slot 2. Current action aims at a nearer lava patch; verify F3 fluid coordinates, non-falling source state and reach before using once. Current F3 fluid was non-falling lava",
+    "Day 3 dawn, IGT 2318s; health and food 20. Crouched at 54.7 69 175.7 on a temporary cobblestone pillar above the raised approach, facing yaw 138 pitch 11 before the current look. Goal: safely finish water-first cast of Nether portal. Wall x50\u201353 z172 y66\u201369; confirmed obsidian at 51\u201352 65 173, 50 66",
+    "Day 3, IGT 2337s; health and food 20. Before current action crouched at 53.9 66 163.8 facing east. Lava bucket confirmed in slot 2: non-falling source 49 65 164 was collected once, with bucket -1, lava_bucket +1 and bucket fills sound. Current action moves east 55 ticks crouched on the known sand ro",
+    "Day 3, IGT 2367s; health and food 20. Before current actions at 61.6 66 164.3 on sand, facing north, empty bucket slot 2. Current actions crouch and face west; inspect the next frame before moving. Goal: finish water-first Nether portal at surface pool. Mould back wall x50\u201353 z172 y66\u201369. Confirmed ",
+    "Day 3, IGT 2390s; health and hunger 20. Before current action at 58.9 66 161.4, standing facing east, lava bucket confirmed in slot 2. Current action walks east 18 ticks; verify EFFECTS and position. Goal: finish water-first Nether portal. Mould back wall x50\u201353 z172 y66\u201369. Confirmed obsidian: 51\u20135",
+    "Day 3, IGT 2417s; health and food 20. Before current action crouched at 54.7 69 176.0 on a raised cobblestone approach, facing yaw 140 pitch 31. Current action aims into the portal opening; check F3 and fluid. Goal: light the Nether portal. Mould back wall x50\u201353 z172 y66\u201369. Confirmed obsidian at 5",
+    "Day 3, IGT 2427s; health and food 20. At 52.2 66 176.9 facing north toward the lit Overworld portal at 52 66 173. Portal frame was completed and lit: use on obsidian produced nether_portal in F3 and a purple portal, with flint-and-steel click. Water from casting eventually drained while repositionin",
+    "Day 3, IGT 2438s, health and food 20, Overworld at 54.6 66 178.0 near lit portal at 52 66 173. Goal: prepare for Nether, set portal respawn if possible, bank recovery supplies, obtain pearls and blaze rods. White and yellow beds were visibly in inventory, but use on confirmed sand twice failed motor",
+    "Day 3, IGT 2443s; health and food 20. Overworld at 54.4 66 179.5 near lit portal at 52 66 173. Goal: prepare safely for Nether, then obtain pearls and blaze rods. This chapter crafted an oak boat, a chest, a spare stone pickaxe and six sticks, and reclaimed the crafting table. Inventory reread confi",
+    "IGT 2637s, health and food 20. In Nether wastes at -17.5 53 76.3, facing north, in a southward tunnel. Current action selects axe and mines the crafting table at -18 53 74; verify pickup before departing. Goal is to find a bastion/pearls and fortress/blaze rods safely. Arrival pie scan at Nether por",
+    "IGT 2897s, full health and hunger. At 4.7 53 143.5 in Nether wastes, facing west before current actions; current actions turn east and tunnel 8, so verify EFFECTS and position. Goal: find bastion or warped forest for pearls and fortress for blaze rods, safely. Nether portal 9 52 28; Overworld portal",
+    "IGT 3059s, health 19, hunger 20. At 12.5 53 182.5 in Nether wastes, standing behind a two-block cobblestone seal at 12 53\u201354 183, facing south before current actions. Current actions turn west and tunnel 8: verify EFFECTS and position; stop if an opening or lava appears. Goal is bastion/pearls and f",
+    "IGT 3109s, health and hunger 20. In Nether wastes at 3.6 53 182.5, crafting table open at 4 53 182; current action places two sticks in table grid slots 5 and 8, returning two to table-screen inventory slot 27. Verify frame. Next craft spare stone pick: cobblestone hotbar slot 7 is table-screen slot",
+    "IGT 3397s; health and food 20. Nether wastes at 38.5 53 163.7, facing north in an enclosed tunnel. Current action tunnels 16 north; verify its effects and stop at any opening or lava. Goal is safely find a bastion or warped forest for pearls and a fortress for blaze rods. A pie scan at 36.4 53 182.5",
+    "IGT 3656s, health and hunger 20. In an enclosed Nether-wastes tunnel at 38.5 53 80.3. Inventory was open with one oak log in 2\u00d72 grid slot 1, four planks in result, and seven netherrack on the cursor; inventory full. The attempted outside click at slot -999 was rejected. Current actions put the neth",
+    "IGT 3789s, health and food 20. In Nether wastes at 47.5 64.2 82.3, facing north in enclosed staircase; current action descends 3 north, so verify position and landing. Goal: safely find pearls and blaze rods. This chapter crafted a spare stone pickaxe and recovered the crafting table, confirmed by i",
+    "IGT 3897s, health and hunger 20. At 0.1 53 143.3 in the Nether, facing west before the current look north. A lavafall is visible overhead-left near the westward junction; inspect before moving. Current sub-goal is return to the Overworld portal by the known route to replenish wood, cobblestone and f",
+    "IGT 3971s; health 20, hunger 19. At -3.8 53 28.6 in Nether wastes, crouched facing east before the current look at visible fire. Verify F3 target after the look. Fire is detected 1.1 blocks away and the map reports lava at -4 29, 1 block away; the map has sometimes misidentified terrain, but treat i",
+    "IGT 4003s. At -17.2 53.8 28.3 in Nether wastes, facing south at the known southbound tunnel entrance; the last forward move stopped immediately with DROP AHEAD. Health 15, hunger 17 before current action: selecting apple slot 1 and eating, so verify EFFECTS and hunger. Inspect the drop and alignment",
+    "IGT 4121s. At -17.3 53 35.7, facing north in the known Nether tunnel; health and food 20, stone axe selected, shield visible offhand. Current action moves north 15 ticks toward the tunnel mouth; verify before proceeding. Goal: return through Nether portal at 9 52 28 to Overworld portal 52 66 173 for",
+    "IGT 4133s; health and food last 20. At -13.7 53 28.3 in Nether wastes, facing east, crouched before the current actions: turn east, stand and move forward 10 ticks. Verify EFFECTS, footing and hazards immediately. Goal is return via Nether portal 9 52 28 to Overworld portal 52 66 173 for wood, cobbl",
+    "IGT 4138s; health and food last 20. At -9.3 53 28.3 in Nether wastes, crouched; current action aims at a remaining low flame, so verify F3 target before striking. Goal: return via Nether portal 9 52 28 to Overworld portal 52 66 173 for wood, cobblestone and food, then seek pearls and blaze rods. Por",
+    "IGT 4173s, health and food 20. At -9.3 53 91.5 in Nether wastes, facing south; last sprint stopped with DROP AHEAD. Current actions crouch and look ahead: verify F3 and footing before moving. Goal is return via Nether portal 9 52 28 to Overworld portal 52 66 173 for wood, cobblestone and food, then ",
+    "IGT 4238s. At -17.6 53 75.4, facing north in the known Nether tunnel, health 20 and food 18. Current action sprints north 140 ticks toward cover near z36; verify EFFECTS and position. Goal: return through Nether portal 9 52 28 to Overworld portal 52 66 173 for wood, cobblestone and food, then seek p"
+   ],
+   "model": "gpt-6.1-terra",
+   "effort": "high",
+   "decisions_per_igt_min": 32.4,
+   "think_wall_s_per_igt_min": 653.8
+  },
+  "arbiter_tiers": {
+   "commander": 2253
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261028-100237-direct2-i1/video.mp4",
+  "bytes": 203742451,
+  "fps_out": 4.0,
+  "frames": 16183,
+  "duplicates": 12,
+  "skipped_late": 1,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 68,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    61.2,
+    0.25
+   ],
+   [
+    47082.1,
+    0.269
+   ],
+   [
+    55097.9,
+    0.256
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

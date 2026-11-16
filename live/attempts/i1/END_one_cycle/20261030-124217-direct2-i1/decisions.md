@@ -1,0 +1,32 @@
+# END_one_cycle attempt 20261030-124217-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one cycle (beds at its first perch); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.2s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   14.2s` **MILESTONE** ow.bucket (overworld_kit)
+- `   14.2s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   14.2s` **MILESTONE** ow.shield (overworld_kit)
+- `   14.2s` **MILESTONE** ow.bed (overworld_kit)
+- `   14.2s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   14.2s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   14.2s` **MILESTONE** end.arrived (end_arrival)
+- `   15.5s` SESSION chapter 1 opened in 0.9s
+- `   23.4s` COMMANDER.DIRECT2 [start] claude-opus-5-5 7.7s in 31.1k out 736, 1 img -> ok: Stairs up to the surface heading south, then go SW to z 12-15 and west along the surface to the foun | hotbar slot=7 ; look_at target=bearing:0 ; stairs dy=8
+- `   23.4s` DECIDE #1 claude-opus-5-5 7.7s ~$0.066 ch1.1 saw "Arrived on the obsidian platform at 100.5 49 0.5, boxed in by end stone (buried platform). Full health and food. Dragon bar visible." why "The platform is buried, so I have to get to the surface by stairs, not by tunnelling. I'll dig the stairs south so I also leave the z 0 line behind the tower..." -> hotbar slot=7; look_at target=bearing:0; stairs dy=8
+- `   23.4s` STEP #1 prims: hotbar slot=7; look_at target=bearing:0; stairs dy=8
+- `   23.4s` DIRECTIVE d-e07f64d34a67 from commander:direct2: accepted (ok)
+- `   23.4s` PICK [commander] direct.prims (ok, 2 ms)
+- `   23.4s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"look_abs","yaw":0.0},{"do":"stairs","dy":8}],"hazard_gate":true,"drop_lim... (by arbiter)
+- `   62.3s` **MILESTONE** exit.throw_1 (exit_locate)
+- `   74.3s` **MILESTONE** exit.throw_2 (exit_locate)
+- `  121.5s` END direct.prims: succeeded core.ok (654 ticks)
+- `  121.5s` ACT #1 hotbar slot=7; look_at target=bearing:0; stairs dy=8 -> OK ["END: pitch 0 is level enough to meet an enderman's eyes: looking 20 down instead (the horizon stays in the top of the frame; look up past -20 for the dragon in the air); stairs: +8 blocks (south), now at 100.5 57.0 11.0, standing (32 s)"] | moved 10.5b (dy +8.0) to 100.5 57.0 11.0; facing 90/0 -> 0/30; 32.8s IGT
+- `  127.9s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 6.3s in 34.7k out 568, 2 img -> ok: Sprint west along z of about 11-13 to about x 45, check the fountain, then go in to the 4,2 cell. | look_at target=bearing:93 ; move keys=forward,sprint ticks=100
+- `  127.9s` DECIDE #2 claude-opus-5-5 6.3s ~$0.047 ch1.2 saw "I'm on the surface at 100.5 57 11.0 on end stone, 11 blocks south of the z 0 line. I heard the dragon roar and flap behind me to the right. Ground ahead to t..." why "I'm on the surface and off the z 0 line, so the plan is to head west along z 12-15. I'll face west looking down and sprint about 5 s. Next frame should show ..." -> look_at target=bearing:93; move keys=forward,sprint ticks=100
+- `  127.9s` STEP #2 prims: look_at target=bearing:93; move keys=forward,sprint ticks=100
+- `  127.9s` DIRECTIVE d-830668bbce7d from commander:direct2: accepted (ok)
+- `  127.9s` PICK [commander] direct.prims (ok, 38 ms)
+- `  127.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":93.0},{"do":"move","keys":["forward","sprint"],"ticks":100}],"hazard_gate":true,"d... (by arbiter)

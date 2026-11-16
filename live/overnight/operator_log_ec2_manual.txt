@@ -1,0 +1,3 @@
+2026-11-16T19:55:40Z reniced i1 paused game (pid 1464671, minecraft-rsg-practice) 5 -> 19 to free CPU for i2; back with: sudo renice -n 5 -p 1464671
+2026-11-16T20:25:12Z SIGSTOP i1 paused game (pid 1464671) for a 6-min A/B of i2 step time; SIGCONT follows
+2026-11-16T20:31:16Z SIGCONT i1 paused game (pid 1464671): A/B over

@@ -1,0 +1,2 @@
+2026-11-09 13:03:12,234 WARNING rsg.vision: vision spotter unavailable (strategist.claude_code is not configured: run `claude auth login` (`claude auth status` failed: TimeoutExpired: Command '['/home/ubuntu/.local/bin/claude', 'auth', 'status']' timed out after 20.0 seconds (3 tries)); see docs/ENABLING.md): skills use their scripted finders
+2026-11-09 13:04:33,842 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout

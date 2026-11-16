@@ -1,0 +1,952 @@
+{
+ "attempt_id": "20261030-115905-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-30T11:59:05",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 1621,
+    "outcomes": {
+     "ok": 1605,
+     "timeout": 16
+    },
+    "latency_s": 14198.4,
+    "tokens_in": 159865122,
+    "tokens_out": 1128430
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261030-115905-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261030-115905-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "wall_timeout",
+ "failure_cause": "wall budget 172800s used (IGT 10817.2s)",
+ "detail": "wall budget 172800s used (IGT 10817.2s)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 948916,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 948916,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 10817.2,
+ "igt_budget_s": 21600.0,
+ "rta_s": 172828.87,
+ "pauses": {
+  "count": 44937,
+  "paused_s": 143637.52,
+  "by_reason": {
+   "think_arbiter": 129043.01,
+   "aim_check": 14594.51
+  }
+ },
+ "agent_igt_estimate_s": 10823.05,
+ "deaths": 2,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.food_hour",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 4615,
+ "decisions": 4610,
+ "skills": {
+  "direct.prims": 1811,
+  "direct.scan": 139,
+  "commander.reread": 50,
+  "direct.block": 67,
+  "direct.pie_scan": 2
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 1606,
+  "direct.scan:succeeded:core.ok": 139,
+  "direct.prims:failed:direct.damaged": 17,
+  "commander.reread:succeeded:core.ok": 50,
+  "direct.block:failed:direct.own_floor": 3,
+  "direct.block:succeeded:core.ok": 41,
+  "direct.prims:failed:motor.no_support": 65,
+  "direct.prims:failed:motor.opening_found": 19,
+  "direct.prims:failed:direct.pillar_missed": 8,
+  "direct.prims:failed:motor.hud_unreadable": 6,
+  "direct.prims:failed:direct.own_floor": 4,
+  "direct.prims:failed:core.timeout": 8,
+  "direct.prims:failed:direct.primitive_error": 34,
+  "direct.prims:failed:direct.target_mismatch": 7,
+  "direct.prims:failed:motor.no_progress": 9,
+  "direct.prims:failed:motor.target_occluded": 4,
+  "direct.block:failed:motor.target_occluded": 3,
+  "direct.prims:failed:direct.held_unknown": 1,
+  "direct.prims:failed:motor.cell_refilled": 1,
+  "direct.prims:failed:motor.lava_ahead": 3,
+  "direct.pie_scan:succeeded:core.ok": 2,
+  "direct.prims:failed:direct.bridge_blocked": 12,
+  "direct.prims:failed:direct.bridge_too_long": 2,
+  "direct.prims:cancelled:core.aborted": 2,
+  "direct.block:failed:direct.out_of_reach": 11,
+  "direct.block:failed:direct.too_many_blocks": 5,
+  "direct.block:failed:direct.nothing_targeted": 3,
+  "direct.block:failed:direct.damaged": 1,
+  "direct.prims:failed:motor.out_of_reach": 2,
+  "direct.prims:failed:motor.blocked": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 1041358,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 967742.248,
+  "igt_ticks": 948916,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   69.30000001192093,
+   81.0,
+   112.529332058591
+  ],
+  "yaw": 90.021484375,
+  "pitch": -4.9500932693481445,
+  "health": 20.0,
+  "food": 18,
+  "sneaking": true,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:dirt": 51,
+   "minecraft:stone_sword": 1,
+   "minecraft:cobblestone": 297,
+   "minecraft:bread": 4,
+   "minecraft:stone_axe": 1,
+   "minecraft:stick": 5,
+   "minecraft:oak_planks": 8,
+   "minecraft:water_bucket": 1,
+   "minecraft:stone_pickaxe": 2,
+   "minecraft:dandelion": 1,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:leather": 1,
+   "minecraft:yellow_bed": 2,
+   "minecraft:oak_stairs": 2,
+   "minecraft:oak_fence": 3,
+   "minecraft:diorite": 22,
+   "minecraft:rotten_flesh": 2,
+   "minecraft:andesite": 14,
+   "minecraft:crafting_table": 1,
+   "minecraft:iron_ingot": 3,
+   "minecraft:granite": 36,
+   "minecraft:cooked_beef": 3,
+   "minecraft:apple": 4
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 165320,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261030-115905-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 44937,
+  "frozen_s": 143692.45,
+  "oracle_calls": 6
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 215843,
+  "free_wall_s": 23.51,
+  "watchdog_freezes": 0,
+  "steps": 91829,
+  "step_wall_s": 16192.06,
+  "barrier_wall_s": 993.84,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 1590,
+  "steps": 2072,
+  "verified": 49,
+  "failed": 1,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 1347,
+   "action_failed": 230,
+   "loop_detected": 8,
+   "repair_failed": 960,
+   "yielded": 2,
+   "respawn": 2,
+   "death": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 15,
+  "invalid_programs": 960,
+  "coded_decisions": 0,
+  "commander_decisions": 2069,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 1621,
+    "outcomes": {
+     "ok": 1605,
+     "timeout": 16
+    },
+    "tokens_in": 6268,
+    "cache_read": 150487509,
+    "cache_write": 9371345,
+    "tokens_out": 1128430,
+    "usd_billed": 0.0,
+    "usd_shadow": 127.6619,
+    "shadow_estimated": true,
+    "latency_p50_s": 6.41,
+    "latency_p90_s": 12.35
+   }
+  },
+  "calls_by_role": {
+   "direct2": 1621
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 127.6619,
+  "think_wall_s": 129029.1,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 2550,
+  "prefix_sha": "f89f9f9825dc7fdf",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x1 (last: \"verify:fields_ok full inventory read failed ...: the inventory screen did not...\")"
+  ],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 142,
+     "trail": 932
+    },
+    "overworld": {
+     "cells": 769,
+     "trail": 3525
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 87s; 50 blocks walked within 8 blocks of (-152, 204), 6 cells",
+     "center": [
+      -151.5,
+      203.7
+     ],
+     "radius": 7.9,
+     "cells": 6,
+     "path": 49.8,
+     "t": 3089.1,
+     "dim": "overworld"
+    }
+   ],
+   "loop_replans": 1,
+   "dead_end_rejections": 0,
+   "ascii_shown": 8,
+   "deaths": 2,
+   "stats": {
+    "observations": 1040919,
+    "refused": 0,
+    "samples": 4457,
+    "sightings": 241072,
+    "outcomes": 85,
+    "spots": 0,
+    "transits": 3
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261030-115905-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "food",
+    "furnace",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 4,
+   "retired_landmarks": 22,
+   "last_death_igt_s": 8736.85,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "iron_ore",
+     "iron_ore.strip_mine"
+    ],
+    "done_milestones": [
+     "bed",
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "food",
+     "furnace",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 31,
+    "ops_rejected": 17,
+    "stuck": 60,
+    "code_steers": 44,
+    "status_changes": 416,
+    "longest_same_reason_streak": 3,
+    "deaths": 2,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 2214,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 333,
+   "refreshed": 613,
+   "yields": 0,
+   "by_source": {
+    "safety_screen": 20,
+    "alarm": 94,
+    "stuck:L5": 40,
+    "supervisor.clock": 60,
+    "stuck:L4 supervisor.stall": 62,
+    "stuck:L5 watchdog": 13,
+    "stuck:L1": 34,
+    "stuck:L4": 6,
+    "stuck:L2 spatial": 1,
+    "stuck:L3 supervisor.loop": 1,
+    "supervisor": 1,
+    "death": 1
+   },
+   "by_severity": {
+    "warn": 238,
+    "high": 38,
+    "info": 57
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": []
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 2551,
+   "opus_reasons": {},
+   "actions": {
+    "sneak": 58,
+    "stairs": 107,
+    "tunnel": 135,
+    "scan": 139,
+    "goto_cell": 56,
+    "look_at": 619,
+    "look": 334,
+    "hotbar": 254,
+    "move": 524,
+    "wait_ticks": 83,
+    "reread": 50,
+    "use": 179,
+    "click_slot": 852,
+    "inventory": 149,
+    "mine_target": 127,
+    "mine_at": 67,
+    "pillar": 18,
+    "attack": 46,
+    "fight": 35,
+    "drop": 29,
+    "shelter": 9,
+    "hit": 7,
+    "retrace": 24,
+    "swap_hands": 3,
+    "seal": 6,
+    "pie_scan": 2,
+    "bridge": 21
+   },
+   "results": {
+    "OK": 1837,
+    "FAILED": 230,
+    "YIELDED": 2,
+    "DROPPED": 3
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 1606,
+     "FAILED": 203,
+     "YIELDED": 2,
+     "DROPPED": 3
+    },
+    "skill": {
+     "FAILED": 1,
+     "OK": 49
+    },
+    "v2": {
+     "OK": 182,
+     "FAILED": 26
+    }
+   },
+   "refusals": {
+    "direct.damaged": 18,
+    "direct.held_unknown": 1
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 138,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 2
+   },
+   "notes_chars": 653,
+   "notes": "DIED twice; the latest at step 1326 in the Nether: the kit is lost. Respawn = WORLD SPAWN (227,67,-62). I carry 2 yellow beds (unreadable to the reader). WATER BUCKET (filled at the lake (119,75,102)), 3 IRON INGOTS, 2 stone pickaxes, wooden pickaxe, crafting table, sticks 5, planks 8, cobble ~294, dirt 33. NO flint. PLAN: travel WSW (~bearing 74-78) to the LIT Overworld portal (-145..-144,12-14,1",
+   "last_actions": [
+    "#1671 scan views=8 pitch=15 -> OK | did not move; 0.0s IGT",
+    "#1672 look_at target=bearing:55; move keys=forward,jump ticks=80 -> OK [\"DROP AHEAD: ground you can step onto runs about 1 block ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 0 of 80 ticks; look at it before moving on\"] | did not move; facing 75/10 -> 55/49; target oak_leaves -> grass_block; 0.3s IGT",
+    "#1673 hotbar slot=3; look_at target=bearing:90; bridge n=12 -> FAILED (direct.bridge_blocked) [\"bridge n=12 -> direct.bridge_blocked (bridge 3/12: backing up stopped 0.3 block short of the edge (2 placed): a block at your feet or head height over the next cell (68,81..82,112, bearing 90) stops you. Turn that way and mine it (or tunnel), then bridge again); done before: hotbar slot=3, look_abs yaw=90\"] | moved 1.9b (dy +0.0) to 69.3 81.0 112.5; facing 55/10 -> -90/80; target oak_leaves -> cobblestone; inventory cobblestone -2; 4.2s IGT",
+    "#1674 look_at target=bearing:90; look dpitch=-55 dyaw=0; mine_target -> OK | did not move; facing -90/80 -> 90/25; target cobblestone -> oak_leaves; 1.1s IGT",
+    "#1674 look dpitch=-30 dyaw=0 -> OK | did not move; facing 90/25 -> 90/-5; 0.0s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 127.662,
+    "igt_s": 10817.8,
+    "think_wall_s": 129029.1,
+    "think_wall_s_per_decision": 50.58,
+    "usd_per_igt_min": 0.708,
+    "decisions_per_igt_min": 14.1,
+    "think_wall_s_per_igt_min": 715.6
+   }
+  },
+  "direct2": {
+   "turns": 1621,
+   "step_turns": 1606,
+   "summary_turns": 69,
+   "repair_turns": 15,
+   "seed_turns": 84,
+   "chapters": 85,
+   "restarts": 972,
+   "restart_reasons": {
+    "timeout": 16,
+    "open failed": 956
+   },
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 157186,
+   "tokens": {
+    "input": 6268,
+    "cache_read": 150487509,
+    "cache_write": 9371345,
+    "output": 1128430
+   },
+   "images": 3247,
+   "reflects": {
+    "start": 1,
+    "stuck": 329,
+    "damaged": 25,
+    "new dimension minecraft:overworld": 3,
+    "loop": 28,
+    "loop_detected": 8,
+    "tree node stone_axe stuck": 1,
+    "periodic review": 49,
+    "tree node food stuck": 1,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "tree node iron_ore.cave_walls.s.tunnel stuck": 1,
+    "new dimension minecraft:the_nether": 2,
+    "tree node iron_ore.cave_walls.s.step_down stuck": 1,
+    "tree node iron_ore.strip_mine stuck": 1,
+    "respawn": 2,
+    "tree node iron_ore.strip_mine.s.turn_and_tunnel stuck": 1,
+    "tree node iron_ore.cave_walls.s.keep_going stuck": 1,
+    "tree node iron_ore.strip_mine.s.keep_going stuck": 1,
+    "tree node nether_secured stuck": 1,
+    "tree node structure_bearing.bastion_first stuck": 1,
+    "tree node structure_bearing.fortress_first stuck": 1,
+    "death": 1,
+    "tree node iron_ore.cave_walls.s.aim stuck": 1,
+    "tree node iron_ore.strip_mine.s.step_down stuck": 1,
+    "tree node iron_ore.strip_mine.s.aim stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 139
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 6.41,
+   "latency_p90_s": 12.35,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 92836,
+    "cache_write": 5781,
+    "output": 696
+   },
+   "chapter_summaries": [
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD in the Overworld (health 15, food 6, no food items), then back to the Nether for pearls (warped forest ~(-285,48,-163), routed west of the bastion at (-218,76,-62)), then blaze rods at the fortress beside it (have 2 rods, 1 pearl).\nDONE THIS CHAPTER: From (-44,40,12) ",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD in the Overworld (health 15, food 4, no cooked food yet). Then back to the Nether for pearls (warped forest ~(-285,48,-163), routed west of the bastion at (-218,76,-62)), then blaze rods at the fortress beside it (have 2 rods, 1 pearl).\nDONE THIS CHAPTER: From the Ove",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD in the Overworld (health 15, food 4), then back to the Nether for pearls (warped forest ~(-285,48,-163), routed west of the bastion at (-218,76,-62)), then blaze rods at the fortress beside it (have 2 rods, 1 pearl).\nDONE THIS CHAPTER: Killed a pig at ~(-194,86,205) i",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD plus BEDS in the Overworld, then back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion at (-218,76,-62)), then blaze rods at the fortress beside it (have 2 rods, 1 pearl).\nDONE THIS CHAPTER: Cooked 2 porkchops in the furnace at (-195",
+    "CHAPTER SUMMARY. SUB-GOAL: reach the VILLAGE (east/south-east of world spawn ~(-145,75,205)) for ALL beds (5+), bread, hay bales and chests; kill animals on the way. Health 20, food 20, but NO food items. Then back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion a",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD + the VILLAGE (beds 5+, bread, hay, chests). Health 20, food 20, NO food items. After that: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,76,-62)), then blaze rods at the fortress beside it (have 2 rods, 1 pearl).\nDONE ",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD + the VILLAGE (beds 5+, bread, hay, chests). Health 20, food 20, food items: 1 rotten flesh only. After that: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,76,-62)), then blaze rods at the fortress beside it (have 2 rod",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD (+ the village if found: beds 5+, bread, hay, chests). Health 20, food 20. Food items: 1 RAW PORKCHOP (hotbar 6) + 1 rotten flesh (hotbar 4). After food: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,76,-62)), then blaz",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD (+ the village if found: beds 5+, bread, hay, chests). Health 20, food 20. Food items: 1 RAW PORKCHOP (hotbar 6) + 1 rotten flesh (main inventory). After food: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,76,-62)), the",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD + the VILLAGE (beds 5+, bread, hay, chests). Health 20, food 20. Food items: 1 COOKED PORKCHOP (hotbar 7) + 1 rotten flesh. After food: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,76,-62)), then blaze rods at the fort",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD (+ the village if found: beds 5+, bread, hay, chests). Health 20, food 20. Food items: 1 COOKED PORKCHOP (hotbar 7) + 1 rotten flesh. After food: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,76,-62)), then blaze rods a",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD (+ the village if found: beds 5+, bread, hay, chests). Health 20, food 19. Food items: 1 COOKED PORKCHOP (hotbar 7), 1 RAW MUTTON (hotbar 6), 1 rotten flesh. After food: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,76,",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD (+ the village if found: beds 5+, bread, hay, chests). Health 20, food 16. Food items: 1 COOKED MUTTON (hotbar 6), 1 COOKED PORKCHOP (hotbar 7), 1 rotten flesh. After food: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD (+ the village if found: beds 5+, bread, hay, chests). Health 20, food 15. Food items: 1 COOKED MUTTON (hotbar 6), 1 COOKED PORKCHOP (hotbar 7), 1 rotten flesh. After food: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD. Health 20, food 14. Food items: 1 COOKED MUTTON (hotbar 6), 1 COOKED PORKCHOP (hotbar 7), 1 RAW PORKCHOP (main), 1 rotten flesh. After food: back to the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (-218,76,-62)), then blaze rods at th",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD to 10+ items, then back to the Nether. Health 20, food 20. Food items: 6 COOKED PORKCHOPS (hotbar 7), 1 rotten flesh. After food: return west to the Overworld portal (-145,12,183), then the Nether for pearls (warped forest ~(-285,48,-163), routed WEST of the bastion (",
+    "CHAPTER SUMMARY. SUB-GOAL: get back west to the Overworld portal (-145,12,183) with food, then the Nether for pearls. Health 20, food 20. Food: 6 COOKED PORKCHOPS (hotbar 7), 1 RAW PORKCHOP (hotbar 6; cook it at a stop with the carried furnace + planks, or just carry it), 1 rotten flesh. The goal as",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD (10+ items), then back west to the Overworld portal (-145,12,183) and the Nether for pearls. Health 20, food 20. Food now: 6 COOKED PORKCHOPS (hotbar 7), 1 RAW PORKCHOP (hotbar 6), rotten flesh (main 10). DROPS ON THE GROUND to collect right now: 2 raw BEEF near (-22.",
+    "CHAPTER SUMMARY. SUB-GOAL: FOOD (10+ items), then back west to the Overworld portal (-145,12,183) and the Nether for pearls. Health 20, food 20. FOOD NOW: 7 COOKED PORKCHOPS (hotbar 7) + 1 COOKED BEEF (hotbar 3) = 8 items. No raw meat left.\n\nDONE THIS CHAPTER:\n- Dropped a netherrack stack (now 384) ",
+    "CHAPTER SUMMARY. SUB-GOAL: get back to the Overworld portal (-145,12,183) with food, then the Nether for pearls. Health 20, food 20. FOOD: 9 COOKED PORKCHOPS (hotbar 7) + 1 COOKED BEEF (hotbar 3) = 10 items (food goal met). DONE THIS CHAPTER: Killed one more pig near (-17,70,197): fight with no box ",
+    "CHAPTER SUMMARY. SUB-GOAL: reach the Overworld portal (-145,12-14,183, underground) and go into the Nether for pearls. Health 20, food 20. FOOD: 9 cooked porkchops (hotbar 7) + 1 cooked beef (hotbar 3) = 10 items (goal met). Time: night (~15500 ticks); being underground is fine, but watch out for ca",
+    "CHAPTER SUMMARY. SUB-GOAL: reach the Overworld portal (-145..-144, y12-14, z183, underground) and enter the Nether for pearls. Health 20, food 20. FOOD: 9 cooked pork (hotbar 7) + 1 cooked beef (hotbar 3). Time: night (~20500); dawn ~23000. Being underground is fine.\n\nDONE THIS CHAPTER:\n- The direct",
+    "CHAPTER SUMMARY. SUB-GOAL: reach the Overworld portal (-145..-144, y12-14, z183, underground) and enter the Nether for pearls. Health 20, food 20. FOOD: 9 cooked pork (hotbar 7) + 1 cooked beef (hotbar 3). Time: day (~400, a new day). DONE THIS CHAPTER: - The y44 tunnel west along z 199.5 from (-131",
+    "CHAPTER SUMMARY. SUB-GOAL: travel in the Nether to the WARPED FOREST ~(-285,48,-163) for ender pearls (boat trap on calm endermen), routed WEST of the bastion (-218,76,-62). Then blaze rods at the fortress beside the forest. Health 20, food 20, 9 cooked porkchops (hotbar 7); the beef was eaten.\nDONE",
+    "CHAPTER SUMMARY. SUB-GOAL: travel in the Nether to the WARPED FOREST ~(-285,48,-163) for ender pearls (boat trap on calm endermen), staying away from the bastion (-218,76,-62). Then blaze rods at the fortress beside the forest. Health 20, food 20, 9 cooked porkchops (hotbar 7).\nDONE THIS CHAPTER: Fo",
+    "CHAPTER SUMMARY. SUB-GOAL: travel in the Nether to the WARPED FOREST ~(-285,48,-163) for ender pearls (boat trap on calm endermen), staying away from the bastion (-218,76,-62). Then blaze rods at the fortress beside the forest. Health 20, food 20, 9 cooked porkchops (hotbar 7).\n\nDONE THIS CHAPTER:\n-",
+    "CHAPTER SUMMARY. STATUS: I DIED (step 680) and lost the whole kit in Nether lava. While travelling to the warped forest I bridged N with cobble at y74 from (-283.5,75,-95) to (-283.5,75,-108.3) over a crimson valley. Then I ran tunnel from the bridge end: it stepped off the edge, I fell 44 blocks in",
+    "CHAPTER SUMMARY. STATUS: rebuilding after dying (step 680) in Nether lava with the whole kit lost. EMPTY inventory, health 20, food 20. It's morning, Day 38 (I slept; F3 day time may read oddly). DONE THIS CHAPTER: found the door of the small village house (posts x238-242, z-1..3; door on the SOUTH ",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20, NO food items. Time: dawn of Day 38/39 (F3 ~22300; F3 day time may read oddly after sleeping, so trust the sky). Respawn point SET at the yellow village bed (241,73,1) (small pink-ter",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20, NO food items. Time: morning (F3 ~23600, a new day). Respawn point SET at the yellow village bed (241,73,1) (small pink-terracotta house, door S face (240,73,3)). DONE THIS CHAPTER: -",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20, NO food items yet. Day (F3 ~330 ticks, morning). Respawn point SET at the yellow village bed (241,73,1) (small pink-terracotta house, door S face (240,73,3)). DONE THIS CHAPTER: - Cam",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20. Day (F3 ~1350 ticks, morning of Day 38). Respawn point SET at the yellow village bed (241,73,1) (small pink-terracotta house, door on the S face (240,73,3)).\nDONE THIS CHAPTER: - Mine",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 17. Day (F3 ~5200 ticks). Respawn point SET at the yellow village bed (241,73,1) (small pink-terracotta house, door on the S face (240,73,3)).\nDONE THIS CHAPTER:\n- Finished the oak at (25",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 17. Day (F3 ~9900 ticks; dusk at ~12000, so about 100 s of day left; underground the night doesn't matter: keep mining with the way sealed). Respawn point SET at the yellow village bed (2",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20. NIGHT now (F3 ~13870); I'm underground in my own stair cut, so keep working down here. Respawn point SET at the yellow village bed (241,73,1) (small pink-terracotta house, door on the",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20. NIGHT (F3 ~15400); I'm underground in my own staircase at (179.2,26,51.3), safe. Respawn SET at the village bed (241,73,1) (door S face (240,73,3)).\nDONE THIS CHAPTER: Mined an iron v",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20. NIGHT ending (F3 ~21600; dawn ~23000). Respawn SET at the village bed (241,73,1) (door S face (240,73,3)). DONE THIS CHAPTER: - Crafted the IRON PICKAXE (hotbar 8) and a BUCKET (hotba",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health ~19, food 17 (eating now). DAWN (F3 ~22350). Respawn SET at the village bed (241,73,1) (door S face (240,73,3)).\n\nDONE THIS CHAPTER:\n- The tunnel S along x114.5 opened into a dark cave at (114,26,",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20. DAY (F3 ~130 ticks, early morning). Respawn SET at the village bed (241,73,1) (door S face (240,73,3)). DONE THIS CHAPTER: - Took 2 iron ingots from the furnace in the cave at (119,27",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20. DAY (F3 ~5270 ticks; dusk ~12000). Respawn SET at the village bed (241,73,1) (door S face (240,73,3)). IRON KIT DONE: iron pickaxe (h8), bucket (h9), SHIELD (offhand), FLINT AND STEEL",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20. DAY (F3 ~7600 ticks; dusk ~12000). IRON KIT DONE: iron pickaxe (h8), bucket (h9), SHIELD (offhand), FLINT AND STEEL (main inventory; move it to the hotbar before the portal). DONE THI",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20. DAY (F3 ~9000 ticks; dusk ~12000, mobs from ~13000). The respawn point is the WORLD SPAWN (I broke and carry the village yellow bed). IRON KIT DONE: iron pickaxe (h8), bucket (h9), SH",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20, armor 3 (leather tunic + pants now WORN). NIGHT starting (F3 ~12740; mobs out until ~23000). The respawn point is the WORLD SPAWN. IRON KIT DONE: iron pickaxe (h8), bucket (h9), SHIEL",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 20, armor 3 (leather tunic + pants worn). DAWN (F3 ~22455; mobs burn soon after ~23500). The respawn point is the WORLD SPAWN. IRON KIT DONE: iron pickaxe (h8), bucket (h9), SHIELD (offha",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 17, armor 3 (leather tunic + pants worn). DAY (F3 ~3100 ticks; dusk ~12000). The respawn point is the WORLD SPAWN. IRON KIT DONE: iron pickaxe (h8), bucket (h9), SHIELD (offhand), FLINT A",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 17, armor 3 (leather tunic + pants worn). DUSK/NIGHT (F3 ~12155), but I'm UNDERGROUND at y14, so it's safe. The respawn point is the WORLD SPAWN. IRON KIT DONE: iron pickaxe (h8), bucket ",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680 (whole kit lost in Nether lava). Health 20, food 16, armor 3 (leather tunic and pants worn). NIGHT (F3 ~16040; mobs until ~23000), but I'm underground. The respawn point is the WORLD SPAWN. IRON KIT DONE: iron pickaxe (h8; it's now my O",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680. Health 20, food 16, armor 3 (leather tunic and pants). NIGHT (F3 ~19120; mobs until ~23000); I'm underground in a sealed tunnel, which is safe. The respawn point is the WORLD SPAWN. THIS CHAPTER: - Got out of the flooded water+lava cav",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 680. Health 20, food 16 (eating bread now), armor 3 (leather tunic+pants). NIGHT (F3 ~19185; mobs until ~23000); I'm in a sealed 1x2 tunnel at (-141.5,14,180.4), safe. Respawn = WORLD SPAWN. THIS CHAPTER: crafted from 2 logs: 8 planks -> a ",
+    "CHAPTER SUMMARY. STATUS: back in the NETHER (arrived at IGT ~8158s). Health 19, food 20, armor 3 (leather tunic and pants). The respawn point is still the WORLD SPAWN: the bed can't be placed because `use` refuses with the bed held (\"hotbar slot unreadable\", tried again here and it failed). THIS CHA",
+    "CHAPTER SUMMARY. STATUS: in the NETHER heading to the warped forest ~(-285,48,-163) for pearls (boat trap on CALM endermen). Health 20, food 20, armor 3 (leather tunic+pants). Respawn = WORLD SPAWN (the bed can't be placed: use refuses with it held). THIS CHAPTER: left the portal (-18,35,21) (magma ",
+    "CHAPTER SUMMARY. STATUS: in the NETHER, heading for the warped forest ~(-285,48,-163) for pearls (boat trap on CALM endermen), routed WEST of the bastion (-218,76,-62) as the operator asked. Health 20, food 20, armor 3 (leather tunic+pants). Respawn = WORLD SPAWN (the bed can't be placed: use refuse",
+    "CHAPTER SUMMARY. STATUS: in the NETHER, heading for the warped forest ~(-285,48,-163) for pearls (boat trap on CALM endermen), routed WEST of the bastion (-218,76,-62). Health 20, food 20, armor 3 (leather tunic+pants). Respawn = WORLD SPAWN (the bed can't be placed). THIS CHAPTER: from the solid tu",
+    "CHAPTER SUMMARY. STATUS: I DIED (step 1326) in the Nether and respawned at the WORLD SPAWN (227,67,-62) with an EMPTY inventory, health 19, food 20. It is DUSK (day time 12000; beds work from ~12542, monsters from ~13000). I'm at (239.7,73,-2.0) against the north wall (white terracotta, a window) of",
+    "CHAPTER SUMMARY. STATUS: rebuilding from nothing after the death at step 1326 (Nether fall). I respawned at the WORLD SPAWN (227,67,-62). Now NIGHT is starting (day time ~12670; monsters from ~13188 to ~23000). I'm INSIDE a village house at (241,73,2.2) with the door (240,73-74,3, south side) CLOSED",
+    "CHAPTER SUMMARY. STATUS: rebuilding from nothing after the death at step 1326 (Nether fall). The respawn point is still the WORLD SPAWN (227,67,-62). It's NIGHT (day time ~13600; monsters until ~23000). Health 11, food 17, armour 0, no food items. I'm underground on my own staircase going down WEST ",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62). Now DAWN (day time ~23990; a new day starts). I'm standing in the open south door of the village house at (240.4,73.2,2.7), facing south, walking out toward oak trees ~10-15 blocks S/S",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62). DAY (day time ~860, a full day ahead). Health 11, food 17, armour 0, NO food items. I'm at (219.4,67,18.7) next to my CRAFTING TABLE at (219,67,19), with its screen OPEN, finishing a S",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62). DAY (day time ~1640; night from ~12500, monsters from ~13000). Health 11, food 16, armour 0, NO food items. I'm at (262,71,40) in the village centre (plains) by the market stalls, walk",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62). DAY (day time ~2060; dusk ~12000, monsters from ~13000). Health 17, food 17, armour 0. I'm at (277.7,67.9,55.1) on the SE edge of the village (plains), facing north, running a scan to ",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62); no bed placed yet. DAY (day time ~2680; dusk ~12000, monsters from ~13000). Health 20, food 20, armour 0. I'm at (289.7,66.9,35.8) just north of a looted village house, heading NW to t",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62); no bed placed yet. DAY (day time ~3420; dusk ~12000, monsters from ~13000). Health 20, food 20, armour 0. I'm at (282.5,68,17.3) on a grass terrace just south of a small village house ",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62); no bed placed yet. DUSK/NIGHT (day time ~12740), but I'm underground at (262.5,24,14.7) in my own staircase (light 0). Health 20, food 20. SUB-GOAL: IRON. Found IRON ORE at (262,23,15)",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62); no bed placed yet. NIGHT (day time ~14760; dawn at ~23000-24000), but I'm underground at (262.5,23.5,31.3) at the end of a fresh y23 tunnel running south from (262,23,15). Health 20, f",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62); no bed placed yet. NIGHT (day time ~17000; dawn ~23000-24000). I'm underground at (272.4,22,29.5), health 20, food 20. SUB-GOAL: the iron kit (bucket, flint and steel, iron pickaxe, sh",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62); no bed placed yet. NIGHT (day time ~20200; dawn ~23000-24000). I'm underground at (262.6,23,16.5) in front of my FURNACE (262,23,14), with its screen open. Health 20, food 20. SUB-GOAL",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62); no bed placed yet. NIGHT (day time ~20770; dawn ~23000-24000). Health 20, food 19. I'm underground at (262.6,24,14.9) standing on top of my FURNACE (262,23,14), at the bottom of my old",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62); no bed placed yet. DAY (day time ~240, a full day ahead; dusk ~12000). Health 20, food 20. I'm on the surface at (242.3,73,63.7) on the SW edge of the village, in a forest, under a dir",
+    "CHAPTER SUMMARY. STATUS: rebuilding after the death at step 1326 (Nether fall). Respawn = WORLD SPAWN (227,67,-62); no bed placed yet. DAY (day time ~3400; dusk ~12000). Health 20, food 20. SUB-GOAL: reach the already-LIT Overworld portal at (-145..-144,12-14,183) (underground; my old surface entry "
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 14.1,
+   "think_wall_s_per_igt_min": 715.6
+  },
+  "arbiter_tiers": {
+   "commander": 2069
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261030-115905-direct2-i2/video.mp4",
+  "bytes": 397434688,
+  "fps_out": 4.0,
+  "frames": 106949,
+  "duplicates": 28,
+  "skipped_late": 2,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 446,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    61.1,
+    0.548
+   ],
+   [
+    490.0,
+    0.276
+   ],
+   [
+    1358.0,
+    0.25
+   ],
+   [
+    112716.4,
+    0.265
+   ],
+   [
+    115437.5,
+    0.283
+   ],
+   [
+    117983.4,
+    0.302
+   ],
+   [
+    120367.8,
+    0.322
+   ],
+   [
+    122605.3,
+    0.343
+   ],
+   [
+    124707.6,
+    0.364
+   ],
+   [
+    126685.2,
+    0.387
+   ],
+   [
+    128548.2,
+    0.41
+   ],
+   [
+    130305.2,
+    0.434
+   ],
+   [
+    131964.4,
+    0.459
+   ],
+   [
+    133532.9,
+    0.485
+   ],
+   [
+    135017.2,
+    0.512
+   ],
+   [
+    136423.3,
+    0.54
+   ],
+   [
+    137756.9,
+    0.569
+   ],
+   [
+    139444.5,
+    0.609
+   ],
+   [
+    141020.3,
+    0.651
+   ],
+   [
+    142494.0,
+    0.696
+   ],
+   [
+    143873.9,
+    0.742
+   ],
+   [
+    145168.0,
+    0.79
+   ],
+   [
+    146382.9,
+    0.84
+   ],
+   [
+    147525.6,
+    0.893
+   ],
+   [
+    148601.1,
+    0.947
+   ],
+   [
+    149615.0,
+    1.004
+   ],
+   [
+    150571.4,
+    1.063
+   ],
+   [
+    151475.0,
+    1.124
+   ],
+   [
+    152329.4,
+    1.187
+   ],
+   [
+    153138.0,
+    1.253
+   ],
+   [
+    153904.0,
+    1.322
+   ],
+   [
+    154630.3,
+    1.393
+   ],
+   [
+    155492.8,
+    1.486
+   ],
+   [
+    156300.3,
+    1.582
+   ],
+   [
+    157058.9,
+    1.684
+   ],
+   [
+    157771.7,
+    1.789
+   ],
+   [
+    158442.4,
+    1.9
+   ],
+   [
+    159074.2,
+    2.015
+   ],
+   [
+    159669.9,
+    2.134
+   ],
+   [
+    160232.2,
+    2.259
+   ],
+   [
+    160763.5,
+    2.389
+   ],
+   [
+    161266.1,
+    2.524
+   ],
+   [
+    161741.4,
+    2.664
+   ],
+   [
+    162192.0,
+    2.808
+   ],
+   [
+    162619.4,
+    2.959
+   ],
+   [
+    163025.0,
+    3.116
+   ],
+   [
+    163487.1,
+    3.313
+   ],
+   [
+    163921.8,
+    3.519
+   ],
+   [
+    164331.6,
+    3.733
+   ],
+   [
+    164717.4,
+    3.957
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

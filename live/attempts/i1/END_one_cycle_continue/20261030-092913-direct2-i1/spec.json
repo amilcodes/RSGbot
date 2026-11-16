@@ -1,0 +1,72 @@
+{
+ "id": "END_one_cycle_continue",
+ "title": "End practice, continued in place (a restart on new code): kill the dragon in one cycle",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 2.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "dragon",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "dragon.first_perch",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "dragon.killed",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You are on the obsidian platform at the edge of the End (about 100, 49, 0), just arrived, with: 7 beds (hotbar 1, 3, 4 and 7, three more in the inventory), 4 obsidian (hotbar 5), 128 cobblestone (hotbar 2 and the inventory), an iron pickaxe (hotbar 6), a stone axe (hotbar 0), 20 cooked beef (hotbar 8), a bow, arrows and a water bucket in the inventory and a shield in the offhand. GOAL: kill the ender dragon in ONE CYCLE: beds at its first perch on the fountain. THE END: endermen stand all over the island. Never let the crosshair rest level over open ground: that is where their eyes are, and a stared-at enderman teleports to you and hits 4-6 a blow. Look DOWN at the ground ahead or UP at the sky (the dragon); the harness moves level looks 20 degrees down for you (the horizon stays in the top of the frame). Never walk toward the void at the island's edge. The fountain is the bedrock pillar in the middle of the island at x 0, z 0 (its height differs by world; F3 shows it when you are there), in a one-block-deep pit ringed by bedrock, among the tall obsidian pillars with the crystals on top: leave the crystals alone. THE DRAGON: it circles the pillars. Each time it finishes a lap it may come down to perch on top of the fountain (1 chance in crystals+3: a few minutes with all ten crystals). In between it sometimes swoops at you and spits fireballs that leave PURPLE clouds on the ground: never stand in purple (dragon's breath: about 3 hearts a second); step out sideways at once. When it perches its body sits on the pillar and its head hangs low, about 6-7 blocks out from the pillar; it may land facing away and turns its head toward the nearest player only in short windows between roars and 10-second breaths of purple flame onto the ground in front of its head, so turning to you can take 10-30 seconds; while a player is within 20 blocks it stays (up to four breaths), otherwise it flies off after 5 seconds. Arrows do nothing to a perched dragon. BEDS: a bed used in the End explodes (power 5). Under the perched dragon's head one takes ~50 of its 200 HP, so 4 kill it; each blast hurts it only half a second or more after the last. The same blast takes most of your health unless solid blocks hide the bed from your whole body: that is the obsidian cover. TWO ACTIONS DO THE EXACT PART (coordinates are relative to the pillar at x 0, z 0): bed_setup, standing on the ground in the cell 4 east and 3 south of the pillar (F3 x 4.2-4.8, z 3.2-3.8), builds the cover: the bed spot (two obsidian set into the ground 5 and 6 east, 3 south) and a shield obsidian (5 east, 2 south). bed_bomb n=4, standing in the pit cell 2 east and 1 south of the pillar (F3 x 2.2-2.8, z 1.2-1.8, one block lower than the ground), places and blows up 4 beds on the spot, half a second apart, each costing you about half a heart behind the shield. FIREBALLS: when it swoops it spits a purple fireball; where it lands a purple cloud grows from 3 to 7 blocks wide over 30 seconds and does about 6 a second: you die in it in 3 seconds. When the subtitles say the dragon shoots, or you see a fireball coming, sprint 8+ blocks sideways at once, and never walk into or stand near a cloud. THE PLAN: (1) Get to the fountain fast and under cover. If the platform is inside the end stone (walls around you), do not dig up to the open surface: tunnel west at the platform's level (tunnel n=16, again and again) toward x 0, and only come up (stairs up) when x is under 15: underground no fireball and no enderman reaches you. On the open surface walk and sprint west, looking down; bridge with cobblestone over gaps and holes (never jump them). (2) goto_cell x=4 z=3, then bed_setup. (3) Back off east to a watch spot on flat open ground about 30 blocks east of the pillar (near the fountain it swoops and shoots at you about every other lap; farther out much less), facing the fountain, and wait with wait_perch ticks=100 again and again (every wait in the End comes back the moment it shoots or hurts you: then sprint 8+ blocks sideways at once). Each time look at the fountain: when the dragon is gliding in low toward it or spiralling down onto it (that takes ~15 seconds), sprint there at once: it stays only if it sees you within 20 blocks within 5 seconds of landing. (4) Run in toward the fountain, then goto_cell x=2 z=1 (the pit stance) and stay there: the pit is outside its breath, and it turns its head toward you. When its head hangs over the bed spot (east-south-east of the pillar, low, close), run bed_bomb n=4. If it still lives, move more beds into the hotbar and bed_bomb again while it is perched. Eat if you fall under 12. (5) When it dies the fountain fills with the black exit portal: wait for the death animation to end, then walk in. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): RESTART ON NEW CODE, same world, same moment (the game was frozen for the restart). What happened: in the first perch you landed 4 beds from the pit stance; the dragon went 197 -> 160 -> 123 -> 119 HP and then took off: vanilla sends a perched dragon away once it has taken more than 50 damage on that perch, so the beds must go off one right after another while its head is still low (bed_bomb now fires each one half a second after the last and punches out the fire a blast leaves on the spot). The dragon is circling again with about 122 HP. bed_setup is still built (bed spot obsidian at 5,60,3 and 6,60,3, shield 5,61,2). You have 3 beds left, all in the inventory (not the hotbar): open the inventory and move them into the hotbar now (the HUD shows beds as \"?\"). Then go back to the watch spot and wait for the next perch (wait_perch ticks=100); when it comes down, goto_cell x=2 z=1 and bed_bomb n=3 the moment its head hangs over the bed spot. Eat to stay at 20."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1200.0,
+ "wall_budget_s": 10800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Continue an END_one_cycle world on the same game (KEEP_GAME). RSG_CONTINUE_NOTE carries the state."
+}

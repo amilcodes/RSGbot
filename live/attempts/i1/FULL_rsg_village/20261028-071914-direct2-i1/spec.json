@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), behind (F3 yaw -180): Front shows village buildings and a stone tower on the right horizon. Right and behind show several wood-and-cobblestone houses with roofs. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld -284 11..13 -99..-98; Nether -21..-20 33..35 2\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: -262 70 -230 > -295 70 -236 > -278 56 -224 > -278 64 -174 > -296 39 -165 > -292 15 -143 > -292 12 -111 > -294 42 -131 > -286 17 -113 > -292 12 -138 > -292 28 -156 > -291 12 -137 > -291 12 -111 > -294 34 -122 > -282 14 -113 > -284 11 -97 | -258 70 -236 > -281 69 -226 > -298 70 -243 > -301 68 -218 > -294 65 -195 > -319 64 -191 > -310 68 -215 > -310 68 -239 > -287 70 -227 > -274 53 -239 > -289 40 -248\nNether: -20 33 2 > -3 35 1 > 13 36 2 > 30 37 2 > 52 37 20 > 38 37 28 > 30 53 35 > 18 59 25 > 4 59 35 > 4 61 51 > 2 50 80 > -9 38 80 > -26 38 80 > -42 38 80 > -58 38 80 > -71 46 75 > -84 46 64 > -95 35 68 > -79 38 68 > -63 38 69 > -50 38 78 > -34 38 78 > -22 38 67 > -11 38 80 > -8 47 67 | -19 33 2 > -19 30 -1\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#432 saw: The furnace screen had already closed; the beef is cooking. The table is in main row 1, column 2 (inventory GUI slot 10). | why: Open the inventory and swap the table into hotbar 1 (slot 36) and the rotten flesh into main.\n#433 saw: The crafting table is now in hotbar 1. The inventory screen is open. | why: Close, select the table, and pitch down to the floor just before the furnace (top face of (-290,39,-249)), then place it. The next frame should show the tabl...\n#434 saw: The table placement failed again on the top of (-290,39,-249). My body edge is at z -248.0, exactly the border of the target cell (-290,40,-249), so my hitbo... | why: Back off south about 0.3 blocks while crouched (the pit is nearby; crouching keeps me from falling), keep the aim, and place again. The next frame should sho...\n#435 saw: Still at (-289.3,40,-247.7): the crouched back move didn't move me (the pit edge behind holds me), and the table still didn't place on (-290,39,-249). | why: Change the spot: face south along the tunnel and place the table on the floor ~3 blocks away (past the pit), well clear of my body. The next frame should sho...\n#436 saw: The crafting table is placed at (-290,40,-246), 2 blocks south, and the crosshair is on it. Still crouched. | why: Sneak off (crouched use would place a block), open the table, and put iron in grid 4, 6, 8 for a bucket. The iron is at table slot 34 (main row 3, column 7).\n#437 saw: The table GUI is open. One iron is in grid 4 (the result shows 9 nuggets) and the cursor holds the other 5. | why: Finish the bucket's V (grid 6 and 8), park the remaining 3 iron back in slot 34, then take the bucket. Next: the iron pickaxe (iron in grid 1-3, sticks in 5 ...\n#438 saw: The bucket is crafted and sits in hotbar 1. The table GUI is still open. 3 iron ingots are at table slot 34 and 2 sticks at hotbar 6 (table slot 42). | why: REFLECT: progress is good (bucket done). The portal is already lit, so flint and steel isn't urgent. The known iron ore at (-289,40,-168) lies on my way to t...\n#439 saw: There's iron in grid 1-3. The sticks are at hotbar 6 (table slot 42). | why: Putting the sticks in grid 5 and 8 finishes the iron pickaxe; then I shift-click the result. The next frame should show the iron pickaxe in the inventory.\n#440 saw: The iron pickaxe is crafted (hotbar 6), so the clicks did work. No sticks are left; there are 2 planks in hotbar 8 (table slot 44). | why: Progress was made (bucket, iron pickaxe). While the table is open, I'll turn the 2 planks into 4 sticks for spare stone pickaxes. The next frame should show ...\n#441 saw: 4 sticks are in hotbar 8 and the iron pickaxe is in 6. The table GUI is open and the crosshair is on the table at (-290,40,-246). | why: Close the GUI, then mine the table to carry it (code picks the axe). The next frame should show crafting_table +1 and the tunnel south clear.\n\nPINNED NOTES: Hotbar: 1 bucket, 2 coal 7, 3 cooked beef 2, 4 cooked pork 2, 5 stone axe, 6 sticks 2, 7 cobble 28, 8 planks 2, 9 stone pickaxe. Crafting iron pickaxe (3 iron). Main: torch 3, rotten flesh, leather 3, 2 beds, raw pork 2, dirt, cobble 64, andesite, granite, a spare stone pickaxe, wooden pickaxe. CRAFTING TABLE placed at (-290,40,-246) (blocks the tunnel south: pick it up). FURNACE at (-290,40,-250) cooking 2 beef. Tunnel: staircase from the surface (-274,68,-224) north down to (-274,40,-252), west to (-290,40,-252), south to (-290,40,-236). Pits at (-290/-291,37-39,-247/-248). Known ore (-289,40,-168), (-290,40,-170): need iron for flint and steel and the shield. Gravel (-283,12,-114). Overworld portal (-284,11..13,-99), already lit. Nether portal (-20,33,2), lava just north. Respawn = world spawn village. Screen ids: inventory GUI grid 1-4, main 9-35, hotbar 36-44; table grid 1-9, main 10-36, hotbar 37-45; furnace in 0, fuel 1, out 2, main 3-29, hotbar 30-38. Placing blocks: aim 2+ blocks away.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: the iron kit (bucket, iron pickaxe, flint and steel, shield), then food, then back to the Overworld portal and the Nether. STATE (IGT ~1824s, night, day time ~20190, dawn ~23000): underground in my Y40 tunnel at (-289.3,40,-247.7), health 20, food 15. The crafting table GUI is open: I'm crafting a BUCKET (3 iron in grid 4, 6, 8). After that, 3 iron should remain (table GUI slot 34). INVENTORY: hotbar 1 empty, 2 coal 7, 3 cooked_beef 2, 4 cooked_porkchop 2, 5 stone_axe, 6 sticks 2, 7 cobblestone 28, 8 oak_planks 2, 9 stone_pickaxe. Main: torch 3, rotten_flesh 2, leather 3, white_bed x2, raw porkchop 2, oxeye daisy, dirt 12, cobblestone 64, andesite 11, granite 18, a spare stone_pickaxe, wooden_pickaxe. CRAFTING TABLE at (-290,40,-246), 2 blocks south of me in the tunnel; pick it up when done (it blocks the tunnel south). FURNACE at (-290,40,-250), 2 north, cooking 2 raw beef (1 coal fuel loaded); collect the cooked beef, add the 2 raw porkchops, and pick the furnace up after. THIS CHAPTER: Mined 4 more iron ore in the west wall/floor at (-291,39..40,-247/-248), leaving pits at x -290/-291, Y37-39, z -247/-248 beside the tunnel (the drops were collected by walking into the pit; retrace climbs back out). Smelted 6 iron ingots in total. Placing the table failed twice when aiming at the floor cell right next to my body (my hitbox touched it); aiming 2+ blocks away worked. The back move with sneak on didn't move me at a pit edge. NEXT: 1) Finish the bucket (shift-click 0). Then the IRON PICKAXE: 3 iron in grid 1, 2, 3 and sticks in 5 and 8. I have exactly 2 sticks, so make more first from the 2 planks (2 planks stacked vertically, grid 1 and 4 \u2192 4 sticks). That leaves 0 iron for flint and steel and the shield. Alternative: skip the iron pickaxe for now and keep 1 iron for flint and steel plus 1 for the shield; the shield needs 6 planks (more wood needed). Decide: flint and steel is REQUIRED for the portal (or relighting it), so keep at least 1 iron for it. Suggested: bucket (3) + flint and steel (1) + shield (1) and 1 spare; mine more iron for the pickaxe as I go. 2) Pick up the table, take the cooked beef, cook the porkchops, and pick up the furnace (stone pickaxe). 3) Flint: gravel at (-283,12,-114) near the portal. 4) Food: only 4 cooked + 2 raw; the goal wants 10+. Hunt cows and pigs on the plains east and south of the village BY DAY (after ~23000 day time). 5) Back to the Overworld portal (-284,11..13,-99): the old trail (-278,56,-224) > (-278,56,-207) > (-278,64,-174) > (-296,39,-165) > (-292,27,-155) > (-292,15,-143) > (-292,12,-127) > (-292,12,-111) > east along z -108.5 to the crossroads (-283,12,-109) > south along x -282.5 to the portal room. Known iron ore at (-289,40,-168)/(-290,40,-170) on the way. Place a bed by the portal and use it (bed trick: swap_hands puts the bed in the offhand, select an empty hotbar slot, aim at the floor 1-2 ahead with the head cell free, use). Leave a chest with a spare pickaxe, sticks and food. 6) Nether portal (-20,33,2) has lava just north of it. No Nether structure within x -210..180, z -125..208. QUIRKS: the inventory counts in the packet lag (reread fields=inventory). The forward drop guard misfires at pits and steps: face away and use back moves, or retrace. The lava_in_view alarm here has been the torch/fire sprite (no real lava seen). AVOID: the surface at night (zombies and skeletons heard; my staircase is open to the surface at (-274,68,-224)); hitting villagers or the golem; hand-mining stone; going to the Nether without 10+ cooked food."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

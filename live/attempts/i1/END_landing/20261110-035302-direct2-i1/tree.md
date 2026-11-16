@@ -1,0 +1,67 @@
+# Objective tree (IGT 6:23, decision 131)
+
+active: run > dragon > dragon_killed
+
+- **run** (AND) You are on the obsidian platform at the edge of the End (about 100, 49, 0), just: active
+  - **overworld_kit** (AND) Overworld and kit: done; supervisor phase end_arrival
+    - **logs** (LEAF) 3+ logs: done; implied by crafting_table @6:23
+    - **crafting_table** (LEAF) crafting table placed or held: done; implied by wooden_pickaxe @6:23
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: done; inv pickaxes 1>=1 @6:23 #131
+    - **cobblestone_3** (OR) first 3 cobblestone: done; inv cobblestone 63>=3 @6:23 #131; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: done; milestone cobblestone_3 done
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: done; inv stone_or_better_pickaxes 1>=1 @6:23 #131
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: done; inv cobblestone 63>=14 @6:23 #131
+    - **stone_axe** (LEAF) stone axe: done; inv stone_axe 1>=1 @6:23 #131
+    - **iron_ore** (OR) 8 iron (ore or ingots): pending; route cave_walls by code (default route)
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: pending
+      - **iron_ore.strip_mine** (LEAF) staircase to Y 40-50 and strip-mine: pending
+    - **furnace** (LEAF) furnace placed: pending
+    - **iron_ingots** (LEAF) 8 iron ingots: pending
+    - **bucket** (LEAF) bucket: done; inv water_bucket 1>=1 @6:23 #131
+    - **flint** (LEAF) flint: pending
+    - **flint_and_steel** (LEAF) flint and steel: pending
+    - **iron_pickaxe** (LEAF) iron pickaxe: done; inv iron_pickaxe 1>=1 @6:23 #131
+    - **shield** (LEAF) shield: done; ledger ow.shield @6:23 #131
+    - **boat** (LEAF) boat: pending
+    - **food** (LEAF) food for an hour: done; inv food 1664>=245 @6:23 #131
+    - **bed** (LEAF) bed: done; landmark bed (1 64 0) @6:23 #131
+    - **cobblestone_64** (LEAF) 64 cobblestone: done; ledger ow.cobblestone_64 @6:23 #131
+  - **portal** (AND) Portal: done; supervisor phase end_arrival
+    - **water_bucket** (LEAF) water bucket: done; inv water_bucket 1>=1 @6:23 #131
+    - **lava_found** (OR) lava pool found: pending; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: pending
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: pending
+    - **portal_lit** (LEAF) portal lit: pending
+    - **respawn_set** (LEAF) respawn set at the portal: pending
+    - **enter_nether** (LEAF) in the Nether: pending
+  - **nether_search** (AND) Nether search: done; supervisor phase end_arrival
+    - **nether_secured** (LEAF) arrival secured: pending
+    - **gold_boots** (LEAF) gold boots on: pending
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: done; supervisor phase end_arrival
+    - **pearls_12** (OR) 12 ender pearls: done; implied by eyes_12 @6:23; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: done; milestone pearls_12 done
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: done; supervisor phase end_arrival
+    - **blaze_rods_7** (LEAF) 7 blaze rods: done; implied by eyes_12 @6:23
+  - **exit_locate** (AND) Exit and location: done; supervisor phase end_arrival
+    - **eyes_12** (LEAF) 12+ eyes of ender: done; implied by back_overworld @6:23
+    - **back_overworld** (LEAF) back in the Overworld: done; implied by stronghold_estimate @6:23
+    - **stronghold_estimate** (LEAF) stronghold located: done; ledger exit.eye_sank @6:23 #131
+  - **stronghold** (AND) Stronghold: done; supervisor phase end_arrival
+    - **portal_room** (LEAF) portal room found: done; implied by in_the_end @6:23
+    - **in_the_end** (LEAF) in the End: done; dim the_end @0:11 #1
+  - **end_arrival** (AND) End arrival: done; supervisor phase dragon
+    - **on_island** (LEAF) on the island inside the pillars: done; ledger end.inside_ring @0:59 #12; 10 ok / 1 failed (bridge_blocked x1)
+  - **dragon** (AND) Dragon: active
+    - **dragon_killed** (LEAF) dragon killed: active; unblocked: nothing else is ready; 138 ok / 9 failed (primitive_error x5, damaged x3, death:fall x1); stuck
+      - note: "Body arrows healed away by crystals; now targeting crystals on tower tops with the bow (look up at towers)."
+      - note: "Crystal search by eye fails in the dark. Back to head melee on perches (perched at centre = out of crystal heal range)."
+      - note: "Died: a swoop flung me while I was bowing it 16-20 out from the fountain. Stay 30+ out when it flies; never shoot it"
+
+stats: ops_accepted 6, ops_rejected 0, stuck 3, code_steers 2, status_changes 88, longest_same_reason_streak 2, deaths 1, deadline_switches 0

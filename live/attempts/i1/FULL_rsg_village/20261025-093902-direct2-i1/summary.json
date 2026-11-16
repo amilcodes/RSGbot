@@ -1,0 +1,579 @@
+{
+ "attempt_id": "20261025-093902-direct2-i1",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-25T09:39:03",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 44,
+    "outcomes": {
+     "ok": 44
+    },
+    "latency_s": 796.1,
+    "tokens_in": 3939938,
+    "tokens_out": 14358
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261025-093902-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261025-093902-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "failed",
+ "failure_cause": "the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)",
+ "detail": "the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 3319,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 3319,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 121.55,
+ "igt_budget_s": 21600.0,
+ "rta_s": 1547.68,
+ "pauses": {
+  "count": 291,
+  "paused_s": 898.29,
+  "by_reason": {
+   "think_arbiter": 797.55,
+   "aim_check": 100.74
+  }
+ },
+ "agent_igt_estimate_s": 131.6,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": "not_configured",
+  "detail": "every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)",
+  "milestones": [
+   "ow.logs"
+  ]
+ },
+ "executive_steps": 67,
+ "decisions": 67,
+ "skills": {
+  "direct.scan": 4,
+  "commander.reread": 6,
+  "direct.prims": 53,
+  "direct.block": 3
+ },
+ "skill_results": {
+  "direct.scan:succeeded:core.ok": 3,
+  "commander.reread:succeeded:core.ok": 4,
+  "direct.prims:succeeded:core.ok": 44,
+  "direct.block:failed:motor.break_timeout": 1,
+  "direct.prims:unverified:core.evidence_missing": 5,
+  "commander.reread:unverified:core.evidence_missing": 2,
+  "direct.block:succeeded:core.ok": 1,
+  "direct.block:failed:direct.out_of_reach": 1,
+  "direct.prims:failed:motor.break_timeout": 1,
+  "direct.prims:failed:direct.primitive_error": 2,
+  "direct.scan:failed:core.exception": 1,
+  "direct.prims:cancelled:supervisor.terminal": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 6290,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 356052.957,
+  "igt_ticks": 3319,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -180.6107603916839,
+   65.0,
+   -153.4238527933229
+  ],
+  "yaw": 24.0,
+  "pitch": 49.20000457763672,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:spruce_planks": 9,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:stick": 6
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 1513,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261025-093902-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 291,
+  "frozen_s": 898.75,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 2430,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 976,
+  "step_wall_s": 320.47,
+  "barrier_wall_s": 9.4,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 42,
+  "steps": 66,
+  "verified": 4,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 35,
+   "action_failed": 6
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 2,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 66,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 44,
+    "outcomes": {
+     "ok": 44
+    },
+    "tokens_in": 267618,
+    "cache_read": 3672320,
+    "cache_write": 0,
+    "tokens_out": 14358,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 15.29,
+    "latency_p90_s": 27.16
+   }
+  },
+  "calls_by_role": {
+   "direct2": 44
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 797.2,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 42,
+  "prefix_sha": "e3cc955b9ecb4539",
+  "mode": "commander",
+  "landmarks": 2,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 8,
+     "trail": 22
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 6289,
+    "refused": 0,
+    "samples": 22,
+    "sightings": 1825,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261025-093902-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.125
+  },
+  "progression": {
+   "achieved": [
+    "crafting_table",
+    "logs",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 1,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "cobblestone_3",
+     "cobblestone_3.exposed_stone"
+    ],
+    "done_milestones": [
+     "crafting_table",
+     "logs",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 3,
+    "ops_rejected": 0,
+    "stuck": 2,
+    "code_steers": 0,
+    "status_changes": 25,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 79,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 3,
+   "refreshed": 3,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 1,
+    "stuck:L4": 1,
+    "stuck:L3": 1
+   },
+   "by_severity": {
+    "warn": 3
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L3",
+     "key": "stuck:L3",
+     "severity": "warn",
+     "what": "REPEATED_FAILURE: reread failed the same way 2x ([UNCONFIRMED])",
+     "why": "layered stuck detection, layer L3",
+     "options": [
+      "do not repeat it unchanged: change the target, tool or place",
+      "blacklist that target in your notes"
+     ],
+     "evidence": "op reread, failed_code UNCONFIRMED, target None, times 2",
+     "igt_s": 131.6,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=mine_target expect=#logs: nothing changed (position, facing, F3 target, inventory) for 8.7s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 173, targeting True",
+     "igt_s": 39.4,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "ANCHOR_STALL: 20s IGT within 1 b of -182,64,-152 with no gain and no block broken",
+     "why": "layered stuck detection, layer L4",
+     "options": [
+      "leave this spot: walk somewhere new (a frontier, another tree / hillside)",
+      "if digging, check the tool and the block"
+     ],
+     "evidence": "seconds 20.1, anchor -182,64,-152",
+     "igt_s": 45.4,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 42,
+   "opus_reasons": {},
+   "actions": {
+    "scan": 4,
+    "reread": 6,
+    "look_at": 15,
+    "move": 17,
+    "use": 4,
+    "sneak": 5,
+    "mine_at": 3,
+    "retrace": 2,
+    "mine_target": 1,
+    "attack": 8,
+    "look": 6,
+    "wait_ticks": 1,
+    "inventory": 4,
+    "click_slot": 33,
+    "hotbar": 1
+   },
+   "results": {
+    "OK": 57,
+    "FAILED": 6,
+    "UNVERIFIED": 2,
+    "YIELDED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 49,
+     "FAILED": 3,
+     "YIELDED": 1
+    },
+    "skill": {
+     "OK": 4,
+     "UNVERIFIED": 2
+    },
+    "v2": {
+     "OK": 4,
+     "FAILED": 3
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 4,
+   "loop_takeovers": 0,
+   "yields": {
+    "supervisor.terminal": 1
+   },
+   "notes_chars": 441,
+   "notes": "Spawn (-192.5,65,-151.5), taiga village. House door (-185,65,-143); purple bed broken inside (-184,65,-140) at IGT56s, not collected. Doorway collisions: clear door with axe rather than repeat alignment. Table placed (-180,65,-155). Wooden pickaxe slot2, 9 planks slot1, 6 sticks slot9. Need stone tools, bed pickup and 10+ food. Centred direct attack worked for logs; mining helpers previously timed",
+   "last_actions": [
+    "#39 look_at target=bearing:24 -> OK | did not move; facing 41/15 -> 24/15; target grass_path -> grass_block; 0.1s IGT",
+    "#40 move keys=forward ticks=30 -> OK (core.evidence_missing) [\"DROP AHEAD: ground you can step onto runs about 1 block ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 0 of 30 ticks; look at it before moving on; ran move ticks=30 keys=forward; no F3 / HUD reading after\"] | did not move; facing 24/15 -> 24/70; 0.2s IGT",
+    "#41 look dpitch=-30 dyaw=0; retrace n=3 -> FAILED (direct.primitive_error) [\"retrace n=3 -> direct.primitive_error (retrace: no trail to follow (no position memory, or the position is unread)); done before: look dyaw=0 dpitch=-30\"] | did not move; 0.0s IGT",
+    "#42 reread fields=f3 -> UNVERIFIED (core.evidence_missing) [\"no fresh reading\"] | did not move; 0.1s IGT",
+    "#42 look dyaw=0 dpitch=0 -> YIELDED (supervisor.terminal) [\"cancelled (supervisor.terminal)\"] | did not move; 0.0s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 122.3,
+    "think_wall_s": 797.2,
+    "think_wall_s_per_decision": 18.98,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 20.6,
+    "think_wall_s_per_igt_min": 391.0
+   }
+  },
+  "direct2": {
+   "turns": 44,
+   "step_turns": 42,
+   "summary_turns": 1,
+   "repair_turns": 2,
+   "seed_turns": 1,
+   "chapters": 2,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 154626,
+   "tokens": {
+    "input": 267618,
+    "cache_read": 3672320,
+    "cache_write": 0,
+    "output": 14358
+   },
+   "images": 70,
+   "reflects": {
+    "start": 1,
+    "stuck": 4,
+    "tree node logs stuck": 1,
+    "tree node food stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 3
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 15.5,
+   "latency_p90_s": 27.16,
+   "tokens_per_turn": {
+    "input": 6082,
+    "cache_read": 83462,
+    "cache_write": 0,
+    "output": 326
+   },
+   "chapter_summaries": [
+    "Early run, IGT114s before this answer. Goal: kill dragon and enter exit portal safely. Full health20 and food20, no armor, no damage. Inventory verified: ONE spruce_log in hotbar1, otherwise empty. Current Overworld position (-180.6,65,-153.4), yaw-139.2 pitch9.9, beneath spruce trunk. This answer t"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 20.6,
+   "think_wall_s_per_igt_min": 391.0
+  },
+  "arbiter_tiers": {
+   "commander": 66
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261025-093902-direct2-i1/video.mp4",
+  "bytes": 9702698,
+  "fps_out": 4.0,
+  "frames": 795,
+  "duplicates": 211,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 4,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.8,
+    0.537
+   ],
+   [
+    499.5,
+    0.323
+   ],
+   [
+    1242.5,
+    0.255
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

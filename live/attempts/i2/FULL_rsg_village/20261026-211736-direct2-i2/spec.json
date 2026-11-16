@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Front shows a wooden village house with a peaked roof on the left horizon. Left shows another clear roofed village house on the right horizon. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld -145..-144 12..14 183; Nether -18 35..37 21..22\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#962 saw: Head-height brick broke. F3 confirms intact floor at -424,55,-147 beneath the opening. HP20, food20; crouched beside the exposed drop. | why: The cleared cell has verified support, so advance one crouched block west and inspect all sides. Expect level footing inside the recess. Keep ledge caution; ...\n#964 saw: Safely inside the cleared brick pocket at -423.6,56,-146.5. F3 targets nether bricks at -425,57,-147. HP20, food20; crouched, no hostile visible. | why: Start a protected ascent through the masonry by clearing the verified block above the next tread, then inspect higher. Expect one brick removed without movem...\n#966 saw: Brick at -425,57,-147 broke successfully; the raised crosshair now targets nothing. Feet remain -423.6,56,-146.5, crouched, HP20 and food20. Fire is audible ... | why: Inspect the next tread before climbing; an empty crosshair above does not verify support below. Expect F3 to identify the remaining brick step. Confirmed min...\n#967 saw: F3 confirms the next brick tread at -425,56,-147. Its block above was cleared; the higher view showed open space. HP20, food20, crouched, iron pickaxe held. | why: Keep the tread intact and attempt one crouched jump west onto it. Expect roughly one block west and one block up; obstruction should leave us in the pocket. ...\n#968 saw: Climbed to -424.5,57,-146.5 unharmed. The scan reveals an exposed bridge/parapet over lava, with a possible spawner cage ahead west. No hostile is clearly vi... | why: The ascent reached exposed masonry rather than enclosed cover. Return east one crouched block over the verified approach, then inspect a route beneath the de...\n#969 saw: Retreated east to -423.7 but remained at Y57: crouching stopped us at the tread edge. HP20 and food20. The possible spawner remains visible west across the e... | why: Recent mining found the structure, but the ascent exposed us. To reach the lower notch, face the verified eastern return, briefly stand and walk down the kno...\n#971 saw: Back on the lower approach at -421.8,56,-146.5, crouched and unharmed. Facing east toward brickwork; the westward tread remains intact. | why: Return along the verified lower footing and inspect the westward tread before cutting beneath the deck. Expect Y56 near the previous notch. Recent movement c...\n#972 saw: Reached -423.3,56,-146.5 on verified footing. F3 targets the raised nether-brick tread at -425,56,-147. HP20, food20; crouched. | why: Remove this confirmed tread without moving, exposing the space beneath it for a support check. Expect one brick broken and the lower block or opening reveale...\n#973 saw: The tread at -425,56,-147 broke successfully. Feet remain at Y56; the crosshair now reaches another brick at -426,56,-147. The floor beneath the cleared cell... | why: Look down into the cleared cell before advancing. Expect F3 to identify a supporting brick at Y55 if a level route exists. The confirmed break supersedes the...\n#975 saw: F3 confirms nether bricks at -425,55,-147 beneath the cleared tread. HP20, food20, crouched; no hostile visible or heard. | why: The support check succeeded: retain that Y55 brick and advance crouched into the cleared space above it. We changed from exposed climbing to a level approach...\n#976 saw: Advanced 1.3 blocks west at Y56 onto verified footing. F3 now targets nether bricks at -426,57,-147, the next head-height obstruction. HP20, food20. | why: Remove the confirmed head-height brick without moving, then inspect the lower obstruction. Expect the opening to extend west while our support remains intact...\n#977 saw: The head-height brick broke. F3 now confirms the feet-height obstruction at -426,56,-147. Position and health are unchanged; no hostile is visible. | why: Clear this confirmed obstruction while retaining the Y55 layer. The current downward aim should then reveal whether the cleared cell has a supporting floor. ...\n\nPINNED NOTES: Step975 feet-423.3,56,-146.5 HP20 food20 bread6 crouched facingW90. Removed tread -425,56,-147; F3 NOW VERIFIED support -425,55,-147: preserve it. Queue crouchedW20 then pitch23 inspection. Plan level cut beneath deck, never exposed bridge traversal. Possible spawner west seen968, unconfirmed coordinates. Iron7 only pick; table2 axe1 bread3 rack4/5/6 boat8 bricks9. Swordmain13 log1main17 plank1main34 sticks3main24. Shieldoffhand goldboots bedmain30prior. No rods/pearls. Return E through repaired entrance then descent E toY50. Shelter-412,50,-153 roof52 westsealed southopen. Returnbridge x-410.64 Y53 z-129.3..-153.4. OW recoverybed-142,11,182 chest-144,11,180; Netherportal-17.5,35,21.9. Preserve lava plugs. Avoid profiler/reread debug loop.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter66 recovered safely from the blaze emergency, confirmed a roof and nearby fortress bricks, resolved a debug/mining loop, and moved a short distance out of the shelter. NO additional damage after initial lingering burn15HP; now HP20 food20 bread6. No rods/pearls/spawner position yet.\nCURRENT919 BEFORE QUEUED ACTIONS: feet -411.530,50,-151.386 (block -412,50,-152), yaw-1.9 SOUTH pitch77.5, STANDING because tunnel disabled sneak. Selected rack4 x29. F3 own supporting block netherrack -412,49,-152. SOUTH tunnel2 advanced1.2b from shelter then STOPPED motor.no_support: nextcell -412,50,-151 has no floor, deeper than1. Lava sea visibly BELOW ledge, not current contact. Light9, HP20food20. DO NOT force south or blindly bridge. Current answer queues sneaktrue, lookW90, lookdpitch-67.5 (expectedpitch10). EXPECT westward view toward adjacent fortress masonry; VERIFY F3 before mining. Aim is a protected pocket in brickwork from underside, not exposed corridors/roof. No visible hostile currently; neutral zombified piglins audible, never hit.\nSAFE SHELTER/RETREAT: Grounded "
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

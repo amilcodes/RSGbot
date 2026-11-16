@@ -1,0 +1,33 @@
+2026-11-09 23:19:29,193 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-09 23:19:54,452 INFO root: Loaded checkpoint sucessfully
+2026-11-09 23:19:54,629 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-09 23:19:54,713 INFO root: Computing image embeddings for the provided image...
+2026-11-09 23:19:57,309 INFO root: Image embeddings computed.
+2026-11-09 23:55:27,782 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.446, y=64.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1180, 528, 1192, 544) nearest=(1190, 542)
+2026-11-09 23:56:25,034 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(1132, 528, 1144, 552) nearest=(1138, 550)
+2026-11-10 00:01:27,865 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-10 00:01:27,894 INFO root: Computing image embeddings for the provided image...
+2026-11-10 00:01:30,156 INFO root: Image embeddings computed.
+2026-11-10 00:01:32,294 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-10 00:01:32,331 INFO root: Computing image embeddings for the provided image...
+2026-11-10 00:01:34,434 INFO root: Image embeddings computed.
+2026-11-10 00:01:36,035 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-10 00:01:36,041 INFO root: Computing image embeddings for the provided image...
+2026-11-10 00:01:38,057 INFO root: Image embeddings computed.
+2026-11-10 00:01:38,852 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-10 00:01:38,860 INFO root: Computing image embeddings for the provided image...
+2026-11-10 00:01:41,305 INFO root: Image embeddings computed.
+2026-11-10 00:01:42,384 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-10 00:01:42,419 INFO root: Computing image embeddings for the provided image...
+2026-11-10 00:01:44,756 INFO root: Image embeddings computed.
+2026-11-10 00:01:45,240 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-10 00:01:45,269 INFO root: Computing image embeddings for the provided image...
+2026-11-10 00:01:47,614 INFO root: Image embeddings computed.
+2026-11-10 00:01:48,596 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-10 00:01:48,610 INFO root: Computing image embeddings for the provided image...
+2026-11-10 00:01:50,781 INFO root: Image embeddings computed.
+2026-11-10 00:01:51,818 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-10 00:01:51,837 INFO root: Computing image embeddings for the provided image...
+2026-11-10 00:01:54,034 INFO root: Image embeddings computed.
+2026-11-10 00:04:21,993 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=4.504, y=64.0, z=18.464) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(216, 460, 244, 468) nearest=(228, 466)
+2026-11-10 00:29:34,952 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=14.733, y=63.0, z=25.338) facing=Facing(yaw=100.1, pitch=15.1) eye=1.62 plane 1.00 -> 1.00 bbox=(912, 268, 944, 276) nearest=(930, 274)

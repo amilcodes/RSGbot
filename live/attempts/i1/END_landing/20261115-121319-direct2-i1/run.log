@@ -1,0 +1,2 @@
+2026-11-15 12:13:21,833 WARNING rsg.vision: vision spotter unavailable (strategist.claude_code is not configured: run `claude auth login` (`claude auth status` printed no JSON (exit 1)); see docs/ENABLING.md): skills use their scripted finders
+2026-11-15 12:13:32,017 WARNING rsg.live.video: attempt video skipped: only 1.0 GB free (< 5 GB): not recording

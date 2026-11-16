@@ -1,0 +1,612 @@
+2026-11-16 05:54:35,548 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-16 05:55:18,030 INFO root: Loaded checkpoint sucessfully
+2026-11-16 05:55:18,157 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:18,212 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:20,010 INFO root: Image embeddings computed.
+2026-11-16 05:55:20,132 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:20,161 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:21,844 INFO root: Image embeddings computed.
+2026-11-16 05:55:23,185 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:23,202 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:25,064 INFO root: Image embeddings computed.
+2026-11-16 05:55:26,151 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:26,167 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:27,973 INFO root: Image embeddings computed.
+2026-11-16 05:55:29,011 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:29,019 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:30,704 INFO root: Image embeddings computed.
+2026-11-16 05:55:31,279 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:31,302 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:32,926 INFO root: Image embeddings computed.
+2026-11-16 05:55:34,113 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:34,120 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:35,747 INFO root: Image embeddings computed.
+2026-11-16 05:55:36,883 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:36,904 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:38,836 INFO root: Image embeddings computed.
+2026-11-16 05:55:40,233 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:40,255 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:42,434 INFO root: Image embeddings computed.
+2026-11-16 05:55:43,923 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:43,938 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:45,944 INFO root: Image embeddings computed.
+2026-11-16 05:55:47,391 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:47,408 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:49,364 INFO root: Image embeddings computed.
+2026-11-16 05:55:50,791 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:50,803 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:52,840 INFO root: Image embeddings computed.
+2026-11-16 05:55:54,228 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:54,240 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:56,145 INFO root: Image embeddings computed.
+2026-11-16 05:55:57,568 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:55:57,583 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:55:59,555 INFO root: Image embeddings computed.
+2026-11-16 05:56:00,954 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:00,971 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:03,085 INFO root: Image embeddings computed.
+2026-11-16 05:56:05,036 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:05,050 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:06,992 INFO root: Image embeddings computed.
+2026-11-16 05:56:08,969 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:08,983 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:10,959 INFO root: Image embeddings computed.
+2026-11-16 05:56:13,031 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:13,048 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:15,107 INFO root: Image embeddings computed.
+2026-11-16 05:56:17,170 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:17,184 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:19,289 INFO root: Image embeddings computed.
+2026-11-16 05:56:21,316 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:21,330 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:23,294 INFO root: Image embeddings computed.
+2026-11-16 05:56:25,301 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:25,328 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:27,394 INFO root: Image embeddings computed.
+2026-11-16 05:56:29,153 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:29,165 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:31,164 INFO root: Image embeddings computed.
+2026-11-16 05:56:33,205 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:33,231 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:35,215 INFO root: Image embeddings computed.
+2026-11-16 05:56:37,051 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:37,062 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:39,076 INFO root: Image embeddings computed.
+2026-11-16 05:56:40,493 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:40,505 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:42,522 INFO root: Image embeddings computed.
+2026-11-16 05:56:43,983 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:43,997 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:46,049 INFO root: Image embeddings computed.
+2026-11-16 05:56:47,436 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:47,445 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:49,405 INFO root: Image embeddings computed.
+2026-11-16 05:56:50,858 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:50,869 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:52,813 INFO root: Image embeddings computed.
+2026-11-16 05:56:54,284 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:54,301 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:56,296 INFO root: Image embeddings computed.
+2026-11-16 05:56:57,821 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:56:57,840 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:56:59,959 INFO root: Image embeddings computed.
+2026-11-16 05:57:01,440 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:57:01,453 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:57:03,479 INFO root: Image embeddings computed.
+2026-11-16 05:57:04,860 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:57:04,871 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:57:06,909 INFO root: Image embeddings computed.
+2026-11-16 05:57:08,379 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:57:08,390 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:57:10,463 INFO root: Image embeddings computed.
+2026-11-16 05:59:57,435 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 05:59:57,457 INFO root: Computing image embeddings for the provided image...
+2026-11-16 05:59:59,278 INFO root: Image embeddings computed.
+2026-11-16 05:59:59,991 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:00,010 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:01,954 INFO root: Image embeddings computed.
+2026-11-16 06:00:02,553 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:02,574 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:04,438 INFO root: Image embeddings computed.
+2026-11-16 06:00:05,810 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:05,822 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:07,950 INFO root: Image embeddings computed.
+2026-11-16 06:00:08,418 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:08,434 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:10,334 INFO root: Image embeddings computed.
+2026-11-16 06:00:10,797 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:10,815 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:12,795 INFO root: Image embeddings computed.
+2026-11-16 06:00:13,302 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:13,324 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:15,280 INFO root: Image embeddings computed.
+2026-11-16 06:00:15,967 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:15,980 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:17,951 INFO root: Image embeddings computed.
+2026-11-16 06:00:18,607 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:18,617 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:20,682 INFO root: Image embeddings computed.
+2026-11-16 06:00:22,227 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:22,241 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:24,207 INFO root: Image embeddings computed.
+2026-11-16 06:00:24,837 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:24,856 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:26,883 INFO root: Image embeddings computed.
+2026-11-16 06:00:27,552 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:27,567 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:29,399 INFO root: Image embeddings computed.
+2026-11-16 06:00:30,022 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:30,034 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:31,986 INFO root: Image embeddings computed.
+2026-11-16 06:00:32,601 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:32,615 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:34,537 INFO root: Image embeddings computed.
+2026-11-16 06:00:35,256 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:35,279 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:37,130 INFO root: Image embeddings computed.
+2026-11-16 06:00:37,798 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:37,816 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:39,796 INFO root: Image embeddings computed.
+2026-11-16 06:00:40,431 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:40,441 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:42,322 INFO root: Image embeddings computed.
+2026-11-16 06:00:42,973 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:42,985 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:44,937 INFO root: Image embeddings computed.
+2026-11-16 06:00:45,606 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:45,622 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:47,694 INFO root: Image embeddings computed.
+2026-11-16 06:00:48,318 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:48,331 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:50,287 INFO root: Image embeddings computed.
+2026-11-16 06:00:50,893 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:50,906 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:52,948 INFO root: Image embeddings computed.
+2026-11-16 06:00:53,598 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:53,609 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:55,503 INFO root: Image embeddings computed.
+2026-11-16 06:00:56,126 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:56,138 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:00:58,051 INFO root: Image embeddings computed.
+2026-11-16 06:00:58,713 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:00:58,725 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:00,731 INFO root: Image embeddings computed.
+2026-11-16 06:01:02,100 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:02,112 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:04,044 INFO root: Image embeddings computed.
+2026-11-16 06:01:04,666 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:04,682 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:06,560 INFO root: Image embeddings computed.
+2026-11-16 06:01:07,950 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:07,960 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:09,942 INFO root: Image embeddings computed.
+2026-11-16 06:01:11,318 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:11,334 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:13,307 INFO root: Image embeddings computed.
+2026-11-16 06:01:14,701 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:14,713 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:16,720 INFO root: Image embeddings computed.
+2026-11-16 06:01:18,117 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:18,133 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:20,155 INFO root: Image embeddings computed.
+2026-11-16 06:01:21,454 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:21,465 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:23,384 INFO root: Image embeddings computed.
+2026-11-16 06:01:24,779 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:24,791 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:26,698 INFO root: Image embeddings computed.
+2026-11-16 06:01:28,059 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:28,076 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:29,951 INFO root: Image embeddings computed.
+2026-11-16 06:01:31,802 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:31,815 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:33,748 INFO root: Image embeddings computed.
+2026-11-16 06:01:35,698 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:35,718 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:37,593 INFO root: Image embeddings computed.
+2026-11-16 06:01:39,471 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:39,489 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:41,403 INFO root: Image embeddings computed.
+2026-11-16 06:01:43,291 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:43,307 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:45,125 INFO root: Image embeddings computed.
+2026-11-16 06:01:47,006 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:47,017 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:48,826 INFO root: Image embeddings computed.
+2026-11-16 06:01:50,033 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:50,050 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:51,886 INFO root: Image embeddings computed.
+2026-11-16 06:01:53,756 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:53,770 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:55,598 INFO root: Image embeddings computed.
+2026-11-16 06:01:56,714 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:01:56,732 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:01:58,587 INFO root: Image embeddings computed.
+2026-11-16 06:02:00,361 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:02:00,379 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:02:02,376 INFO root: Image embeddings computed.
+2026-11-16 06:33:02,128 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:02,144 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:04,075 INFO root: Image embeddings computed.
+2026-11-16 06:33:04,817 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:04,825 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:06,835 INFO root: Image embeddings computed.
+2026-11-16 06:33:07,513 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:07,530 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:09,439 INFO root: Image embeddings computed.
+2026-11-16 06:33:10,886 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:10,900 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:12,866 INFO root: Image embeddings computed.
+2026-11-16 06:33:14,305 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:14,323 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:16,303 INFO root: Image embeddings computed.
+2026-11-16 06:33:17,734 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:17,747 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:19,769 INFO root: Image embeddings computed.
+2026-11-16 06:33:21,185 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:21,204 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:23,208 INFO root: Image embeddings computed.
+2026-11-16 06:33:24,649 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:24,665 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:26,710 INFO root: Image embeddings computed.
+2026-11-16 06:33:28,155 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:28,169 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:30,218 INFO root: Image embeddings computed.
+2026-11-16 06:33:31,638 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:31,654 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:33,660 INFO root: Image embeddings computed.
+2026-11-16 06:33:35,170 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:35,189 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:37,179 INFO root: Image embeddings computed.
+2026-11-16 06:33:38,541 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:38,559 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:40,544 INFO root: Image embeddings computed.
+2026-11-16 06:33:41,914 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:41,934 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:43,982 INFO root: Image embeddings computed.
+2026-11-16 06:33:45,398 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:45,415 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:47,390 INFO root: Image embeddings computed.
+2026-11-16 06:33:48,879 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:48,892 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:50,850 INFO root: Image embeddings computed.
+2026-11-16 06:33:52,302 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:52,315 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:54,368 INFO root: Image embeddings computed.
+2026-11-16 06:33:55,770 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:55,785 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:33:57,795 INFO root: Image embeddings computed.
+2026-11-16 06:33:59,296 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:33:59,313 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:01,307 INFO root: Image embeddings computed.
+2026-11-16 06:34:01,999 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:02,012 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:03,957 INFO root: Image embeddings computed.
+2026-11-16 06:34:04,610 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:04,624 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:06,671 INFO root: Image embeddings computed.
+2026-11-16 06:34:07,352 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:07,366 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:09,435 INFO root: Image embeddings computed.
+2026-11-16 06:34:10,865 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:10,884 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:13,156 INFO root: Image embeddings computed.
+2026-11-16 06:34:14,131 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:14,149 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:15,980 INFO root: Image embeddings computed.
+2026-11-16 06:34:16,643 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:16,656 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:18,683 INFO root: Image embeddings computed.
+2026-11-16 06:34:20,095 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:20,108 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:22,088 INFO root: Image embeddings computed.
+2026-11-16 06:34:22,704 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:22,718 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:24,762 INFO root: Image embeddings computed.
+2026-11-16 06:34:25,394 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:25,412 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:27,438 INFO root: Image embeddings computed.
+2026-11-16 06:34:28,073 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:28,089 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:30,105 INFO root: Image embeddings computed.
+2026-11-16 06:34:31,554 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:31,571 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:33,545 INFO root: Image embeddings computed.
+2026-11-16 06:34:34,894 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:34,905 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:36,924 INFO root: Image embeddings computed.
+2026-11-16 06:34:38,316 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:38,335 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:40,337 INFO root: Image embeddings computed.
+2026-11-16 06:34:41,626 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:41,643 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:43,510 INFO root: Image embeddings computed.
+2026-11-16 06:34:44,702 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 06:34:44,723 INFO root: Computing image embeddings for the provided image...
+2026-11-16 06:34:46,649 INFO root: Image embeddings computed.
+2026-11-16 07:35:27,226 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:27,248 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:29,323 INFO root: Image embeddings computed.
+2026-11-16 07:35:29,964 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:29,978 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:31,942 INFO root: Image embeddings computed.
+2026-11-16 07:35:32,455 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:32,476 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:34,267 INFO root: Image embeddings computed.
+2026-11-16 07:35:34,871 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:34,892 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:36,735 INFO root: Image embeddings computed.
+2026-11-16 07:35:37,428 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:37,440 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:39,390 INFO root: Image embeddings computed.
+2026-11-16 07:35:40,036 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:40,050 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:41,984 INFO root: Image embeddings computed.
+2026-11-16 07:35:42,625 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:42,640 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:44,771 INFO root: Image embeddings computed.
+2026-11-16 07:35:45,423 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:45,437 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:47,390 INFO root: Image embeddings computed.
+2026-11-16 07:35:48,011 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:48,026 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:49,944 INFO root: Image embeddings computed.
+2026-11-16 07:35:50,624 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:50,640 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:52,622 INFO root: Image embeddings computed.
+2026-11-16 07:35:54,092 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:54,104 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:56,142 INFO root: Image embeddings computed.
+2026-11-16 07:35:57,462 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:35:57,476 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:35:59,553 INFO root: Image embeddings computed.
+2026-11-16 07:36:00,975 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:00,988 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:02,913 INFO root: Image embeddings computed.
+2026-11-16 07:36:04,310 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:04,323 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:06,336 INFO root: Image embeddings computed.
+2026-11-16 07:36:07,740 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:07,758 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:09,710 INFO root: Image embeddings computed.
+2026-11-16 07:36:10,333 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:10,343 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:12,373 INFO root: Image embeddings computed.
+2026-11-16 07:36:13,061 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:13,078 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:15,015 INFO root: Image embeddings computed.
+2026-11-16 07:36:16,420 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:16,435 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:18,358 INFO root: Image embeddings computed.
+2026-11-16 07:36:19,831 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:19,849 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:21,741 INFO root: Image embeddings computed.
+2026-11-16 07:36:23,133 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:23,147 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:25,104 INFO root: Image embeddings computed.
+2026-11-16 07:36:26,532 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:26,544 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:28,436 INFO root: Image embeddings computed.
+2026-11-16 07:36:29,850 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:29,861 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:31,743 INFO root: Image embeddings computed.
+2026-11-16 07:36:33,175 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:33,188 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:35,091 INFO root: Image embeddings computed.
+2026-11-16 07:36:36,498 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:36,511 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:38,500 INFO root: Image embeddings computed.
+2026-11-16 07:36:39,927 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:39,942 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:41,859 INFO root: Image embeddings computed.
+2026-11-16 07:36:43,267 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:36:43,289 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:36:45,282 INFO root: Image embeddings computed.
+2026-11-16 07:38:49,683 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:38:49,694 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:38:51,731 INFO root: Image embeddings computed.
+2026-11-16 07:38:52,348 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:38:52,364 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:38:54,369 INFO root: Image embeddings computed.
+2026-11-16 07:38:55,539 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:38:55,553 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:38:57,455 INFO root: Image embeddings computed.
+2026-11-16 07:38:58,661 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:38:58,679 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:00,567 INFO root: Image embeddings computed.
+2026-11-16 07:39:01,870 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:01,885 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:03,894 INFO root: Image embeddings computed.
+2026-11-16 07:39:04,600 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:04,616 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:06,465 INFO root: Image embeddings computed.
+2026-11-16 07:39:07,115 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:07,127 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:09,071 INFO root: Image embeddings computed.
+2026-11-16 07:39:10,453 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:10,464 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:12,380 INFO root: Image embeddings computed.
+2026-11-16 07:39:13,763 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:13,778 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:15,693 INFO root: Image embeddings computed.
+2026-11-16 07:39:17,116 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:17,127 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:19,155 INFO root: Image embeddings computed.
+2026-11-16 07:39:19,786 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:19,798 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:21,753 INFO root: Image embeddings computed.
+2026-11-16 07:39:23,143 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:23,159 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:25,100 INFO root: Image embeddings computed.
+2026-11-16 07:39:26,577 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:26,591 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:28,529 INFO root: Image embeddings computed.
+2026-11-16 07:39:29,979 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:29,994 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:31,915 INFO root: Image embeddings computed.
+2026-11-16 07:39:33,374 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:33,388 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:35,391 INFO root: Image embeddings computed.
+2026-11-16 07:39:36,746 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:36,761 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:38,701 INFO root: Image embeddings computed.
+2026-11-16 07:39:40,104 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:40,119 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:42,070 INFO root: Image embeddings computed.
+2026-11-16 07:39:44,193 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:44,211 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:46,176 INFO root: Image embeddings computed.
+2026-11-16 07:39:47,597 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:47,608 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:49,532 INFO root: Image embeddings computed.
+2026-11-16 07:39:51,525 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:51,539 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:53,510 INFO root: Image embeddings computed.
+2026-11-16 07:39:55,462 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:55,480 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:39:57,426 INFO root: Image embeddings computed.
+2026-11-16 07:39:58,796 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-16 07:39:58,807 INFO root: Computing image embeddings for the provided image...
+2026-11-16 07:40:00,707 INFO root: Image embeddings computed.
+2026-11-16 09:13:56,795 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-138.917, y=17.0, z=178.7) facing=Facing(yaw=180.0, pitch=60.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 652, 100, 720) nearest=(32, 718)
+2026-11-16 09:53:43,561 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(272, 140, 304, 152) nearest=(286, 150)
+2026-11-16 09:53:49,428 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-47.502, y=50.0, z=14.08) facing=Facing(yaw=180.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(368, 76, 396, 108) nearest=(376, 106)
+2026-11-16 09:55:20,665 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-47.501, y=50.0, z=14.624) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(1144, 60, 1160, 72) nearest=(1152, 70)
+2026-11-16 09:55:25,683 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-48.793, y=50.0, z=14.624) facing=Facing(yaw=90.0, pitch=25.0) eye=1.27 plane 1.00 -> 1.00 bbox=(1152, 56, 1172, 72) nearest=(1158, 70)
+2026-11-16 09:55:30,788 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-48.793, y=50.0, z=14.624) facing=Facing(yaw=90.0, pitch=25.0) eye=1.27 plane 1.00 -> 1.00 bbox=(1152, 56, 1172, 72) nearest=(1158, 70)
+2026-11-16 09:55:35,869 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-48.793, y=50.0, z=14.624) facing=Facing(yaw=90.0, pitch=25.0) eye=1.27 plane 1.00 -> 1.00 bbox=(1152, 56, 1172, 72) nearest=(1158, 70)
+2026-11-16 09:55:40,977 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-48.793, y=50.0, z=14.624) facing=Facing(yaw=90.0, pitch=25.0) eye=1.27 plane 1.00 -> 1.00 bbox=(1152, 56, 1172, 72) nearest=(1158, 70)
+2026-11-16 09:55:46,210 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=90.0, pitch=21.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1152, 92, 1180, 108) nearest=(1160, 106)
+2026-11-16 09:56:11,444 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-53.528, y=49.0, z=14.455) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1204, 168, 1232, 180) nearest=(1206, 178)
+2026-11-16 09:56:22,488 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-53.528, y=49.0, z=14.455) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(936, 224, 952, 240) nearest=(938, 238)
+2026-11-16 09:56:44,505 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-54.452, y=49.0, z=14.474) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1024, 204, 1056, 216) nearest=(1034, 214)
+2026-11-16 09:59:27,463 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-69.364, y=49.0, z=14.499) facing=Facing(yaw=89.9, pitch=10.5) eye=1.62 plane 1.00 -> 1.00 bbox=(716, 264, 848, 528) nearest=(810, 526)
+2026-11-16 09:59:32,584 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-71, 50, 13),) feet=Vec3(x=-69.364, y=49.0, z=14.499) facing=Facing(yaw=90.0, pitch=29.4) eye=1.27 plane 1.00 -> 1.00 bbox=(712, 168, 884, 424) nearest=(786, 422)
+2026-11-16 10:17:11,432 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-110.192, y=55.0, z=-17.5) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(828, 128, 852, 144) nearest=(832, 142)
+2026-11-16 10:18:19,994 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-112.7, y=57.0, z=-17.5) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1184, 92, 1232, 108) nearest=(1200, 106)
+2026-11-16 11:10:54,365 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-154.638, y=54.0, z=-43.535) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(608, 208, 648, 232) nearest=(640, 230)
+2026-11-16 11:10:59,484 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-153.139, y=53.0, z=-43.513) facing=Facing(yaw=-80.5, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(580, 348, 624, 372) nearest=(610, 370)
+2026-11-16 11:11:05,016 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-153.594, y=53.0, z=-43.577) facing=Facing(yaw=-80.5, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(584, 332, 624, 352) nearest=(596, 350)
+2026-11-16 11:11:10,103 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-153.369, y=53.0, z=-43.54) facing=Facing(yaw=-87.4, pitch=61.9) eye=1.62 plane 1.00 -> 1.00 bbox=(604, 176, 656, 208) nearest=(638, 206)
+2026-11-16 11:11:15,310 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.45, y=52.9216, z=-43.511) facing=Facing(yaw=-84.9, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(600, 356, 644, 380) nearest=(614, 378)
+2026-11-16 11:11:24,887 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=55.2) eye=1.62 plane 1.00 -> 1.00 bbox=(896, 592, 936, 628) nearest=(926, 626)
+2026-11-16 11:11:30,002 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.62 plane 1.00 -> 1.00 bbox=(600, 84, 676, 128) nearest=(618, 126)
+2026-11-16 11:11:35,134 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.62 plane 1.00 -> 1.00 bbox=(600, 84, 676, 128) nearest=(618, 126)
+2026-11-16 11:11:40,162 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.62 plane 1.00 -> 1.00 bbox=(600, 84, 676, 128) nearest=(618, 126)
+2026-11-16 11:11:45,194 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.62 plane 1.00 -> 1.00 bbox=(600, 84, 676, 128) nearest=(618, 126)
+2026-11-16 11:11:50,203 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(600, 84, 676, 128) nearest=(618, 126)
+2026-11-16 11:11:55,244 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(600, 84, 676, 128) nearest=(618, 126)
+2026-11-16 11:12:00,333 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(600, 84, 676, 128) nearest=(618, 126)
+2026-11-16 11:12:05,372 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(600, 84, 676, 128) nearest=(618, 126)
+2026-11-16 11:12:10,436 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(596, 56, 676, 96) nearest=(632, 94)
+2026-11-16 11:12:15,512 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(596, 56, 676, 96) nearest=(632, 94)
+2026-11-16 11:12:20,524 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(596, 56, 676, 96) nearest=(632, 94)
+2026-11-16 11:12:25,588 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-89.4, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(596, 56, 676, 96) nearest=(632, 94)
+2026-11-16 11:12:30,730 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-64.6, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 168, 540, 208) nearest=(478, 206)
+2026-11-16 11:12:35,847 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-64.6, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 168, 540, 208) nearest=(478, 206)
+2026-11-16 11:12:40,923 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-64.6, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 168, 540, 208) nearest=(478, 206)
+2026-11-16 11:12:46,022 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-64.6, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 168, 540, 208) nearest=(478, 206)
+2026-11-16 11:12:51,134 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-64.6, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 172, 520, 204) nearest=(476, 202)
+2026-11-16 11:12:56,219 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-64.6, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 172, 520, 204) nearest=(476, 202)
+2026-11-16 11:13:01,270 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-152.64, y=52.0, z=-43.512) facing=Facing(yaw=-64.6, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(460, 172, 520, 204) nearest=(476, 202)
+2026-11-16 11:13:06,422 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-48.0, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(336, 256, 420, 284) nearest=(366, 282)
+2026-11-16 11:13:11,433 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-48.0, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(336, 256, 416, 284) nearest=(366, 282)
+2026-11-16 11:13:16,579 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-48.0, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(336, 256, 416, 284) nearest=(366, 282)
+2026-11-16 11:13:21,693 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-48.0, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(336, 256, 416, 284) nearest=(366, 282)
+2026-11-16 11:13:26,802 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-48.0, pitch=53.8) eye=1.27 plane 1.00 -> 1.00 bbox=(336, 256, 416, 284) nearest=(366, 282)
+2026-11-16 11:13:51,831 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(88, 420, 100, 432) nearest=(94, 430)
+2026-11-16 11:13:56,969 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=0.0, pitch=88.0) eye=1.27 plane 1.00 -> 1.00 bbox=(52, 456, 164, 468) nearest=(108, 466)
+2026-11-16 11:14:02,027 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=0.0, pitch=88.0) eye=1.27 plane 1.00 -> 1.00 bbox=(52, 456, 164, 468) nearest=(108, 466)
+2026-11-16 11:14:07,052 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=0.0, pitch=88.0) eye=1.27 plane 1.00 -> 1.00 bbox=(52, 456, 164, 468) nearest=(108, 466)
+2026-11-16 11:14:12,199 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=0.0, pitch=88.0) eye=1.27 plane 1.00 -> 1.00 bbox=(52, 456, 164, 468) nearest=(108, 466)
+2026-11-16 11:14:20,251 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(268, 212, 288, 232) nearest=(282, 230)
+2026-11-16 11:14:25,319 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-21.9, pitch=78.4) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 208, 284, 232) nearest=(266, 230)
+2026-11-16 11:14:30,368 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-21.9, pitch=78.4) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 208, 284, 232) nearest=(266, 230)
+2026-11-16 11:14:35,478 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-21.9, pitch=78.4) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 208, 284, 232) nearest=(266, 230)
+2026-11-16 11:14:40,503 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-21.9, pitch=78.4) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 208, 284, 232) nearest=(266, 230)
+2026-11-16 11:14:45,513 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-21.9, pitch=78.4) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 208, 284, 232) nearest=(266, 230)
+2026-11-16 11:14:50,562 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-21.9, pitch=78.4) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 208, 284, 232) nearest=(266, 230)
+2026-11-16 11:14:55,584 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(168, 292, 220, 304) nearest=(202, 302)
+2026-11-16 11:15:15,584 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-21.9, pitch=82.5) eye=1.27 plane 1.00 -> 1.00 bbox=(68, 168, 96, 180) nearest=(82, 178)
+2026-11-16 11:15:20,689 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-21.9, pitch=82.5) eye=1.27 plane 1.00 -> 1.00 bbox=(68, 168, 96, 180) nearest=(82, 178)
+2026-11-16 11:15:25,781 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=-21.9, pitch=82.5) eye=1.27 plane 1.00 -> 1.00 bbox=(68, 168, 96, 180) nearest=(82, 178)
+2026-11-16 11:15:30,794 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=0.0, pitch=82.5) eye=1.27 plane 1.00 -> 1.00 bbox=(16, 420, 100, 432) nearest=(56, 430)
+2026-11-16 11:15:35,825 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=0.0, pitch=82.5) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 508, 24, 516) nearest=(2, 514)
+2026-11-16 11:15:40,961 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=0.0, pitch=82.5) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 508, 24, 516) nearest=(2, 514)
+2026-11-16 11:15:46,005 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=0.0, pitch=82.5) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 508, 24, 516) nearest=(2, 514)
+2026-11-16 11:15:51,008 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.701, y=52.0, z=-43.3) facing=Facing(yaw=0.0, pitch=82.5) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 508, 24, 516) nearest=(2, 514)
+2026-11-16 11:15:56,028 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.567, y=52.0, z=-42.946) facing=Facing(yaw=-14.1, pitch=68.7) eye=1.62 plane 1.00 -> 1.00 bbox=(144, 420, 204, 432) nearest=(178, 430)
+2026-11-16 11:16:01,163 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.481, y=52.0, z=-42.554) facing=Facing(yaw=-14.1, pitch=68.7) eye=1.62 plane 1.00 -> 1.00 bbox=(36, 456, 136, 468) nearest=(66, 466)
+2026-11-16 11:16:06,216 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.481, y=52.0, z=-42.554) facing=Facing(yaw=-14.1, pitch=68.7) eye=1.62 plane 1.00 -> 1.00 bbox=(36, 456, 136, 468) nearest=(66, 466)
+2026-11-16 11:16:11,224 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.481, y=52.0, z=-42.554) facing=Facing(yaw=-14.1, pitch=68.7) eye=1.62 plane 1.00 -> 1.00 bbox=(36, 456, 136, 468) nearest=(66, 466)
+2026-11-16 11:16:16,288 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.481, y=52.0, z=-42.554) facing=Facing(yaw=-14.1, pitch=68.7) eye=1.62 plane 1.00 -> 1.00 bbox=(36, 456, 136, 468) nearest=(66, 466)
+2026-11-16 11:16:21,306 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.481, y=52.0, z=-42.554) facing=Facing(yaw=-14.1, pitch=68.7) eye=1.62 plane 1.00 -> 1.00 bbox=(36, 456, 136, 468) nearest=(66, 466)
+2026-11-16 11:16:26,340 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-151.481, y=52.0, z=-42.554) facing=Facing(yaw=-14.1, pitch=68.7) eye=1.62 plane 1.00 -> 1.00 bbox=(36, 456, 136, 468) nearest=(66, 466)
+2026-11-16 11:16:32,845 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-151.481, y=52.0, z=-42.551) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(528, 336, 588, 372) nearest=(554, 370)
+2026-11-16 11:16:38,019 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-150.141, y=51.0, z=-42.522) facing=Facing(yaw=-80.5, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(376, 256, 444, 280) nearest=(400, 278)
+2026-11-16 11:16:43,036 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-150.585, y=51.0, z=-42.387) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(472, 112, 556, 172) nearest=(540, 170)
+2026-11-16 11:16:54,246 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-149.639, y=50.0, z=-42.542) facing=Facing(yaw=-96.1, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(492, 268, 580, 340) nearest=(548, 338)
+2026-11-16 11:17:01,353 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-149.639, y=50.0, z=-42.542) facing=Facing(yaw=-86.4, pitch=59.5) eye=1.62 plane 1.00 -> 1.00 bbox=(488, 280, 556, 340) nearest=(524, 338)
+2026-11-16 11:17:07,110 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-149.639, y=50.0, z=-42.542) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(364, 20, 588, 372) nearest=(570, 370)
+2026-11-16 11:17:12,189 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-148.555, y=49.0, z=-42.511) facing=Facing(yaw=-85.5, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 44, 468) nearest=(14, 466)
+2026-11-16 11:17:17,303 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-148.64, y=49.0, z=-42.514) facing=Facing(yaw=-85.5, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(368, 456, 496, 480) nearest=(492, 478)
+2026-11-16 11:17:22,405 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-148.64, y=49.0, z=-42.514) facing=Facing(yaw=-88.8, pitch=59.5) eye=1.62 plane 1.00 -> 1.00 bbox=(488, 456, 560, 480) nearest=(506, 478)
+2026-11-16 11:17:27,487 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-148.64, y=49.0, z=-42.514) facing=Facing(yaw=-89.4, pitch=55.2) eye=1.62 plane 1.00 -> 1.00 bbox=(484, 456, 500, 480) nearest=(492, 478)
+2026-11-16 11:17:32,661 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.808, y=49.0, z=-42.509) facing=Facing(yaw=-89.4, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1188, 640, 1280, 720) nearest=(1238, 718)
+2026-11-16 11:17:37,713 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=Facing(yaw=-85.3, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(772, 168, 1280, 720) nearest=(1068, 718)
+2026-11-16 11:17:42,768 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=Facing(yaw=-145.8, pitch=5.8) eye=1.62 plane 1.00 -> 1.00 bbox=(380, 0, 740, 196) nearest=(732, 194)
+2026-11-16 11:17:47,799 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(800, 168, 1280, 720) nearest=(1070, 718)
+2026-11-16 11:19:03,070 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(1024, 464, 1280, 720) nearest=(1220, 718)
+2026-11-16 11:19:21,279 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(224, 256, 516, 296) nearest=(370, 294)
+2026-11-16 11:19:26,353 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=Facing(yaw=180.0, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(172, 168, 224, 180) nearest=(206, 178)
+2026-11-16 11:19:31,409 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=Facing(yaw=180.0, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(172, 168, 224, 180) nearest=(206, 178)
+2026-11-16 11:19:36,489 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=Facing(yaw=180.0, pitch=66.6) eye=1.27 plane 1.00 -> 1.00 bbox=(172, 168, 224, 180) nearest=(206, 178)
+2026-11-16 11:19:41,604 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=Facing(yaw=-163.9, pitch=13.2) eye=1.62 plane 1.00 -> 1.00 bbox=(104, 456, 156, 468) nearest=(132, 466)
+2026-11-16 11:19:46,646 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=Facing(yaw=-171.7, pitch=33.1) eye=1.62 plane 1.00 -> 1.00 bbox=(300, 456, 488, 468) nearest=(392, 466)
+2026-11-16 11:19:51,842 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.64, y=48.0, z=-42.531) facing=Facing(yaw=-171.7, pitch=69.7) eye=1.62 plane 1.00 -> 1.00 bbox=(248, 256, 492, 320) nearest=(328, 318)
+2026-11-16 11:19:56,917 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.458, y=47.0, z=-43.407) facing=Facing(yaw=-171.9, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(52, 508, 120, 516) nearest=(74, 514)
+2026-11-16 11:20:01,936 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.461, y=47.0, z=-43.362) facing=Facing(yaw=-171.9, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(84, 508, 132, 512) nearest=(108, 510)
+2026-11-16 11:20:06,937 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-147.461, y=47.0, z=-43.362) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(340, 212, 396, 232) nearest=(374, 230)
+2026-11-16 11:20:15,744 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.461, y=47.0, z=-43.362) facing=Facing(yaw=176.6, pitch=59.5) eye=1.62 plane 1.00 -> 1.00 bbox=(572, 312, 584, 328) nearest=(578, 326)
+2026-11-16 11:20:24,816 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.461, y=47.0, z=-43.362) facing=Facing(yaw=178.1, pitch=55.3) eye=1.62 plane 1.00 -> 1.00 bbox=(640, 312, 660, 324) nearest=(654, 322)
+2026-11-16 11:20:29,942 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=175.8, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 508, 132, 524) nearest=(8, 522)
+2026-11-16 11:20:34,974 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.49, y=46.0, z=-44.36) facing=Facing(yaw=175.8, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(524, 456, 568, 476) nearest=(536, 474)
+2026-11-16 11:20:40,020 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.49, y=46.0, z=-44.36) facing=Facing(yaw=-123.7, pitch=5.7) eye=1.62 plane 1.00 -> 1.00 bbox=(548, 508, 560, 568) nearest=(554, 566)
+2026-11-16 11:20:45,176 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.49, y=46.0, z=-44.36) facing=Facing(yaw=179.1, pitch=59.5) eye=1.62 plane 1.00 -> 1.00 bbox=(384, 256, 480, 396) nearest=(414, 394)
+2026-11-16 11:20:50,246 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.494, y=45.9216, z=-45.517) facing=Facing(yaw=176.4, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(792, 448, 972, 580) nearest=(808, 578)
+2026-11-16 11:20:55,263 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=179.1, pitch=66.6) eye=1.62 plane 1.00 -> 1.00 bbox=(572, 480, 596, 528) nearest=(578, 526)
+2026-11-16 11:21:00,343 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=179.1, pitch=66.6) eye=1.62 plane 1.00 -> 1.00 bbox=(572, 480, 596, 528) nearest=(578, 526)
+2026-11-16 11:21:05,426 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=179.1, pitch=66.6) eye=1.62 plane 1.00 -> 1.00 bbox=(572, 480, 596, 528) nearest=(578, 526)
+2026-11-16 11:21:10,574 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=179.1, pitch=66.6) eye=1.62 plane 1.00 -> 1.00 bbox=(572, 480, 596, 528) nearest=(578, 526)
+2026-11-16 11:21:31,094 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(312, 256, 440, 292) nearest=(350, 290)
+2026-11-16 11:21:36,101 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=-98.1, pitch=69.4) eye=1.62 plane 1.00 -> 1.00 bbox=(56, 168, 96, 180) nearest=(84, 178)
+2026-11-16 11:21:41,166 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=-98.1, pitch=69.4) eye=1.62 plane 1.00 -> 1.00 bbox=(56, 168, 96, 180) nearest=(84, 178)
+2026-11-16 11:21:46,248 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=-98.1, pitch=69.4) eye=1.62 plane 1.00 -> 1.00 bbox=(56, 168, 96, 180) nearest=(84, 178)
+2026-11-16 11:21:51,315 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=-98.1, pitch=69.4) eye=1.62 plane 1.00 -> 1.00 bbox=(56, 168, 96, 180) nearest=(84, 178)
+2026-11-16 11:21:56,455 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=-95.1, pitch=46.8) eye=1.27 plane 1.00 -> 1.00 bbox=(292, 60, 552, 364) nearest=(406, 362)
+2026-11-16 11:22:01,535 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=-95.1, pitch=46.8) eye=1.27 plane 1.00 -> 1.00 bbox=(292, 60, 552, 364) nearest=(406, 362)
+2026-11-16 11:22:06,664 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=-95.1, pitch=46.8) eye=1.27 plane 1.00 -> 1.00 bbox=(304, 256, 356, 296) nearest=(328, 294)
+2026-11-16 11:22:11,698 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=-95.1, pitch=46.8) eye=1.27 plane 1.00 -> 1.00 bbox=(304, 256, 356, 296) nearest=(328, 294)
+2026-11-16 11:22:16,756 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-147.482, y=45.0, z=-45.36) facing=Facing(yaw=-95.1, pitch=46.8) eye=1.27 plane 1.00 -> 1.00 bbox=(304, 256, 356, 296) nearest=(328, 294)
+2026-11-16 11:22:21,834 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.507, y=45.0, z=-45.479) facing=Facing(yaw=-98.2, pitch=64.9) eye=1.62 plane 1.00 -> 1.00 bbox=(384, 456, 416, 468) nearest=(398, 466)
+2026-11-16 11:22:26,854 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.507, y=45.0, z=-45.479) facing=Facing(yaw=-98.2, pitch=64.9) eye=1.62 plane 1.00 -> 1.00 bbox=(384, 456, 416, 468) nearest=(398, 466)
+2026-11-16 11:22:31,857 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.507, y=45.0, z=-45.479) facing=Facing(yaw=-98.2, pitch=64.9) eye=1.62 plane 1.00 -> 1.00 bbox=(384, 456, 416, 468) nearest=(398, 466)
+2026-11-16 11:22:37,012 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 508, 160, 532) nearest=(2, 530)
+2026-11-16 11:22:42,126 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=58.5) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 492, 296, 500) nearest=(254, 498)
+2026-11-16 11:22:47,279 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=69.1) eye=1.62 plane 1.00 -> 1.00 bbox=(384, 456, 412, 468) nearest=(396, 466)
+2026-11-16 11:22:52,430 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=69.1) eye=1.62 plane 1.00 -> 1.00 bbox=(384, 456, 412, 468) nearest=(396, 466)
+2026-11-16 11:22:57,482 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=69.1) eye=1.62 plane 1.00 -> 1.00 bbox=(384, 456, 412, 468) nearest=(396, 466)
+2026-11-16 11:23:02,526 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=69.1) eye=1.27 plane 1.00 -> 1.00 bbox=(384, 456, 412, 468) nearest=(396, 466)
+2026-11-16 11:23:07,611 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=69.1) eye=1.27 plane 1.00 -> 1.00 bbox=(268, 456, 324, 468) nearest=(294, 466)
+2026-11-16 11:23:12,663 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=69.1) eye=1.27 plane 1.00 -> 1.00 bbox=(268, 456, 324, 468) nearest=(294, 466)
+2026-11-16 11:23:17,695 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=69.1) eye=1.27 plane 1.00 -> 1.00 bbox=(268, 456, 324, 468) nearest=(294, 466)
+2026-11-16 11:23:22,872 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=69.1) eye=1.27 plane 1.00 -> 1.00 bbox=(268, 456, 324, 468) nearest=(294, 466)
+2026-11-16 11:23:27,901 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=57.1) eye=1.27 plane 1.00 -> 1.00 bbox=(120, 508, 192, 516) nearest=(132, 514)
+2026-11-16 11:23:32,910 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=57.1) eye=1.27 plane 1.00 -> 1.00 bbox=(120, 508, 192, 516) nearest=(132, 514)
+2026-11-16 11:23:38,025 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=57.1) eye=1.27 plane 1.00 -> 1.00 bbox=(28, 508, 152, 520) nearest=(50, 518)
+2026-11-16 11:23:43,172 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=57.1) eye=1.27 plane 1.00 -> 1.00 bbox=(28, 508, 152, 520) nearest=(50, 518)
+2026-11-16 11:23:48,322 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.504, y=45.0, z=-45.479) facing=Facing(yaw=-91.2, pitch=57.1) eye=1.27 plane 1.00 -> 1.00 bbox=(28, 508, 152, 520) nearest=(50, 518)
+2026-11-16 11:23:53,426 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-71, 50, 14),) feet=Vec3(x=-146.034, y=45.0, z=-45.483) facing=Facing(yaw=-91.0, pitch=64.8) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 508, 48, 512) nearest=(24, 510)
+2026-11-16 11:28:00,662 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-140.39, y=41.0, z=-45.5) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(576, 52, 620, 104) nearest=(596, 102)
+2026-11-16 11:33:40,728 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-141, 43, -67),) feet=Vec3(x=-140.499, y=41.0, z=-63.51) facing=Facing(yaw=180.0, pitch=5.5) eye=1.27 plane 1.00 -> 1.00 bbox=(588, 268, 692, 372) nearest=(648, 370)
+2026-11-16 11:46:03,169 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

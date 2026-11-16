@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), left (F3 yaw -90): Spruce/taiga village houses: spruce-wood and cobblestone buildings with pitched roofs across the water in front, a lamp post with a torch, and a campfire. More houses are visible in the right view, and houses plus a campfire show through the trees in the left view. The 'behind' view also has a dirt  YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#140 saw: I'm rowing in the boat at -243 62 242; it moved 5.7 blocks west. The move's ground check stopped it with a false DROP AHEAD over the deeper sea floor. | why: Over water the drop check is meaningless because I'm in a boat. I'll row again with a level view and longer ticks to see whether it still stops. Next frame: ...\n#141 saw: The forward move stopped at once on a false DROP AHEAD (it sees the sea floor below the water). I'm still in the boat at -243 62 242. | why: The pure-forward ground check blocks rowing. Try forward combined with a steering key, which may skip the check and also turns the boat south-west along the ...\n#163 saw: Still in the boat at -247 62 246.5. Rowing with forward+left moved it 5.8 blocks and turned it from yaw 74 to -66, so it now faces east toward the beach. Hea... | why: Forward+left turned the boat about 2.3 degrees per tick. To face west (yaw 90) I need to turn about +156, so I'll turn right in place for about 65 ticks. Wit...\n#164 saw: The boat now faces yaw 25 (south). A sand spit with sugarcane is ahead, and open ocean lies to the right (south-west and west). | why: Turn right about 45 degrees to face south-west toward open water. A plain forward move stops on the drop check, so I'll row with alternating forward+right an...\n#165 saw: The boat drifted back north-east to -242.5 62 240 and now faces yaw -114 (east), toward the village house on the shore. The steering is erratic. | why: I need to face west (90). Going left, that's about -156 degrees; a plain turn measured about 1.4 degrees per tick, so about 110 ticks of left. I'll turn in p...\n\nPINNED NOTES: FLINT x1 obtained IGT 250 (hotbar 3). Inventory: main: 3 spruce log, blue bed, 2 dirt, fence, wheat, boat, carpet. Hotbar: 1 berries2, 2 cobble8, 3 flint1, 4 table, 5 stone axe, 6 stone pick, 7 sticks2, 8 wood pick, 9 planks4. Next: iron (bucket, flint and steel), food, lava. Pond -209..-205, 245..257; village house wall at z 235. Village spawn -190 65 200. Stone cut -146 64 206. mine_target expect= takes the BLOCK name.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER 5 SUMMARY (IGT 3:30-4:10). Sub-goal: overworld kit. Flint first (by gravel cycling), then iron (bucket, flint and steel, pickaxe, shield), food, and lava for a portal. Health 20, food 17. INVENTORY (seen on the screen at IGT 236): main row: 3 spruce logs, blue bed, 2 dirt, spruce fence, 1 wheat, spruce boat (slot 14); white carpet (slot 35). Hotbar: 1 sweet berries x2, 2 cobblestone x8, 3 GRAVEL x1 (cycling it), 4 crafting table, 5 stone axe, 6 stone pickaxe, 7 sticks x2, 8 wooden pickaxe, 9 spruce planks x4. Offhand empty. No iron, no furnace, no flint yet. WHAT HAPPENED: I mined the pond-floor gravel at -208 61 246 and have been cycling it (place it, break it, pick it up) 11 times, with no flint yet (bad luck; each try is ~10%). Cycling works best on dry land: aim at the grass 1.5-2 blocks ahead (pitch ~45), use ticks=1, mine_target expect=minecraft:gravel, move forward 6-8 ticks to pick up the drop. Failures came from aiming at a cell my body touches (pitch 77-90 = my own block; a face whose placement cell overlaps my body edge or head), and from using right after closing the inventory. Drops in the water drift; the pond bank is a 1-block step (forward+jump sometimes reports BLOCKED from the water; face the drop and jump again). I was fooled twice: a dark gravel icon in water shade, and the attack-cooldown indicator at the bottom right, are not flint. Check the inventory screen if unsure. Position at the end: -206 63 236 on grass between the pond (south, z 241+) and the cobblestone/spruce village house (wall at z 235). Code's tree blocked the flint node (retry ~2 min) and shows a stale 'wooden_pickaxe' node (I already have wooden and stone pickaxes). NEXT: give the gravel cycle ~5 more tries. If no flint, keep the gravel and move on WEST/north-west (frontier yaw 90-135, unexplored; village houses were seen west of the pond), looking for exposed stone with iron ore, animals (no meat yet; berries are the only food), surface lava, and more gravel. Check a village house for a chest only if one is right on the way. Mine cobblestone when passing stone. Then a furnace (8 cobble, which I have), smelt iron, craft a bucket and flint and steel. Night starts ~tick 13000 (now ~5000): use the bed. Eat berries looking at the sky (use ticks=35 with berries held) when hunger <=17 and health isn't full. AVOID: the village core and the east hills (loop warnings at -152 205), berry bushes, the leaf-choked spruce forest south of the pond (z 258+), and the false 'lava' marker near the campfires at -157 220.\n(operator) The world was restored to just after #165 (the boat at -240 62 237, 20 HP): an operator restart later let the world run with no one steering and the player drowned to 8 HP. Nothing after #165 happened in this world."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

@@ -1,0 +1,569 @@
+{
+ "attempt_id": "20261025-074339-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-25T07:43:39",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 288,
+    "outcomes": {
+     "ok": 288
+    },
+    "latency_s": 6410.3,
+    "tokens_in": 27601597,
+    "tokens_out": 129291
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-074339-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-074339-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 194722,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 194722,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 418.6,
+ "igt_budget_s": 21600.0,
+ "rta_s": 7445.75,
+ "pauses": {
+  "count": 1746,
+  "paused_s": 6740.41,
+  "by_reason": {
+   "think_arbiter": 6426.32,
+   "aim_check": 314.09
+  }
+ },
+ "agent_igt_estimate_s": 424.75,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 416,
+ "decisions": 416,
+ "skills": {
+  "commander.reread": 1,
+  "direct.scan": 65,
+  "direct.prims": 321,
+  "direct.block": 28
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 1,
+  "direct.scan:succeeded:core.ok": 65,
+  "direct.prims:succeeded:core.ok": 316,
+  "direct.prims:failed:direct.pillar_missed": 2,
+  "direct.block:failed:motor.break_timeout": 2,
+  "direct.prims:failed:motor.break_timeout": 2,
+  "direct.block:succeeded:core.ok": 26,
+  "direct.prims:failed:direct.target_mismatch": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 49872,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 355033.779,
+  "igt_ticks": 194722,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -97.36106477078692,
+   29.0,
+   152.30000001192093
+  ],
+  "yaw": 0.001953125,
+  "pitch": -30.000017166137695,
+  "health": 12.5,
+  "food": 16,
+  "sneaking": true,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:dirt": 108
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 7355,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-074339-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 1746,
+  "frozen_s": 6743.25,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 8371,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 3593,
+  "step_wall_s": 311.89,
+  "barrier_wall_s": 16.44,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 285,
+  "steps": 415,
+  "verified": 1,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 278,
+   "action_failed": 7
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 3,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 415,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 288,
+    "outcomes": {
+     "ok": 288
+    },
+    "tokens_in": 1802557,
+    "cache_read": 25799040,
+    "cache_write": 0,
+    "tokens_out": 129291,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 18.24,
+    "latency_p90_s": 39.22
+   }
+  },
+  "calls_by_role": {
+   "direct2": 288
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 6425.3,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 285,
+  "prefix_sha": "e3cc955b9ecb4539",
+  "mode": "commander",
+  "landmarks": 1,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 6,
+     "trail": 105
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 49872,
+    "refused": 0,
+    "samples": 105,
+    "sightings": 23557,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-074339-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.455
+  },
+  "progression": {
+   "achieved": [],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "logs"
+    ],
+    "done_milestones": [],
+    "ops_accepted": 5,
+    "ops_rejected": 0,
+    "stuck": 5,
+    "code_steers": 1,
+    "status_changes": 15,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 426,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 6,
+   "refreshed": 12,
+   "yields": 0,
+   "by_source": {
+    "safety_screen": 1,
+    "stuck:L1": 1,
+    "stuck:L4": 1,
+    "supervisor.clock": 2,
+    "stuck:L4 supervisor.stall": 1
+   },
+   "by_severity": {
+    "warn": 6
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L4 supervisor.stall",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "level 3: no ledger progress for 361s in overworld_kit",
+     "why": "the phase's stall window passed without ledger progress",
+     "options": [
+      "change the approach or the place"
+     ],
+     "evidence": "",
+     "igt_s": 366.9,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.route_change",
+     "severity": "warn",
+     "what": "core.route_change: stall level 3: no ledger progress for 361 s in overworld_kit",
+     "why": "a milestone deadline of the phase table expired",
+     "options": [
+      "its recommended skill is offered; or keep the current plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 366.9,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 286,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 1,
+    "scan": 65,
+    "mine_target": 91,
+    "look": 176,
+    "move": 84,
+    "retrace": 4,
+    "pillar": 5,
+    "look_at": 150,
+    "mine_at": 28,
+    "attack": 5,
+    "inventory": 2,
+    "hotbar": 2,
+    "wait_ticks": 21,
+    "sneak": 27,
+    "stairs": 1
+   },
+   "results": {
+    "OK": 408,
+    "FAILED": 7
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 316,
+     "FAILED": 5
+    },
+    "skill": {
+     "OK": 1
+    },
+    "v2": {
+     "OK": 91,
+     "FAILED": 2
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 41,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 512,
+   "notes": "North opening(-99,152): Y29/30 cleared; landing dirtY28 verified intact; stoneY31 overhang prevents direct descent fromY30. Current before retreat(-98.4,30,153.3), north70 crouched. Pending south16 toZ154.3 then north55 to inspect vacated support(-99,29,153). Plan remove that support FROM SOUTH cell, verifyY28, descend into cleared(-99,29,153), then north under overhang. Health13 food16 dirt103. A",
+   "last_actions": [
+    "#281 scan views=4 pitch=0 -> OK | did not move; 0.8s IGT",
+    "#282 mine_target expect=minecraft:dirt; look_at target=px:640/70 -> OK | did not move; facing -90/0 -> -90/-49; target dirt -> diorite; 1.2s IGT",
+    "#283 look dyaw=90 dpitch=48.9 -> OK | did not move; facing -90/-49 -> 0/0; target diorite -> dirt; 0.0s IGT",
+    "#284 mine_target expect=minecraft:dirt; look_at target=px:640/70 -> OK | did not move; facing 0/0 -> 0/-49; target dirt -> stone; inventory dirt +1; 0.9s IGT",
+    "#285 look dpitch=19.1 dyaw=0 -> OK | did not move; facing 0/-49 -> 0/-30; 0.0s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 419.2,
+    "think_wall_s": 6425.3,
+    "think_wall_s_per_decision": 22.47,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 40.9,
+    "think_wall_s_per_igt_min": 919.6
+   }
+  },
+  "direct2": {
+   "turns": 288,
+   "step_turns": 285,
+   "summary_turns": 11,
+   "repair_turns": 3,
+   "seed_turns": 11,
+   "chapters": 12,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 158543,
+   "tokens": {
+    "input": 1802557,
+    "cache_read": 25799040,
+    "cache_write": 0,
+    "output": 129291
+   },
+   "images": 582,
+   "reflects": {
+    "start": 1,
+    "tree node logs stuck": 1,
+    "tree node logs.s.aim stuck": 1,
+    "periodic review": 15,
+    "tree node food stuck": 1,
+    "stuck": 2
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 65
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 18.25,
+   "latency_p90_s": 39.22,
+   "tokens_per_turn": {
+    "input": 6259,
+    "cache_read": 89580,
+    "cache_write": 0,
+    "output": 449
+   },
+   "chapter_summaries": [
+    "Goal: beat dragon safely, but start is anomalously underground with empty inventory, health13 and hunger17 initially (now16), despite goal text saying village visible at spawn. No tools, food, armour or status effects. Current IGT110s, daytime tick356. World spawn recorded (-105,30,163), forest Over",
+    "Goal remains beat dragon safely, but the anomalous start is enclosed underground, empty inventory except excavated dirt. No village, trees, food, tools, armour or open cave has been reached. Current before this answer: feet(-104.6,31,160.4), yaw-90 pitch49.9, health13 hunger16, dirt14 hotbar1, selec",
+    "Goal: beat dragon safely, but anomalous start remains enclosed underground with no tools, wood, food, armour or accessible village. Subgoal is escape, then village food/beds/chests and wood/tools. Health13 and hunger16 unchanged. Only inventory dirt25 in hotbar1; empty hotbar2 held. No useful equipm",
+    "Goal remains beat dragon safely, but anomalous underground start still has NO tools, wood, food, armour, village access or open cave. Health13 and hunger16 unchanged throughout. Inventory ONLY dirt33 in hotbar1, currently held; other slots empty. IGT221s, day2591, world-game-time159min. World spawn ",
+    "Goal remains beat dragon safely, but anomalous underground spawn still has NO tools, wood, food, armour, village access or open cave. Health13 hunger16 unchanged. Inventory ONLY dirt43 hotbar1, other slots empty. IGT272s, daytime3604, world-game-time160min. World spawn(-105,30,163), forest Overworld",
+    "Goal remains beat dragon safely, but anomalous underground start still has NO tools, wood, food, armour, village access or open cave. Health13 hunger16 unchanged. Inventory ONLY dirt56 hotbar1, other slots empty. IGT293s, daytime4028, world-game-time160min. World spawn(-105,30,163), forest Overworld",
+    "Goal remains beat dragon safely, but anomalous underground spawn still has NO tools, wood, food, armour, village access or open cave. Health13 hunger16 unchanged. Inventory ONLY dirt63 hotbar1. IGT313s, daytime4425, world-game-time160min. World spawn(-105,30,163), forest Overworld; village reportedl",
+    "Goal remains beat dragon safely, but anomalous underground start still has NO tools, wood, food, armour, village access or open cave. Health13 hunger16 unchanged. Inventory ONLY dirt73: hotbar1 x64, hotbar2 x9. Current IGT334s, daytime4833, world game time161min. Spawn landmark(-105,30,163), forest ",
+    "Goal remains beat dragon safely, but anomalous underground start still has NO tools, wood, food, armour, village access or open cave. Health13 hunger16 unchanged. Inventory ONLY dirt81: hotbar1 x64, hotbar2 x17; other slots empty. IGT352s, daytime5202, world-game-time161min. World spawn(-105,30,163)",
+    "Goal remains beat dragon safely, but anomalous enclosed underground start still has NO tools, wood, food, armour, village access, daylight or open cave. Health13 and hunger16 unchanged. Inventory ONLY dirt86: hotbar1 x64, hotbar2 x22; other slots empty. IGT380s, daytime5764, world-game-time162min. S",
+    "Goal remains beat dragon safely, but anomalous enclosed underground start still has NO tools, wood, food, armour, daylight, village access or open cave. Health13, hunger16 unchanged. Inventory ONLY dirt97 before this answer: hotbar1 x63, hotbar2 x34, others empty. IGT404s, daytime6237, world-game-ti"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 40.9,
+   "think_wall_s_per_igt_min": 919.6
+  },
+  "arbiter_tiers": {
+   "commander": 415
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-074339-direct2-i2/video.mp4",
+  "bytes": 26581097,
+  "fps_out": 4.0,
+  "frames": 10264,
+  "duplicates": 6,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 43,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.4,
+    1.816
+   ],
+   [
+    191.7,
+    1.535
+   ],
+   [
+    660.5,
+    1.749
+   ],
+   [
+    935.3,
+    1.533
+   ],
+   [
+    1718.0,
+    1.404
+   ],
+   [
+    2059.7,
+    1.313
+   ],
+   [
+    4984.8,
+    1.249
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

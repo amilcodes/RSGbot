@@ -1,0 +1,679 @@
+{
+ "attempt_id": "20261116-055432-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-11-16T05:54:32",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 579,
+    "outcomes": {
+     "ok": 579
+    },
+    "latency_s": 10760.1,
+    "tokens_in": 58700741,
+    "tokens_out": 174309
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-055432-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-055432-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1242261,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1242262,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 2105.3,
+ "igt_budget_s": 21600.0,
+ "rta_s": 21090.51,
+ "pauses": {
+  "count": 10186,
+  "paused_s": 14966.44,
+  "by_reason": {
+   "think_arbiter": 10777.04,
+   "aim_check": 4189.4
+  }
+ },
+ "agent_igt_estimate_s": 2110.55,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.bed",
+   "ow.boat",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 712,
+ "decisions": 712,
+ "skills": {
+  "commander.reread": 24,
+  "direct.scan": 42,
+  "direct.prims": 625,
+  "direct.block": 12,
+  "direct.pie_scan": 8
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 24,
+  "direct.scan:succeeded:core.ok": 42,
+  "direct.prims:succeeded:core.ok": 564,
+  "direct.prims:failed:direct.primitive_error": 6,
+  "direct.prims:failed:direct.target_mismatch": 1,
+  "direct.block:succeeded:core.ok": 11,
+  "direct.prims:failed:motor.no_support": 18,
+  "direct.prims:failed:direct.bridge_blocked": 6,
+  "direct.prims:failed:motor.opening_found": 21,
+  "direct.block:failed:direct.too_many_blocks": 1,
+  "direct.prims:failed:motor.no_progress": 1,
+  "direct.prims:failed:motor.hud_unreadable": 2,
+  "direct.prims:failed:direct.bridge_missed": 1,
+  "direct.pie_scan:succeeded:core.ok": 8,
+  "direct.prims:failed:direct.shelter_open": 1,
+  "direct.prims:failed:motor.target_occluded": 2,
+  "direct.prims:failed:direct.damaged": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 128349,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 2262931.188,
+  "igt_ticks": 1242262,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -132.50023153433034,
+   49.0,
+   -102.69999998807907
+  ],
+  "yaw": -179.9921875,
+  "pitch": 3.4498374462127686,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 0,
+  "screen": null,
+  "inventory": {
+   "minecraft:crafting_table": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:cobblestone": 135,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:stone_axe": 1,
+   "minecraft:cooked_mutton": 3,
+   "minecraft:stone_pickaxe": 5,
+   "minecraft:cooked_porkchop": 3,
+   "minecraft:sand": 6,
+   "minecraft:netherrack": 448,
+   "minecraft:gold_nugget": 3,
+   "minecraft:coal": 5,
+   "minecraft:dirt": 29,
+   "minecraft:gravel": 5,
+   "minecraft:quartz": 2,
+   "minecraft:stick": 2,
+   "minecraft:oak_boat": 1,
+   "minecraft:birch_log": 7,
+   "minecraft:oak_log": 5,
+   "minecraft:leather": 2,
+   "minecraft:birch_sapling": 1,
+   "minecraft:furnace": 1,
+   "minecraft:oak_sapling": 1,
+   "minecraft:bucket": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null,
+   "pos": null,
+   "head_pos": null
+  }
+ },
+ "oracle_samples": 20752,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-055432-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 10186,
+  "frozen_s": 14977.07,
+  "oracle_calls": 16
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 41127,
+  "free_wall_s": 71.4,
+  "watchdog_freezes": 0,
+  "steps": 20636,
+  "step_wall_s": 3761.78,
+  "barrier_wall_s": 238.62,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 575,
+  "steps": 711,
+  "verified": 24,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 511,
+   "action_failed": 61,
+   "loop_detected": 2
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 4,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 711,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 579,
+    "outcomes": {
+     "ok": 579
+    },
+    "tokens_in": 3423813,
+    "cache_read": 55276928,
+    "cache_write": 0,
+    "tokens_out": 174309,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 16.07,
+    "latency_p90_s": 24.87
+   }
+  },
+  "calls_by_role": {
+   "direct2": 579
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 10775.2,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 575,
+  "prefix_sha": "2c4e56fc33bfcd74",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 112,
+     "trail": 539
+    },
+    "the_nether": {
+     "cells": 83,
+     "trail": 492
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 2,
+   "deaths": 0,
+   "stats": {
+    "observations": 128038,
+    "refused": 0,
+    "samples": 1031,
+    "sightings": 86516,
+    "outcomes": 21,
+    "spots": 0,
+    "transits": 1
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-055432-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "furnace",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 2,
+   "retired_landmarks": 8,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "food"
+    ],
+    "done_milestones": [
+     "bed",
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "furnace",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 1,
+    "ops_rejected": 2,
+    "stuck": 21,
+    "code_steers": 20,
+    "status_changes": 155,
+    "longest_same_reason_streak": 3,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 757,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 46,
+   "refreshed": 88,
+   "yields": 0,
+   "by_source": {
+    "stuck:L5": 11,
+    "stuck:L1": 9,
+    "supervisor.clock": 7,
+    "stuck:L4": 1,
+    "alarm": 11,
+    "stuck:L4 supervisor.stall": 7
+   },
+   "by_severity": {
+    "warn": 27,
+    "info": 16,
+    "high": 3
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=pie_scan directions=0: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 10, targeting False",
+     "igt_s": 2102.4,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4 supervisor.stall",
+     "key": "stuck:L4",
+     "severity": "info",
+     "what": "level 1: no ledger progress for 121 s in overworld_kit",
+     "why": "no ledger progress for this phase's stall window",
+     "options": [
+      "change the approach or the place",
+      "check the NEXT / TREE block"
+     ],
+     "evidence": "",
+     "igt_s": 2039.3,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 575,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 24,
+    "scan": 42,
+    "hotbar": 67,
+    "fight": 5,
+    "look": 102,
+    "look_at": 168,
+    "hit": 4,
+    "move": 121,
+    "inventory": 38,
+    "use": 71,
+    "click_slot": 231,
+    "mine_target": 51,
+    "goto_cell": 13,
+    "sneak": 70,
+    "wait_ticks": 22,
+    "mine_at": 12,
+    "retrace": 10,
+    "shelter": 3,
+    "tunnel": 33,
+    "bridge": 14,
+    "stairs": 53,
+    "pie_scan": 8
+   },
+   "results": {
+    "OK": 649,
+    "FAILED": 61
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 564,
+     "FAILED": 60
+    },
+    "skill": {
+     "OK": 24
+    },
+    "v2": {
+     "OK": 61,
+     "FAILED": 1
+    }
+   },
+   "refusals": {
+    "direct.damaged": 1
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 48,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 340,
+   "notes": "North tunnel from shelter(-141,41,-46) reaches(-140.5,41,-64.4). Lava plug cobblestone(-141,42,-67): DO NOT MINE. Replace worn pick with spare player24, then retreat3 and detour east. Southern shelter walls remain intact; return via same tunnel. Portal(-18,35,22), OW cache/spawn intact. No confirmed structures, gold armor, pearls or rods.",
+   "last_actions": [
+    "#571 pie_scan directions=0 -> OK | did not move; 11.2s IGT",
+    "#572 inventory action=open -> OK | did not move; inventory netherrack -4, quartz +1; 0.2s IGT",
+    "#573 click_slot slot=14 button=left shift=False; click_slot slot=36 button=left shift=False; click_slot slot=14 button=left shift=False -> OK | did not move; inventory netherrack +3; 0.1s IGT",
+    "#573 inventory action=close -> OK | did not move; 0.0s IGT",
+    "#574 mine_target expect=minecraft:netherrack; look dpitch=30 dyaw=0 -> OK | did not move; facing 180/30 -> 180/3; 0.7s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 2105.9,
+    "think_wall_s": 10775.2,
+    "think_wall_s_per_decision": 18.74,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 16.4,
+    "think_wall_s_per_igt_min": 307.0
+   }
+  },
+  "direct2": {
+   "turns": 579,
+   "step_turns": 575,
+   "summary_turns": 22,
+   "repair_turns": 4,
+   "seed_turns": 22,
+   "chapters": 23,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 155778,
+   "tokens": {
+    "input": 3423813,
+    "cache_read": 55276928,
+    "cache_write": 0,
+    "output": 174309
+   },
+   "images": 1073,
+   "reflects": {
+    "start": 1,
+    "periodic review": 22,
+    "loop": 8,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "stuck": 31,
+    "tree node food stuck": 1,
+    "tree node iron_ore.cave_walls.s.staircase_to_y50 stuck": 1,
+    "tree node iron_ore.cave_walls.s.step_down stuck": 1,
+    "tree node iron_ore.cave_walls.s.aim stuck": 1,
+    "tree node iron_ore.strip_mine stuck": 1,
+    "tree node iron_ore.strip_mine.s.staircase_to_y50 stuck": 1,
+    "loop_detected": 2,
+    "tree node iron_ore.strip_mine.s.keep_going stuck": 1,
+    "new dimension minecraft:the_nether": 1,
+    "tree node iron_ore.strip_mine.s.aim stuck": 1,
+    "damaged": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 42
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 16.07,
+   "latency_p90_s": 24.87,
+   "tokens_per_turn": {
+    "input": 5913,
+    "cache_read": 95470,
+    "cache_write": 0,
+    "output": 301
+   },
+   "chapter_summaries": [
+    "Immediate subgoal: cook carried raw mutton3 at the existing furnace(-58,84,94), then obtain >=6 cooked food total before Nether. Full health20 and hunger20 throughout this chapter, no damage. Current BEFORE this answer's approach: OW feet(-65.4,87,99.4), yaw-130 pitch24.9; furnace visible px675/351 ",
+    "Immediate subgoal: SLEEP safely at dusk, then replenish food to >=6 cooked items, wood/sticks and boat before Nether. Health20 hunger20, no damage this chapter. CURRENT before this answer's action: OW feet(-57.6,83,93.6), yaw0 pitch48.3, day12272. We unexpectedly settled one block into a dip after w",
+    "Immediate subgoal: finish safe crafting/cooking INSIDE shelter, then obtain >=6 food total before Nether. CURRENT before this answer: feet(-62.5,85,94.4), yaw180 pitch0, targets dirt(-63,86,93), held crafting_table hotbar8. This answer mines that HEAD-HEIGHT north wall dirt only, selects table8, loo",
+    "Immediate subgoal: obtain >=6 cooked food, preferably kill nearby chicken/other passing animals; otherwise travel to known village~(226,67,-60) for dependable food and collect beds for End. CURRENT before this answer: feet(-54.3,81.9,89.7), yaw-100 pitch25, standing. F3 targets oak_leaves(-54,83,89)",
+    "Immediate subgoal remains FOOD: obtain >=6 cooked food total before Nether. Current feet(4.3,82,70.6), yaw90 pitch80, crouched at EAST end of a cobblestone bridge, full health20/hunger20, no damage this chapter. THIS ANSWER scans8 pitch45: inspect next scan for a safe descent and the PIG visible in ",
+    "Immediate subgoal FOOD: still only cooked_mutton3+cooked_beef1=4. Nearby clearing has multiple pigs and sheep seen from canopy; reach ground safely, kill passing animals and cook to >=6 before Nether. Current BEFORE this answer: feet(19.6,76,74.1), yaw-33.4 pitch88.1, SNEAK ON, health20 hunger20, no",
+    "Immediate subgoal remains FOOD: carried cooked_mutton3+cooked_beef1=4; need >=6 cooked food before Nether. No meat gained this chapter. Health20 hunger20, no damage. CURRENT BEFORE THIS ANSWER: feet(15.6,72,75.7), yaw95.6 pitch19.6, standing, axe hotbar5 selected. A PIG is visible just LEFT of oak t",
+    "Immediate subgoal: EXIT SHALLOW CHANNEL then return southwest toward existing portal OW(-145,12,183), Nether(-18,35,22). FOOD SUCCESS: killed pig, collected pork3, cooked all3; now mutton3+pork3+steak1=7 cooked. Stop hunting. Full health20/hunger20 all chapter, no damage. Furnace recovered VERIFIED,",
+    "Immediate goal: RETURN SOUTHWEST to existing lit portal OW(-145,12,183), Nether(-18,35,22), reset spawn beside it and bank emergency pick/sticks/planks/food before Nether. Food target already met: mutton3+pork3+steak1=7 cooked. STOP hunting or collecting unnecessary iron/wood. Current BEFORE this an",
+    "Immediate goal: RETURN SOUTHWEST to existing lit portal OW(-145,12,183), Nether(-18,35,22), reset spawn beside it and bank spare pick/4sticks/planks/food before Nether. Food already7 cooked (mutton3,pork3,steak1); STOP hunting or collecting unnecessary iron/wood. CURRENT BEFORE THIS ANSWER: feet(-77",
+    "Immediate goal: RETURN SOUTHWEST to existing lit portal OW(-145,12,183), Nether(-18,35,22). Reset spawn beside portal and bank emergency stone pick/4sticks/planks/food before Nether. Food already7 cooked(mutton3,pork3,steak1); STOP hunting or collecting unnecessary iron/wood. CURRENT BEFORE THIS ANS",
+    "Immediate subgoal: PREPARE SPARE STONE PICKAXES AND REFILL HOTBAR BLOCKS, then continue safe descent to existing lit portal OW(-145,12,183), Nether(-18,35,22). Food already7 cooked(mutton3,pork3,steak1); STOP hunting/iron detours. Current feet(-142.5,72,171.7), standing, health20 hunger20, no damage",
+    "Immediate subgoal: FINISH DRY RESPAWN STATION, then enter existing lit Nether portal. Portal reached safely this chapter! OW portal(-145..-144,12..14,183), Nether(-18,35..37,21..22). Food already7 cooked(mutton3,pork3,steak1); STOP hunting/iron detours. Health20 hunger20 throughout, no damage. Shiel",
+    "Immediate subgoal: FINISH EMERGENCY CHEST beside confirmed dry respawn bed, then enter existing lit Nether portal. No damage this chapter; health20 hunger20, shield visibly offhand, armor0. Food7: mutton3+pork3+steak1. Bank steak1 so six carried remain. No need for hunting/iron/wood detours.\nCURRENT",
+    "Immediate subgoal: ENTER EXISTING LIT NETHER PORTAL safely. Respawn station and cache are now COMPLETE; no further hunting, iron, wood or preparation detours needed. No damage this chapter, health20/hunger20, shield visibly offhand, armor0. CURRENT BEFORE THIS ANSWER feet(-143.7,14,182.7), yaw0 pitc",
+    "Immediate goal: leave the Nether portal's MAGMA approach safely, find covered ground, then locate nearby structure(s) for gold/pearls and fortress rods. ENTERED NETHER successfully this chapter! Current BEFORE this answer: feet(-18.3,35,22.4), yaw90 pitch30 WEST, CROUCHED, health20 hunger20, armor0,",
+    "Immediate goal: progress WEST along safe Nether terrain, locate chest structure for gold/pearls and fortress for rods. No damage this chapter; health20 hunger20, armor0, shield visibly offhand. No gold armor. CURRENT BEFORE THIS ANSWER feet(-47.5,50,14.6), yaw180 pitch55.5, CROUCHED at northern drop",
+    "Immediate goal: find open Nether terrain and a confirmed structure for gold/pearls or fortress rods. Current BEFORE this answer: feet(-112.7,57,-17.5), standing, yaw90 pitch30, health20 hunger20, armor0, shield visibly offhand. Crafting screen CLOSED, F3 crafting_table(-114,58,-18). THIS ANSWER sele",
+    "Immediate goal: find a confirmed Nether structure for gold/pearls or fortress rods, preferably through open terrain, without losing kit. No damage this chapter: health20 hunger20 throughout; armor0, no gold boots, shield visibly equipped. Six cooked food carried, so no food/iron/wood detours. No con",
+    "Immediate goal: find a confirmed Nether structure for gold/pearls or fortress rods through safe open terrain. NO structure, pearls, rods or gold armor yet. Full health20/hunger20 throughout chapter, no damage; shield visibly equipped, armor0, food6 cooked. Do not follow stale TREE Overworld food/iro",
+    "Immediate goal remains safe Nether exploration for a CONFIRMED structure (gold/pearls or fortress rods). No structure, pearls, rods or gold armor yet. Full health20/hunger20 throughout chapter; no damage. Shield visibly offhand, armor0; six cooked meals carried. Ignore stale TREE food/iron deadlines",
+    "Immediate goal: find a CONFIRMED Nether structure for gold/pearls or fortress rods, using covered travel away from current hoglin/ghast. CURRENT BEFORE THIS ANSWER feet(-140.4,41,-45.5), yaw-90 pitch0, enclosed shelter cell(-141,41,-46), health20 hunger20, armor0, shield visibly offhand. THIS ANSWER"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "medium",
+   "decisions_per_igt_min": 16.4,
+   "think_wall_s_per_igt_min": 307.0
+  },
+  "arbiter_tiers": {
+   "commander": 711
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-055432-direct2-i2/video.mp4",
+  "bytes": 103261677,
+  "fps_out": 4.0,
+  "frames": 5637,
+  "duplicates": 17,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 24,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.8,
+    0.597
+   ],
+   [
+    455.6,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

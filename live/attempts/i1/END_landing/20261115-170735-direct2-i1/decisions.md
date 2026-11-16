@@ -1,0 +1,22 @@
+# END_landing attempt 20261115-170735-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   13.8s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   13.9s` **MILESTONE** ow.bucket (overworld_kit)
+- `   13.9s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   13.9s` **MILESTONE** ow.shield (overworld_kit)
+- `   13.9s` **MILESTONE** ow.bed (overworld_kit)
+- `   13.9s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   13.9s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   13.9s` **MILESTONE** end.arrived (end_arrival)
+- `   14.1s` FALLBACK lean: staying on Direct v2 (no v1 skill planner): no session provider: strategist.claude_code is not configured: run `claude auth login` (`claude auth status` printed no JSON (exit 1)); see docs/ENABLING.md
+- `   14.1s` REASK invalid answer after repair; asked again next cycle ()
+- `   14.1s` PICK [commander] - (no_option, 5 ms)
+- `   14.2s` SESSION 1 asks in a row without an answer: waiting 5s before the next
+- `   19.2s` FALLBACK lean: staying on Direct v2 (no v1 skill planner): no session provider: commander.providers is not configured: strategist.claude_code is not configured: run `claude auth login` (`claude auth status` printed no JSON (exit 1)); see docs/ENABLING.md; see docs/ENABLING.md
+- `   19.2s` REASK invalid answer after repair; asked again next cycle ()
+- `   19.2s` PICK [commander] - (no_option, 5 ms)

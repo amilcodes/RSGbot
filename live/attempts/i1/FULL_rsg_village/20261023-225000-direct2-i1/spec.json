@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "ZERO DEATHS. A winning run never dies, and a death counts as a failed run: no time saved is worth one. Before each step ask what could kill you in the next minute. (1) AVOID FIGHTS. When a hostile mob comes for you, do not fight it: get where it cannot reach you first: shelter where you stand (walls and a roof in one action), or dig two down and put a block over your head, or by day walk away from it. Fight only when there is no safe way out (it is already on you in the open with no time to wall in, a corridor you cannot leave) or when the goal needs that kill (blazes, an enderman for pearls); then one mob, at 16+ health, from a cell or behind the shield. (2) NIGHTS in the Overworld: by day time 11500 be inside a closed box (shelter, or a hole with a block over your head) or deep underground with the way in sealed, or asleep in a bed, and stay until day time 23500. No travel, chopping, hunting or item recovery at night. (3) HURT: at health under 14, when something is hitting you, or with two or more hostiles near: stop the task, wall in at once, eat to hunger 18+, and wait_ticks inside until health is back to 20; then go on. (4) Never let a creeper within 7 blocks; never stand in a skeleton's open line of sight (a wall between you); dark caves, cobweb mineshafts and the surface at night are where mobs spawn: do not linger there. (5) Go back for dropped items only by day, at full health, when the spot is safe. Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Savanna village buildings made of acacia wood and terracotta, with roofs and torches, sit in the distance. In the front view they are on the left of the horizon. In the left view they are on the right, along with paths. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#2581 saw: I'm at (0.3,64,25.9) by a sandstone wall with a pit ahead. A SPIDER is right next to me on the right (red eyes at px 1200/400), with hissing heard. Sky light... | why: With no weapon, I shouldn't provoke the spider or stay beside it. I'll turn toward the house (bearing about -70, up the hill north-east), look level, and che...\n#2582 saw: Facing east (yaw -80, looking up 35\u00b0). A stepped sandstone hill rises ahead, and the acacia house should be beyond and above it to the north-east. The spider... | why: Sprint-jumping up the 1-block steps should climb the hill toward the house and away from the spider. The next frame should show me higher, with the house vis...\n#2583 saw: I took 2 damage (20 -> 18) while climbing at (2.7,65.6,26.3). \\\"Player hurts\\\" was heard ahead, and earlier the spider hissed to my right. I can't see the atta... | why: Before acting I need to know whether the spider is attacking or I touched a cactus. A scan is free and shows all sides.\n#2584 saw: The W view shows the SPIDER right behind me, to the west (dark body at the bottom of view 3). It hit me for 2, so health is 18. Unarmed, I'd need about 16 pu... | why: In bright light an attacking spider gives up its target at random within a few seconds, so running beats an unarmed brawl (16 HP against 1-damage punches). S...\n#2585 saw: The spider is right below and in front of me (px 610/580), within reach. Fleeing north was blocked by a wall. Health 19, food 20. | why: I can't outrun it from this spot. Fighting it by hand is slow (1 damage a punch against 16 HP), but it hits for only 2 on Easy, and in daylight it may drop i...\n\nPINNED NOTES: DIED 4 times (last at IGT 8:00 at (60,60,-24), shot by a skeleton). All items are lost, and the pit is lethal: never go back. Respawn point (-7.5,72,-1.5). Avoid the desert pit (55-62,60-63,-28..-20). Lava at (60,?,-28) next to it. Tree at (-4,24). Acacia trees ~(50,64,0). Webbed village (15-50,63-72,0-45): don't enter its houses. Farm water (43,63,12) and (-6,63,17). Farm wheat (-10,64,16-28). Iron vein (40-42,54-56,2-4).\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (IGT 7:52). Sub-goal: SURVIVE (health 1, food 17, no food items), then rebuild the kit. What happened: at health 13 I fought a husk (killed it) and then a zombie in the desert pit at (58,62,-24), dropped to 4, the shelter attempt failed, and a zombie killed me at IGT 7:07. I respawned at (-8.5,72,4.5) (savanna) and ran back. The creeper blast at the death spot destroyed most of the drops. I recovered the stone pickaxe, water bucket, shield (now in the offhand), 1 iron ore, sandstone, seeds and string. LOST: iron pickaxe, stone axe, empty bucket, 6 bread, crafting table, furnace, planks, sticks, iron ingot, cobblestone. A skeleton that does NOT burn by day keeps sniping from the rims of the pit; it took me from 16 to 1. Current state: I dropped into a 1x1 hole at (59,60,-25) and am placing a sandstone roof at 59 62 -25 (against the east face of the sandstone at 58 62 -25; cobblestone is at 58 61 -25). Inventory: hotbar 1 string, 2 water bucket, 3 wheat seeds 43, 4 sandstone ~8, 5 stone pickaxe, 6 iron ore 1. Offhand: shield. Next: (1) Check that the hole is fully enclosed (roof, sides). If hit again, add blocks or tunnel sideways south/east into the stone (NOT north: lava at (60,?,-28)). (2) Health won't regenerate below hunger 18, and it's 17, so I need food: wait sealed for the skeleton to leave, or tunnel away underground and surface far off. Food sources: rabbits around, cows heard near spawn (savanna west), wheat at the village farm (-8..-4,64,16..28) -> bread (needs a crafting table). (3) Rebuild: acacia wood (~(50,64,0), house posts (47,64-66,11-12)) -> table, sticks, axe/sword; 8 cobblestone -> furnace; iron exposed in this crater, vein at (40-42,54-56,2-4); need 3 iron for a bucket + 1 for flint and steel (+3 for an iron pickaxe). Flint: no gravel found yet (rivers/lakes NE of (40,-43)). Lava: at (60,?,-28) next to this pit, a portal site; also underground at (136-141,12-16,101-106). Quirks: mine_target expect= checks the targeted block id (omit it). Forward moves get falsely stopped at small ledges: face away and use keys=back. Shelter fails when the body overlaps a cell's line; centre on N.5 first. look dpitch is limited to +-90 per action. Avoid: fights at low health, standing in the open pit with the skeleton on the rim, webbed houses, digging sideways under sand."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

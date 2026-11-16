@@ -1,0 +1,179 @@
+# END_landing attempt 20261113-071523-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.2s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   14.2s` **MILESTONE** ow.bucket (overworld_kit)
+- `   14.2s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   14.2s` **MILESTONE** ow.shield (overworld_kit)
+- `   14.2s` **MILESTONE** ow.bed (overworld_kit)
+- `   14.2s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   14.2s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   14.2s` **MILESTONE** end.arrived (end_arrival)
+- `   15.5s` SESSION chapter 1 opened in 0.8s
+- `   22.8s` COMMANDER.DIRECT2 [start] claude-opus-5-5 7.1s in 33.7k out 644, 1 img -> ok: Get to the surface (stairs up if buried), go south-west to z 12-15, then west along z 12-15 to the f | scan views=8 pitch=-20
+- `   22.9s` DECIDE #1 claude-opus-5-5 7.1s ~$0.073 ch1.1 saw "On the obsidian platform at 100,49,0, end stone all around and above-ish; open space to the west for ~16 blocks. Dragon bar full. Full health/food." why "The platform looks partly buried in end stone. Before I move, a free 8-way scan tilted up a little will show where the surface and sky are, so I can choose b..." -> scan views=8 pitch=-20
+- `   22.9s` STEP #1 v2: scan views=8 pitch=-20
+- `   22.9s` DIRECTIVE d-f96dd80ccfee from commander:direct2: accepted (ok)
+- `   22.9s` PICK [commander] direct.scan (ok, 2 ms)
+- `   22.9s` RUN direct.scan {"views":8,"pitch":-20.0} (by arbiter)
+- `   25.0s` END direct.scan: succeeded core.ok (1 ticks)
+- `   25.0s` ACT #1 scan views=8 pitch=-20 -> OK | did not move; 0.6s IGT
+- `   33.6s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 8.5s in 39.9k out 662, 3 img -> ok: Check the ground west and south-west, then walk or bridge south-west onto the island and out to z 12 | look dpitch=50
+- `   33.6s` DECIDE #2 claude-opus-5-5 8.5s ~$0.070 ch1.2 saw "The platform sits at the east edge of the island. End stone rises to the west, NW and SW; there is open sky and void to the north, east and south. My crossha..." why "Before stepping off the platform I need to see what lies just west of it: ground or a void gap. Looking 50° down to the west should put the near ground under..." -> look dpitch=50 dyaw=0
+- `   33.7s` STEP #2 prims: look dpitch=50 dyaw=0
+- `   33.7s` DIRECTIVE d-2dfa15115616 from commander:direct2: accepted (ok)
+- `   33.7s` PICK [commander] direct.prims (ok, 42 ms)
+- `   33.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":50.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":fa... (by arbiter)
+- `   37.0s` END direct.prims: succeeded core.ok (1 ticks)
+- `   37.0s` ACT #2 look dpitch=50 dyaw=0 -> OK | did not move; facing 90/0 -> 90/50; target end_stone -> obsidian; 0.1s IGT
+- `   44.2s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-opus-5-5 7.1s in 42.8k out 671, 2 img -> ok: Bridge west to the slope, then climb onto the surface heading south-west to z 12-15, then west along | hotbar slot=3 ; look dpitch=-30 ; bridge n=8
+- `   44.3s` DECIDE #3 claude-opus-5-5 7.1s ~$0.045 ch1.3 saw "The obsidian platform ends about 2 blocks west of me (x 98). Past it is dark gap or void, then the end-stone slope rising west and south-west." why "There's no ground I've seen between the platform and the slope, so I won't walk or jump across. I'll select cobblestone and bridge 8 blocks west at platform ..." -> hotbar slot=3; look dpitch=-30 dyaw=0; bridge n=8
+- `   44.3s` STEP #3 prims: hotbar slot=3; look dpitch=-30 dyaw=0; bridge n=8
+- `   44.3s` DIRECTIVE d-28a8c91bf1ff from commander:direct2: accepted (ok)
+- `   44.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `   44.3s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"look","dyaw":0.0,"dpitch":-30.0},{"do":"bridge","n":8}],"hazard_gate":tru... (by arbiter)
+- `   49.5s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; look dpitch=-30 dyaw=0; bridge: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `   49.5s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=hotbar slot=3; look dpitch=-30 dyaw=0; bridge: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `   58.8s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; look dpitch=-30 dyaw=0; bridge: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `   66.2s` END direct.prims: succeeded core.ok (220 ticks)
+- `   66.2s` ACT #3 hotbar slot=3; look dpitch=-30 dyaw=0; bridge n=8 -> OK ["bridge: 8 blocks placed toward yaw 90; facing back (yaw -90), crouch on, standing at the edge"] | moved 9.8b (dy +0.0) to 90.7 49.0 0.5; facing 90/50 -> -90/80; target obsidian -> cobblestone; inventory cobblestone -8; 11.0s IGT
+- `   71.1s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 4.9s in 46.6k out 416, 2 img -> ok: Get onto the end stone and climb to the surface, then go south-west to z 12-15. | look_at target=bearing:60 ; look dpitch=-55
+- `   71.1s` DECIDE #4 claude-opus-5-5 4.9s ~$0.047 ch1.4 saw "I bridged 8 blocks west and am at 90.7,49,0.5, crouched, facing back east along the bridge. End stone is close on the left of the frame." why "I need to face west again and see whether the island's ground is now adjacent, and whether I can step or climb onto it to the south-west." -> look_at target=bearing:60; look dpitch=-55 dyaw=0
+- `   71.1s` STEP #4 prims: look_at target=bearing:60; look dpitch=-55 dyaw=0
+- `   71.1s` DIRECTIVE d-fb66d23eab81 from commander:direct2: accepted (ok)
+- `   71.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `   71.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":60.0},{"do":"look","dyaw":0.0,"dpitch":-55.0}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- `   73.0s` END direct.prims: succeeded core.ok (0 ticks)
+- `   73.1s` ACT #4 look_at target=bearing:60; look dpitch=-55 dyaw=0 -> OK | did not move; facing -90/80 -> 60/25; target cobblestone -> end_stone; 0.0s IGT
+- `   79.0s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-opus-5-5 5.9s in 49.4k out 471, 2 img -> ok: Find the way onto the island surface, then head south-west. | look_at target=bearing:90 ; look dpitch=-15
+- `   79.0s` DECIDE #5 claude-opus-5-5 5.9s ~$0.041 ch1.5 saw "Facing south-west 25° down, the crosshair is on end stone at 82,46,4, which is below my feet level. End stone overhangs at the upper left. The terrain looks ..." why "I'll look due west at level to see whether the bridge line meets a wall I can tunnel, stair or step onto. If so, F3 should name end stone a few blocks west a..." -> look_at target=bearing:90; look dpitch=-15 dyaw=0
+- `   79.0s` STEP #5 prims: look_at target=bearing:90; look dpitch=-15 dyaw=0
+- `   79.0s` DIRECTIVE d-33f9f2695801 from commander:direct2: accepted (ok)
+- `   79.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `   79.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-15.0}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- `   81.0s` END direct.prims: succeeded core.ok (0 ticks)
+- `   81.0s` ACT #5 look_at target=bearing:90; look dpitch=-15 dyaw=0 -> OK | did not move; facing 60/25 -> 90/10; 0.7s IGT
+- `   86.8s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-opus-5-5 5.8s in 52.5k out 521, 2 img -> ok: Reach the wall, dig stairs up to the surface, then head south-west to z 12-15 and west. | bridge n=4
+- `   86.8s` DECIDE #6 claude-opus-5-5 5.8s ~$0.045 ch1.6 saw "End stone at 85,49,0, 5 blocks west at my level; the space between looks open. Sky light is 0, so I'm under an overhang of the island." why "Bridging 4 more blocks reaches the end-stone wall. From there I'll dig stairs up to the surface, since I'm under the island's overhang. EFFECTS should show c..." -> bridge n=4
+- `   86.8s` STEP #6 prims: bridge n=4
+- `   86.8s` DIRECTIVE d-4d163836341f from commander:direct2: accepted (ok)
+- `   86.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `   86.9s` RUN direct.prims {"actions":[{"do":"bridge","n":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `   89.5s` STUCK [L1 STEP_STALLED] direct actions=bridge n=4: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `   97.4s` END direct.prims: succeeded core.ok (111 ticks)
+- `   97.4s` ACT #6 bridge n=4 -> OK ["bridge: 4 blocks placed toward yaw 90; facing back (yaw -90), crouch on, standing at the edge"] | moved 4.0b (dy +0.0) to 86.7 49.0 0.5; facing 90/10 -> -90/80; target end_stone -> cobblestone; inventory cobblestone -4; 5.4s IGT
+- `  104.0s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] claude-opus-5-5 6.5s in 55.9k out 611, 2 img -> ok: Stairs up to the surface, then go south-west in the open to z 12-15, then west to the fountain. | look_at target=bearing:90 ; hotbar slot=7 ; stairs dy=12
+- `  104.0s` DECIDE #7 claude-opus-5-5 6.5s ~$0.051 ch1.7 saw "I'm at the west end of the bridge, 86.7,49,0.5, facing back east. The end-stone wall is at x 85, right behind me to the west, and there's still no sky light." why "The goal says to get up to the surface by stairs and never tunnel. I'll face west into the wall and dig a 12-block staircase up with the iron pickaxe. If it ..." -> look_at target=bearing:90; hotbar slot=7; stairs dy=12
+- `  104.0s` STEP #7 prims: look_at target=bearing:90; hotbar slot=7; stairs dy=12
+- `  104.0s` DIRECTIVE d-c7cd78a41385 from commander:direct2: accepted (ok)
+- `  104.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  104.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"hotbar","slot":7},{"do":"stairs","dy":12}],"hazard_gate":true,"drop_l... (by arbiter)
+- `  197.2s` END direct.prims: succeeded core.ok (730 ticks)
+- `  197.2s` ACT #7 look_at target=bearing:90; hotbar slot=7; stairs dy=12 -> OK ["stairs: +12 blocks (west), now at 74.2 61.0 0.5, standing (36 s)"] | moved 12.4b (dy +12.0) to 74.2 61.0 0.5; facing -90/80 -> -90/30; target cobblestone -> end_stone; 36.5s IGT
+- `  203.1s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-opus-5-5 5.8s in 59.7k out 526, 2 img -> ok: Move south-west to about x 62, z 13, then west along z 13 to the fountain. | sneak on=false ; look_at target=bearing:45 ; look dpitch=-15
+- `  203.1s` DECIDE #8 claude-opus-5-5 5.8s ~$0.052 ch1.8 saw "I'm on the surface at 74.2,61,0.5, an open end-stone plain, with my stair hole visible to the east. An enderman vwooped nearby and the dragon roared about 10..." why "Next I get off the z 0 tower line by heading south-west toward z 13. First I'll look south-west and down a little to check the ground, then walk if it's clear." -> sneak on=False; look_at target=bearing:45; look dpitch=-15 dyaw=0
+- `  203.2s` STEP #8 prims: sneak on=False; look_at target=bearing:45; look dpitch=-15 dyaw=0
+- `  203.2s` DIRECTIVE d-908a87916efc from commander:direct2: accepted (ok)
+- `  203.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  203.2s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"look_abs","yaw":45.0},{"do":"look","dyaw":0.0,"dpitch":-15.0}],"hazard_g... (by arbiter)
+- `  205.1s` END direct.prims: succeeded core.ok (4 ticks)
+- `  205.1s` ACT #8 sneak on=False; look_at target=bearing:45; look dpitch=-15 dyaw=0 -> OK | did not move; facing -90/30 -> 45/15; 0.2s IGT
+- `  209.3s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] claude-opus-5-5 4.2s in 62.7k out 366, 2 img -> ok: Reach z 12-15, then turn west toward the fountain. | move keys=forward,sprint ticks=60
+- `  209.4s` DECIDE #9 claude-opus-5-5 4.2s ~$0.043 ch1.9 saw "Flat end stone to the south-west with a couple of endermen in the distance and tall obsidian pillars beyond. No void edge in view nearby." why "I'll sprint 60 ticks (about 16 blocks) south-west; that should put me near x 63, z 12. The standing move checks the ground and stops itself at drops." -> move keys=forward,sprint ticks=60
+- `  209.4s` STEP #9 prims: move keys=forward,sprint ticks=60
+- `  209.4s` DIRECTIVE d-86cdf703e92d from commander:direct2: accepted (ok)
+- `  209.4s` PICK [commander] direct.prims (ok, 4 ms)
+- `  209.4s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","sprint"],"ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"... (by arbiter)
+- `  218.0s` END direct.prims: succeeded core.ok (66 ticks)
+- `  218.0s` ACT #9 move keys=forward,sprint ticks=60 -> OK | moved 16.5b (dy +0.0) to 62.6 61.0 12.2; 3.2s IGT
+- `  222.8s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] claude-opus-5-5 4.7s in 65.7k out 407, 2 img -> ok: Go west along z 12-13 to about x 25, look at the fountain, then go in to the cell at 1,2 while the d | look_at target=bearing:90
+- `  222.8s` DECIDE #10 claude-opus-5-5 4.7s ~$0.045 ch1.10 saw "I'm at 62.6,61,12.2, now off the z 0 tower line. The ground is flat end stone with endermen around." why "Next I go west along z 12. First I'll face west with a shallow downward look to check the ground before sprinting." -> look_at target=bearing:90
+- `  222.8s` STEP #10 prims: look_at target=bearing:90
+- `  222.8s` DIRECTIVE d-c805e008d602 from commander:direct2: accepted (ok)
+- `  222.8s` PICK [commander] direct.prims (ok, 4 ms)
+- `  222.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  223.8s` END direct.prims: succeeded core.ok (13 ticks)
+- `  223.8s` ACT #10 look_at target=bearing:90 -> OK | did not move; facing 45/16 -> 90/16; 0.0s IGT
+- `  227.5s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-opus-5-5 3.7s in 68.5k out 331, 2 img -> ok: Reach about x 30, z 12; look at the fountain; go in when the dragon is away. | move keys=forward,sprint ticks=120
+- `  227.6s` DECIDE #11 claude-opus-5-5 3.7s ~$0.042 ch1.11 saw "Open ground to the west, with low steps and dark pillars on the horizon." why "I'll sprint 120 ticks (about 33 blocks) west to roughly x 30. The ground check stops the move at any drop. After that I look at the fountain before going clo..." -> move keys=forward,sprint ticks=120
+- `  227.6s` STEP #11 prims: move keys=forward,sprint ticks=120
+- `  227.6s` DIRECTIVE d-a4f15a69b300 from commander:direct2: accepted (ok)
+- `  227.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  227.6s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","sprint"],"ticks":120}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,... (by arbiter)
+- `  234.1s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 61s in end_arrival
+- `  242.2s` **MILESTONE** end.inside_ring (end_arrival)
+- `  242.2s` **PHASE** end_arrival -> dragon: exit gate met: On the island, inside the pillar ring
+- `  242.2s` END direct.prims: cancelled core.aborted (106 ticks)
+- `  242.2s` ACT #11 move keys=forward,sprint ticks=120 -> YIELDED (phase_change) ["abort condition commander.interrupt {'step': '2f0dd26f61'}"] | moved 22.6b (dy +0.0) to 39.9 61.0 12.4; facing 90/16 -> 90/18; 5.3s IGT
+- `  247.3s` COMMANDER.DIRECT2 [phase_change{end_arrival -> dragon}] claude-opus-5-5 5.0s in 71.6k out 472, 2 img -> ok: Reach about x 27, z 12; look toward the fountain and the dragon; then goto_cell 1 2 and landing_setu | move keys=forward,sprint,jump ticks=50
+- `  247.3s` DECIDE #12 claude-opus-5-5 5.0s ~$0.048 ch1.12 saw "I'm at 39.9,61,12.4; the phase is now dragon. A one-block step of end stone is right ahead at 37,61,12, with more uneven terrain beyond and an obsidian pilla..." why "I'll keep going west with sprint-jump to get over the steps, about 50 ticks (~13 blocks) to roughly x 27. Then I'll look at the fountain before going within ..." -> move keys=forward,sprint,jump ticks=50
+- `  247.3s` STEP #12 prims: move keys=forward,sprint,jump ticks=50
+- `  247.3s` DIRECTIVE d-0a2135f4d081 from commander:direct2: accepted (ok)
+- `  247.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  247.3s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","sprint","jump"],"ticks":50}],"hazard_gate":true,"drop_limit":3,"chunk_tic... (by arbiter)
+- `  278.7s` END direct.prims: succeeded core.ok (181 ticks)
+- `  278.8s` ACT #12 move keys=forward,sprint,jump ticks=50 -> OK ["a one-block step ahead: jumped onto it"] | moved 19.2b (dy +3.9) to 19.3 66.2 12.4; 9.0s IGT
+- `  285.6s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] claude-opus-5-5 6.7s in 74.9k out 591, 2 img -> ok: If the dragon is away and the pit is clear: goto_cell x=1 z=2, then landing_setup, then wait_perch. | scan views=8 pitch=-5
+- `  285.6s` DECIDE #13 claude-opus-5-5 6.7s ~$0.053 ch1.13 saw "I overshot to 19.3,66.2,12.4, already within about 23 blocks of the fountain. The dragon roared and flapped behind me to the right a moment ago. The ground a..." why "Before walking into the fountain area I need to know where the dragon is and whether any purple lies near the pit. A free 4-way scan covers the fountain (to ..." -> scan views=8 pitch=-5
+- `  285.6s` STEP #13 v2: scan views=8 pitch=-5
+- `  285.6s` DIRECTIVE d-5747b3de76ee from commander:direct2: accepted (ok)
+- `  285.6s` PICK [commander] direct.scan (ok, 1 ms)
+- `  285.6s` RUN direct.scan {"views":8,"pitch":-5.0} (by arbiter)
+- `  287.4s` END direct.scan: succeeded core.ok (7 ticks)
+- `  287.4s` ACT #13 scan views=8 pitch=-5 -> OK | did not move; 0.4s IGT
+- `  293.3s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] claude-opus-5-5 5.8s in 81.4k out 545, 3 img -> ok: Close in, goto_cell 1 2, landing_setup, then crouch and wait_perch 60. | look_at target=bearing:115 ; move keys=forward,sprint ticks=28
+- `  293.3s` DECIDE #14 claude-opus-5-5 5.8s ~$0.078 ch1.14 saw "The scan shows no dragon in any of the 8 views and no purple on the ground. Pillars stand around; it's too dark to make out the fountain. The pit cell (1,2) ..." why "goto_cell only reaches cells within 16 blocks, so I'll sprint about 8 blocks toward the fountain first. On arrival the frame should show the bedrock pillar, ..." -> look_at target=bearing:115; move keys=forward,sprint ticks=28
+- `  293.3s` STEP #14 prims: look_at target=bearing:115; move keys=forward,sprint ticks=28
+- `  293.3s` DIRECTIVE d-9c73c88f0f58 from commander:direct2: accepted (ok)
+- `  293.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  293.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":115.0},{"do":"move","keys":["forward","sprint"],"ticks":28}],"hazard_gate":true,"d... (by arbiter)
+- `  299.0s` END direct.prims: succeeded core.ok (28 ticks)
+- `  299.0s` ACT #14 look_at target=bearing:115; move keys=forward,sprint ticks=28 -> OK | moved 7.7b (dy -0.2) to 12.2 66.0 9.2; facing 90/18 -> 115/18; 1.4s IGT
+- `  304.1s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] claude-opus-5-5 5.0s in 84.8k out 459, 2 img -> ok: goto_cell 1 2 -> landing_setup -> sneak on -> wait_perch 60. | goto_cell x=1 z=2
+- `  304.1s` DECIDE #15 claude-opus-5-5 5.0s ~$0.052 ch1.15 saw "I'm at 12.2,66,9.2. The dragon is flapping somewhere behind-left. The ground ahead toward the fountain is clear end stone, with endermen in the distance." why "Cell 1,2 is about 13 blocks away, inside goto_cell's 16-block range. I'll walk onto it now while the dragon is away, then run landing_setup. The next frame s..." -> goto_cell x=1 z=2
+- `  304.1s` STEP #15 prims: goto_cell x=1 z=2
+- `  304.1s` DIRECTIVE d-be47a79a30ae from commander:direct2: accepted (ok)
+- `  304.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  304.1s` RUN direct.prims {"actions":[{"do":"goto_cell","x":1,"z":2}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  324.1s` END direct.prims: succeeded core.ok (101 ticks)
+- `  324.1s` ACT #15 goto_cell x=1 z=2 -> OK ["DROP AHEAD: the ground falls away right in front of you, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 15 of 57 ticks; look at it before moving on; goto_cell: in the cell 1,2 at 1.34 61.0 2.43"] | moved 12.8b (dy -5.0) to 1.3 61.0 2.4; facing 115/18 -> 122/18; target end_stone -> bedrock; 5.4s IGT
+- `  330.2s` COMMANDER.DIRECT2 [next{actions of decision #15 done}] claude-opus-5-5 6.0s in 88.2k out 562, 2 img -> ok: landing_setup, sneak on, wait_perch 60 repeatedly; on LANDING, landing_strike. | landing_setup  ; sneak on=true
+- `  330.2s` DECIDE #16 claude-opus-5-5 6.0s ~$0.056 ch1.16 saw "I'm in pit cell 1,2 at 1.34,61,2.43, with the bedrock pillar right beside me and end stone around. The dragon is flapping and roaring behind-right, not on th..." why "This is the landing_setup stance, and I have 4 obsidian. I'll build the 2-high wall now, then crouch. EFFECTS should show obsidian -2." -> landing_setup; sneak on=True
+- `  330.2s` STEP #16 prims: landing_setup; sneak on=True
+- `  330.2s` DIRECTIVE d-948153f39f03 from commander:direct2: accepted (ok)
+- `  330.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  330.2s` RUN direct.prims {"actions":[{"do":"landing_setup"},{"do":"sneak","on":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak... (by arbiter)
+- `  333.4s` END direct.prims: succeeded core.ok (19 ticks)
+- `  333.4s` ACT #16 landing_setup; sneak on=True -> OK ["landing_setup: ready (obsidian 1,61,1, obsidian 1,62,1): the wall at 1,61-62,1; the strike's stance: pit cell 1,61,2"] | did not move; facing 122/18 -> -169/-22; target bedrock -> obsidian; inventory obsidian -2; 1.0s IGT
+- `  338.1s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] claude-opus-5-5 4.6s in 91.9k out 403, 2 img -> ok: Repeat wait_perch 60; on LANDING, landing_strike; on a shot, sprint 8+ blocks east or south and come | wait_perch ticks=60
+- `  338.1s` DECIDE #17 claude-opus-5-5 4.6s ~$0.055 ch1.17 saw "landing_setup built the obsidian wall at 1,61-62,1. I'm crouched in cell 1,2 at full health, and the pillar's top (with its torch) is in view." why "Setup is done, so now I wait in the cell for a LANDING report, which is my cue for landing_strike. If the dragon shoots instead, I dodge east or south." -> wait_perch ticks=60
+- `  338.1s` STEP #17 prims: wait_perch ticks=60
+- `  338.1s` DIRECTIVE d-6df002a3334e from commander:direct2: accepted (ok)
+- `  338.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  338.2s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  343.0s` END direct.prims: succeeded core.ok (49 ticks)
+- `  343.0s` ACT #17 wait_perch ticks=60 -> OK ["wait_perch: no perch in 60 ticks after 60 ticks; heard Dragon flaps (left), Dragon flaps [flap ages by poll: 0.45,0.30,1.07,0.27,1.05,1.78]"] | did not move; 2.6s IGT
+- `  347.3s` COMMANDER.DIRECT2 [next{actions of decision #17 done}] claude-opus-5-5 4.3s in 95.0k out 353, 1 img -> ok: wait_perch 60 again; on LANDING, landing_strike. | wait_perch ticks=60
+- `  347.4s` DECIDE #18 claude-opus-5-5 4.3s ~$0.050 ch1.18 saw "No perch in 60 ticks; flap intervals were mixed. There are a few magenta specks up to the right, probably enderman particles. I'm at full health behind the w..." why "I keep waiting in short slices so a LANDING report comes back promptly." -> wait_perch ticks=60
+- `  347.4s` STEP #18 prims: wait_perch ticks=60
+- `  347.4s` DIRECTIVE d-47822402371f from commander:direct2: accepted (ok)
+- `  347.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `  347.4s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  351.5s` END direct.prims: succeeded core.ok (40 ticks)
+- `  351.5s` ACT #18 wait_perch ticks=60 -> OK ["wait_perch: LANDING: 'Dragon flaps' every 16-12 ticks (a dragon slowing down over the fountain beats faster; in flight every 30-55): it is coming down onto the fountain and sits in about 10-15 seconds, its head reaching the pillar's top in the last 2: get to your stance NOW after 50 ticks; heard Dragon flaps (left), Dragon flaps, Dragon roars [flap ages by poll: 0.33,1.08,0.37,1.17,0.50]"] | did not move; 2.3s IGT
+- `  356.2s` COMMANDER.DIRECT2 [next{actions of decision #18 done}] claude-opus-5-5 4.6s in 98.1k out 431, 1 img -> ok: landing_strike; then check the dragon's health and beds left. If it sits, stay crouched in the cell. | landing_strike ticks=400
+- `  356.2s` DECIDE #19 claude-opus-5-5 4.6s ~$0.052 ch1.19 saw "wait_perch reports LANDING: the flaps came faster, every 12-16 ticks, and the dragon roared. Magenta specks are near the pillar's top. I'm in the strike cell..." why "The goal says to run landing_strike the moment wait_perch says LANDING, and I'm already in the stance. It arms a bed and fires each time the head comes over ..." -> landing_strike ticks=400
+- `  356.2s` STEP #19 prims: landing_strike ticks=400
+- `  356.2s` DIRECTIVE d-f64bf0d77adb from commander:direct2: accepted (ok)
+- `  356.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  356.3s` RUN direct.prims {"actions":[{"do":"landing_strike","ticks":400,"slots":[]}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_... (by arbiter)
+- `  363.8s` **MILESTONE** exit.throw_1 (exit_locate)
+- `  369.4s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `  369.4s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 18 within 1 s
+- `  405.5s` ALARM alarm.hit_taken -> pause: health 19 -> 17 within 1 s
+- `  446.5s` **MILESTONE** exit.throw_2 (exit_locate)
+- `  455.2s` ALARM alarm.hit_taken -> pause: health 16 -> 14 within 1 s

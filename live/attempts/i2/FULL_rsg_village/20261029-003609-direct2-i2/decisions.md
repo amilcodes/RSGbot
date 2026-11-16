@@ -1,0 +1,589 @@
+# FULL_rsg_village attempt 20261029-003609-direct2-i2
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it; IGT budget 21600s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `    9.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   10.0s` ADVISE [high] alarm: alarm.low_health: health 5 < 10
+- `   10.0s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 5 < 10
+- `   10.0s` PICK [commander] - (no_option, 54 ms)
+- `   11.3s` SESSION chapter 1 opened in 0.8s
+- `   24.9s` COMMANDER.DIRECT2 [start] claude-opus-5-5 13.5s in 32.1k out 1.3k, 1 img -> ok: Wait in the cell until just after dawn (~23500). Then open the wall, scan for creepers and skeletons | wait_ticks ticks=2300
+- `   25.0s` DECIDE #1 claude-opus-5-5 13.5s ~$0.098 ch1.1 saw "Sealed in my cobblestone cell at (25.5,65,78.5), sky light 0 so the roof is on. Day time 9954, about 2000 ticks to dusk. Health 5, food 8, no food items. A s..." why "The save puts me back in the sealed cell. In the lost timeline, waiting until dawn and then hunting the animals to the east worked. The death came later, fro..." -> wait_ticks ticks=2300
+- `   25.0s` STEP #1 prims: wait_ticks ticks=2300
+- `   25.0s` DIRECTIVE d-59e24e0382cd from commander:direct2: accepted (ok)
+- `   25.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `   25.0s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":2300}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `   31.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   37.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   41.3s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT
+- `   41.3s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT
+- `   42.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   47.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   48.0s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- `   48.0s` ADVISE [warn] alarm: alarm.hostile.skeleton_rattles: subtitle subtitles.entity.skeleton.ambient (right)
+- `   52.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   56.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   59.7s` STUCK [L4 ANCHOR_STALL] 20s IGT within 1 b of 26,65,78 with no gain and no block broken
+- `   59.7s` ADVISE [warn] stuck:L4: ANCHOR_STALL: 20s IGT within 1 b of 26,65,78 with no gain and no block broken
+- `   61.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   66.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   71.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   76.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   81.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   86.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   91.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   96.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `   96.4s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (left)
+- `  101.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  106.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  111.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  116.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  120.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  125.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  125.4s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (left)
+- `  130.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  135.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  140.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  144.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  149.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  154.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  155.9s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- `  159.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  164.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  168.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  173.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  178.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  183.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  187.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  192.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  197.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  202.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  207.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  211.0s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- `  211.9s` END direct.prims: succeeded core.ok (2287 ticks)
+- `  211.9s` ACT #1 wait_ticks ticks=2300 -> OK | did not move; 115.0s IGT
+- `  216.0s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 4.1s in 36.1k out 386, 1 img -> ok: Wait until ~23500. Then scan for threats and hunt the animals NE. | wait_ticks ticks=2300
+- `  216.0s` DECIDE #2 claude-opus-5-5 4.1s ~$0.046 ch1.2 saw "Still sealed in the cell, now at dusk (12254). Health 5, food 8. A skeleton is rattling outside to the right/behind. The cell is intact." why "The skeleton alarm is only a sound: nothing can reach me through the walls, so I dismiss it. The low-health alarm is handled by staying sealed. I keep waitin..." -> wait_ticks ticks=2300
+- `  216.0s` STEP #2 prims: wait_ticks ticks=2300
+- `  216.0s` DIRECTIVE d-62bfe7707eca from commander:direct2: accepted (ok)
+- `  216.1s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: subtitle subtitles.entity.skeleton.ambient (right)
+- `  216.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  216.1s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":2300}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  216.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  221.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  223.9s` STUCK [L5 NO_MILESTONE] no milestone / exit-gate progress for 120s IGT
+- `  223.9s` ADVISE [warn] stuck:L5: NO_MILESTONE: no milestone / exit-gate progress for 120s IGT
+- `  225.2s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 121s in overworld_kit
+- `  226.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  229.5s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  229.5s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  231.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  235.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  240.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  245.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  249.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  254.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  258.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  263.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  266.4s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- `  268.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  273.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  278.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  283.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  287.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  292.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  297.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  302.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  306.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  311.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  316.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  321.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  326.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  331.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  335.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  340.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  345.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  350.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  354.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  359.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  363.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  368.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  373.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  378.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  382.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  387.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  392.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  395.3s` END direct.prims: succeeded core.ok (2295 ticks)
+- `  395.3s` ACT #2 wait_ticks ticks=2300 -> OK | did not move; 114.9s IGT
+- `  395.3s` ADVISE [warn] stuck:L5 watchdog: no milestone / exit-gate progress for 230s IGT (1x this attempt)
+- `  399.0s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-opus-5-5 3.7s in 39.3k out 350, 1 img -> ok: Wait until ~23500, then scan and hunt NE. | wait_ticks ticks=2300
+- `  399.0s` DECIDE #3 claude-opus-5-5 3.7s ~$0.040 ch1.3 saw "Night (14555). Still sealed, health 5, food 8. The skeleton was last heard 76 s ago." why "The stuck watchdog fires because I am waiting on purpose. Going out at night with 5 HP and no food could lose the whole kit, so I dismiss it. Dawn is about 9..." -> wait_ticks ticks=2300
+- `  399.0s` STEP #3 prims: wait_ticks ticks=2300
+- `  399.0s` DIRECTIVE d-84b9e4e07b13 from commander:direct2: accepted (ok)
+- `  399.0s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 5 < 10
+- `  399.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `  399.0s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":2300}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  400.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  405.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  410.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  412.5s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT
+- `  412.5s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT
+- `  415.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  416.3s` ADVISE [warn] stuck:L4 supervisor.stall: level 2: no ledger progress for 241s in overworld_kit
+- `  416.3s` TREE deadline ow.go_structureless passed (advice only: the route is not switched)
+- `  416.3s` ADVISE [warn] supervisor.clock: ow.go_structureless: stall level 2: no ledger progress for 241 s in overworld_kit
+- `  420.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  424.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  429.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  434.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  439.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  443.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  448.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  452.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  457.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  462.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  467.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  472.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  476.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  481.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  486.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  491.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  496.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  501.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  506.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  511.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  516.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  521.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  526.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  531.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  535.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  540.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  545.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  550.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  555.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  560.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  564.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  569.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  574.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  579.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  581.1s` END direct.prims: succeeded core.ok (2296 ticks)
+- `  581.1s` ACT #3 wait_ticks ticks=2300 -> OK | did not move; 115.2s IGT
+- `  584.5s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 3.3s in 42.2k out 342, 1 img -> ok: Wait until ~23500, then scan and hunt NE. | wait_ticks ticks=2300
+- `  584.5s` DECIDE #4 claude-opus-5-5 3.3s ~$0.038 ch1.4 saw "Night (16860). Still sealed, health 5, food 8. Nothing heard." why "Reflect: the steps change nothing because I am waiting out the night on purpose. That is the safe plan at 5 HP with no food. Dawn is about 6600 ticks away, s..." -> wait_ticks ticks=2300
+- `  584.5s` STEP #4 prims: wait_ticks ticks=2300
+- `  584.5s` DIRECTIVE d-3a979cc4bed4 from commander:direct2: accepted (ok)
+- `  584.5s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 5 < 10
+- `  584.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  584.5s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":2300}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  587.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  592.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  597.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  598.7s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  598.7s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  602.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  607.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  610.2s` ADVISE [warn] stuck:L4 supervisor.stall: level 3: no ledger progress for 361s in overworld_kit
+- `  610.2s` TREE deadline core.route_change passed (advice only: the route is not switched)
+- `  610.2s` ADVISE [warn] supervisor.clock: core.route_change: stall level 3: no ledger progress for 361 s in overworld_kit
+- `  611.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  616.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  621.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  625.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  630.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  635.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  639.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  644.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  648.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  653.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  658.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  662.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  667.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  671.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  676.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  681.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  685.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  690.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  694.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  698.7s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (left)
+- `  698.7s` ADVISE [warn] alarm: alarm.hostile.skeleton_rattles: subtitle subtitles.entity.skeleton.ambient (left)
+- `  699.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  704.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  708.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  713.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  717.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  722.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  726.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  731.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  735.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  740.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  745.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  749.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  754.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  758.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  758.6s` END direct.prims: succeeded core.ok (2296 ticks)
+- `  758.6s` ACT #4 wait_ticks ticks=2300 -> OK | did not move; 114.7s IGT
+- `  758.6s` ADVISE [warn] stuck:L5 watchdog: no milestone / exit-gate progress for 230s IGT (2x this attempt)
+- `  762.3s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-opus-5-5 3.6s in 45.3k out 354, 1 img -> ok: Wait until ~23500+, then scan and hunt NE. | wait_ticks ticks=2300
+- `  762.3s` DECIDE #5 claude-opus-5-5 3.6s ~$0.040 ch1.5 saw "Night (19154). Still sealed, health 5, food 8. A skeleton rattled to the left 38 s ago." why "Dawn is about 4300 ticks away, so I keep waiting and dismiss the stuck watchdog: waiting is deliberate. Two more waits reach ~23500. After that, skeletons ne..." -> wait_ticks ticks=2300
+- `  762.3s` STEP #5 prims: wait_ticks ticks=2300
+- `  762.3s` DIRECTIVE d-34dac4fc8cbd from commander:direct2: accepted (ok)
+- `  762.3s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 5 < 10
+- `  762.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  762.3s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":2300}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  766.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  771.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  775.3s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT
+- `  775.3s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT
+- `  776.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  780.2s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (left)
+- `  781.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  786.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  791.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  795.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  796.4s` ADVISE [warn] stuck:L4 supervisor.stall: level 3: no ledger progress for 482s in overworld_kit
+- `  796.4s` TREE deadline core.route_change passed (advice only: the route is not switched)
+- `  796.4s` ADVISE [warn] supervisor.clock: core.route_change: stall level 3: no ledger progress for 482 s in overworld_kit
+- `  800.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  805.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  810.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  815.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  820.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  824.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  829.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  834.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  839.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  843.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  848.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  849.8s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- `  853.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  858.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  862.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  867.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  872.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  876.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  881.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  886.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  890.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  895.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  900.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  904.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  909.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  911.9s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (left)
+- `  914.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  918.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  923.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  928.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  932.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  937.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  941.9s` END direct.prims: succeeded core.ok (2301 ticks)
+- `  941.9s` ACT #5 wait_ticks ticks=2300 -> OK | did not move; 114.8s IGT
+- `  946.0s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-opus-5-5 4.1s in 48.3k out 376, 1 img -> ok: Wait to dawn, then a short extra wait. Then open the wall, scan, and hunt NE. | wait_ticks ticks=2300
+- `  946.0s` DECIDE #6 claude-opus-5-5 4.1s ~$0.041 ch1.6 saw "Night (21454). Still sealed, health 5, food 8. A skeleton is close outside, to the right." why "Waiting another 2300 ticks brings the time to ~23750, just after sunrise. Then a bit more so the skeletons outside burn before I open the wall." -> wait_ticks ticks=2300
+- `  946.0s` STEP #6 prims: wait_ticks ticks=2300
+- `  946.0s` DIRECTIVE d-5ef416dffff8 from commander:direct2: accepted (ok)
+- `  946.0s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 5 < 10
+- `  946.0s` PICK [commander] direct.prims (ok, 3 ms)
+- `  946.0s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":2300}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  946.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  946.8s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- `  952.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  956.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  959.4s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  959.4s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=wait_ticks ticks=2300: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  961.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  965.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  970.3s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- `  970.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  975.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  979.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  984.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  987.5s` ADVISE [warn] stuck:L4 supervisor.stall: level 3: no ledger progress for 602s in overworld_kit
+- `  987.5s` TREE deadline core.route_change passed (advice only: the route is not switched)
+- `  987.5s` ADVISE [warn] supervisor.clock: core.route_change: stall level 3: no ledger progress for 602 s in overworld_kit
+- `  989.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  993.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  998.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  999.1s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- ` 1003.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1007.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1012.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1016.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1021.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1026.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1030.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1035.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1038.4s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (left)
+- ` 1040.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1045.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1050.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1054.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1059.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1064.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1065.2s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (left)
+- ` 1068.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1073.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1078.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1082.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1087.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1092.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1096.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1101.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1106.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1111.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1115.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1120.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1123.3s` END direct.prims: succeeded core.ok (2286 ticks)
+- ` 1123.3s` ACT #6 wait_ticks ticks=2300 -> OK | did not move; 114.8s IGT
+- ` 1123.3s` ADVISE [warn] stuck:L5 watchdog: no milestone / exit-gate progress for 230s IGT (3x this attempt)
+- ` 1129.0s` COMMANDER.DIRECT2 [loop_detected{6 decisions in a row changed nothing; change the approach}] claude-opus-5-5 5.7s in 52.0k out 494, 1 img -> ok: Wait 800 ticks. Then mine the window block, look out, scan for creepers and skeletons, and hunt the  | wait_ticks ticks=800
+- ` 1129.0s` DECIDE #7 claude-opus-5-5 5.7s ~$0.049 ch1.7 saw "Dawn (23754). Still sealed, health 5, food 8. A skeleton rattled to the left 23 s ago." why "Reflect: the waiting was deliberate and has now reached dawn. Skeletons only start burning once the sun is up, around tick 0. A short wait of 800 ticks lets ..." -> wait_ticks ticks=800
+- ` 1129.0s` STEP #7 prims: wait_ticks ticks=800
+- ` 1129.0s` DIRECTIVE d-c0cfc168e78a from commander:direct2: accepted (ok)
+- ` 1129.0s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 5 < 10
+- ` 1129.0s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1129.0s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":800}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 1131.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1139.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1146.9s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1149.4s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=800: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT
+- ` 1149.4s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=wait_ticks ticks=800: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT
+- ` 1154.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1161.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1169.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1176.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1183.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1188.7s` TREE deadline ow.kit_deadline passed (advice only: the route is not switched)
+- ` 1188.7s` TREE deadline ow.kit_deadline passed (advice only: the route is not switched)
+- ` 1188.7s` ADVISE [warn] supervisor.clock: core.forced_replan: Kit incomplete at IGT minute 12: forced re-plan.
+- ` 1191.6s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1199.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1206.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1209.2s` ADVISE [warn] stuck:L4 supervisor.stall: level 3: no ledger progress for 723s in overworld_kit
+- ` 1209.2s` TREE deadline core.route_change passed (advice only: the route is not switched)
+- ` 1209.2s` ADVISE [warn] supervisor.clock: core.route_change: stall level 3: no ledger progress for 723 s in overworld_kit
+- ` 1213.4s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1221.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1226.9s` END direct.prims: succeeded core.ok (792 ticks)
+- ` 1226.9s` ACT #7 wait_ticks ticks=800 -> OK | did not move; 40.2s IGT
+- ` 1233.2s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-opus-5-5 6.2s in 55.6k out 590, 1 img -> ok: Open the east window, look and scan for threats. Then step out and hunt the chickens, pigs and sheep | hotbar slot=5 ; look_at target=bearing:-90 ; look dpitch=-18 ; mine_target expect=cobblestone
+- ` 1233.2s` DECIDE #8 claude-opus-5-5 6.2s ~$0.051 ch1.8 saw "Day (558), the sun is up. Still sealed, health 5, food 8. Nothing heard recently." why "The night is over, so I change approach from waiting to opening up, which also answers the stall advisories. The animals were east/NE. I open a head-height w..." -> hotbar slot=5; look_at target=bearing:-90; look dpitch=-18 dyaw=0 | mine_target expect=minecraft:cobblestone
+- ` 1233.2s` STEP #8 prims: hotbar slot=5; look_at target=bearing:-90; look dpitch=-18 dyaw=0
+- ` 1233.2s` DIRECTIVE d-119fe35de144 from commander:direct2: accepted (ok)
+- ` 1233.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1233.2s` RUN direct.prims {"actions":[{"do":"hotbar","slot":5},{"do":"look_abs","yaw":-90.0},{"do":"look","dyaw":0.0,"dpitch":-18.0}],"hazard_g... (by arbiter)
+- ` 1236.3s` END direct.prims: succeeded core.ok (4 ticks)
+- ` 1236.3s` ACT #8 hotbar slot=5; look_at target=bearing:-90; look dpitch=-18 dyaw=0 -> OK | did not move; facing 180/18 -> -90/0; 0.5s IGT
+- ` 1236.3s` STEP #8 prims: mine_target expect=minecraft:cobblestone
+- ` 1236.3s` DIRECTIVE d-75a45c78c643 from commander:direct2: accepted (ok)
+- ` 1236.3s` ADVISE [warn] safety_screen: safety rule safety.low_health: low_health: would pick survival.eat
+- ` 1236.3s` PICK [commander] direct.prims (ok, 5 ms)
+- ` 1236.3s` RUN direct.prims {"actions":[{"do":"mine_target","expect":"minecraft:cobblestone"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,... (by arbiter)
+- ` 1236.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1239.9s` END direct.prims: succeeded core.ok (11 ticks)
+- ` 1239.9s` ACT #8 mine_target expect=minecraft:cobblestone -> OK | did not move; target cobblestone -> none; 0.5s IGT
+- ` 1245.8s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] claude-opus-5-5 5.8s in 59.8k out 504, 2 img -> ok: Scan. If clear, open the feet block east and step out. Then find the chickens, pigs and sheep NE, ki | scan views=8 pitch=10
+- ` 1245.8s` DECIDE #9 claude-opus-5-5 5.8s ~$0.055 ch1.9 saw "The east window is open: forest, an oak trunk and a birch, daylight (sky 13). No mobs visible through the gap. Health 5, food 8. The code chose the iron pick..." why "Before stepping out at 5 HP I look around for creepers and skeletons, as last timeline's death teaches. A scan costs no game time. The thumbnails will show w..." -> scan views=8 pitch=10
+- ` 1245.8s` STEP #9 v2: scan views=8 pitch=10
+- ` 1245.8s` DIRECTIVE d-a3a5146fe45a from commander:direct2: accepted (ok)
+- ` 1245.8s` PICK [commander] direct.scan (ok, 8 ms)
+- ` 1245.8s` RUN direct.scan {"views":8,"pitch":10.0} (by arbiter)
+- ` 1248.6s` END direct.scan: succeeded core.ok (6 ticks)
+- ` 1248.6s` ACT #9 scan views=8 pitch=10 -> OK | did not move; 0.2s IGT
+- ` 1256.2s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] claude-opus-5-5 7.5s in 66.8k out 633, 3 img -> ok: Open the door and step out east. Look around for the animals and hunt them with the axe. | look dpitch=40 ; reread fields=f3
+- ` 1256.2s` DECIDE #10 claude-opus-5-5 7.5s ~$0.080 ch1.10 saw "The scan shows forest and grass east and NE, a sunny sky, and no mobs in view. The walls block the other directions. The feet-level wall block east still see..." why "No threats visible, so I open the feet block east and step out. I look down to target 26 65 78; F3 should name cobblestone there before mine_target. Afterwar..." -> look dpitch=40 dyaw=0 | reread fields=f3
+- ` 1256.2s` STEP #10 prims: look dpitch=40 dyaw=0
+- ` 1256.2s` DIRECTIVE d-b7e3239486ca from commander:direct2: accepted (ok)
+- ` 1256.3s` PICK [commander] direct.prims (ok, 50 ms)
+- ` 1256.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":fa... (by arbiter)
+- ` 1258.0s` END direct.prims: succeeded core.ok (1 ticks)
+- ` 1258.0s` ACT #10 look dpitch=40 dyaw=0 -> OK | did not move; facing -90/0 -> -90/40; target none -> cobblestone; 0.1s IGT
+- ` 1258.0s` STEP #10 skill: reread fields=f3
+- ` 1258.0s` DIRECTIVE d-602b4b00d2b5 from commander:direct2: accepted (ok)
+- ` 1258.0s` PICK [commander] commander.reread (ok, 1 ms)
+- ` 1258.0s` RUN commander.reread {"fields":["f3"]} (by arbiter)
+- ` 1258.4s` END commander.reread: succeeded core.ok (0 ticks)
+- ` 1258.4s` ACT #10 reread fields=f3 -> OK | did not move; 0.0s IGT
+- ` 1262.4s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-opus-5-5 3.9s in 70.6k out 422, 2 img -> ok: Out, then scan for the animals and hunt them. | mine_target expect=cobblestone ; hotbar slot=1 ; look dpitch=-30 ; move keys=forward ticks=10
+- ` 1262.4s` DECIDE #11 claude-opus-5-5 3.9s ~$0.053 ch1.11 saw "F3 targets cobblestone at 26 65 78, the feet-level wall block east. Grass and an oak trunk lie beyond it; no mobs in view." why "I mine the feet block, then hold the axe and step out 2 blocks east. The next frame should show me outside at about x 27.5." -> mine_target expect=minecraft:cobblestone; hotbar slot=1; look dpitch=-30 dyaw=0 | move keys=forward ticks=10
+- ` 1262.4s` STEP #11 prims: mine_target expect=minecraft:cobblestone; hotbar slot=1; look dpitch=-30 dyaw=0
+- ` 1262.4s` DIRECTIVE d-6421ecf0681b from commander:direct2: accepted (ok)
+- ` 1262.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1262.4s` RUN direct.prims {"actions":[{"do":"mine_target","expect":"minecraft:cobblestone"},{"do":"hotbar","slot":1},{"do":"look","dyaw":0.0,"d... (by arbiter)
+- ` 1268.7s` END direct.prims: succeeded core.ok (21 ticks)
+- ` 1268.7s` ACT #11 mine_target expect=minecraft:cobblestone; hotbar slot=1; look dpitch=-30 dyaw=0 -> OK | did not move; facing -90/40 -> -90/10; target cobblestone -> grass; 1.0s IGT
+- ` 1268.7s` STEP #11 prims: move keys=forward ticks=10
+- ` 1268.7s` DIRECTIVE d-3bbf4505d7dc from commander:direct2: accepted (ok)
+- ` 1268.8s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1268.8s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":10}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 1276.7s` END direct.prims: succeeded core.ok (23 ticks)
+- ` 1276.7s` ACT #11 move keys=forward ticks=10 -> OK | moved 1.9b (dy +0.0) to 27.4 65.0 78.5; facing -90/10 -> -90/15; target grass -> grass_block; 1.0s IGT
+- ` 1280.7s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] claude-opus-5-5 4.0s in 74.8k out 331, 2 img -> ok: Scan, then go to the nearest animals and kill them. | scan views=8 pitch=10
+- ` 1280.7s` DECIDE #12 claude-opus-5-5 4.0s ~$0.054 ch1.12 saw "I am outside at (27.4,65,78.5) in the forest, axe held. An oak trunk is close ahead-left and the ground slopes down east. No animals or mobs in this view." why "I need to find the animals and check for creepers and skeletons. A scan in all 8 directions does both at no game time." -> scan views=8 pitch=10
+- ` 1280.7s` STEP #12 v2: scan views=8 pitch=10
+- ` 1280.7s` DIRECTIVE d-6a4be3669bf0 from commander:direct2: accepted (ok)
+- ` 1280.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1280.7s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 1280.7s` RUN direct.scan {"views":8,"pitch":10.0} (by arbiter)
+- ` 1283.3s` END direct.scan: succeeded core.ok (0 ticks)
+- ` 1283.3s` ACT #12 scan views=8 pitch=10 -> OK | did not move; 0.0s IGT
+- ` 1288.2s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] claude-opus-5-5 4.9s in 81.6k out 411, 3 img -> ok: Go east to the plains, find animals, and kill 3-5 of them. | move keys=forward ticks=60
+- ` 1288.2s` DECIDE #13 claude-opus-5-5 4.9s ~$0.078 ch1.13 saw "The scan shows no mobs nearby, just forest. Open ground lies east, past the trees. In the lost timeline the animals were on the plains east of here (35..55,6..." why "I walk east about 12 blocks toward the plains, where animals were found before. The next frame should show open grass, hopefully with animals." -> move keys=forward ticks=60
+- ` 1288.2s` STEP #13 prims: move keys=forward ticks=60
+- ` 1288.2s` DIRECTIVE d-5ff494ea7f19 from commander:direct2: accepted (ok)
+- ` 1288.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1288.2s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 1302.0s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1305.7s` END direct.prims: succeeded core.ok (79 ticks)
+- ` 1305.7s` ACT #13 move keys=forward ticks=60 -> OK | moved 12.9b (dy -0.8) to 40.5 64.0 78.5; facing -90/10 -> -90/15; 4.0s IGT
+- ` 1311.0s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] claude-opus-5-5 5.3s in 85.3k out 480, 2 img -> ok: Close in on the animals, kill them with the axe, collect the meat. | look_at target=px:720/280 ; move keys=forward ticks=45
+- ` 1311.0s` DECIDE #14 claude-opus-5-5 5.3s ~$0.055 ch1.14 saw "At (40.5,64,78.5). White animals, probably a sheep and a chicken, are ahead east at px ~715/270 and ~800/300, about 15-20 blocks off. Lava pops and footsteps..." why "The lava pops are only for later: I do not head toward the sound. I walk east toward the animals for about 2.5 s and should then be close. I keep watch for h..." -> look_at target=px:720/280; move keys=forward ticks=45
+- ` 1311.0s` STEP #14 prims: look_at target=px:720/280; move keys=forward ticks=45
+- ` 1311.0s` DIRECTIVE d-0688dba1a833 from commander:direct2: accepted (ok)
+- ` 1311.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1311.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-73.16,"pitch":-2.11},{"do":"move","keys":["forward"],"ticks":45}],"hazard_gate":t... (by arbiter)
+- ` 1318.6s` ALARM alarm.hostile.skeleton_shoots -> pause: subtitle subtitles.entity.skeleton.shoot (none)
+- ` 1318.6s` ADVISE [warn] alarm: alarm.hostile.skeleton_shoots: subtitle subtitles.entity.skeleton.shoot (none)
+- ` 1319.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1322.9s` END direct.prims: succeeded core.ok (58 ticks)
+- ` 1322.9s` ACT #14 look_at target=px:720/280; move keys=forward ticks=45 -> OK | moved 9.6b (dy +0.0) to 49.8 64.0 81.2; facing -90/10 -> -73/15; target grass -> grass_block; 2.9s IGT
+- ` 1333.3s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] claude-opus-5-5 10.4s in 89.2k out 959, 2 img -> ok: Shelter now. Then peek out to find the skeleton, and either avoid it by going around or reach the an | hotbar slot=3 ; shelter window=false roof=true
+- ` 1333.4s` DECIDE #15 claude-opus-5-5 10.4s ~$0.067 ch1.15 saw "At (49.8,64,81.2), a sheep about 6 blocks ahead. A skeleton just shot from somewhere ahead (bearing -133..-13); its arrow hit to my right, not me. I can't se..." why "At 5 HP two arrows could kill me, and the skeleton is unseen, so I take the hostile alarm's shelter option. One action walls me in, with no window so it has ..." -> hotbar slot=3; shelter window=False roof=True
+- ` 1333.4s` STEP #15 prims: hotbar slot=3; shelter window=False roof=True
+- ` 1333.4s` DIRECTIVE d-0567b124faf3 from commander:direct2: accepted (ok)
+- ` 1333.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1333.4s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"shelter","window":false,"roof":true}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- ` 1340.7s` ALARM alarm.hostile.skeleton_shoots -> pause: subtitle subtitles.entity.skeleton.shoot (right)
+- ` 1341.8s` ALARM alarm.health_drop -> pause: health 5 -> 1 within 1 s
+- ` 1341.8s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1341.8s` ALARM alarm.hit_taken -> pause: health 5 -> 1 within 1 s
+- ` 1341.8s` ADVISE [warn] alarm: alarm.health_drop, alarm.low_health, alarm.hit_taken: health 5 -> 1 within 1 s
+- ` 1342.4s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (none)
+- ` 1342.4s` ADVISE [warn] alarm: alarm.hostile.skeleton_rattles: subtitle subtitles.entity.skeleton.ambient (none)
+- ` 1352.6s` END direct.prims: succeeded core.ok (86 ticks)
+- ` 1352.6s` ACT #15 hotbar slot=3; shelter window=False roof=True -> OK ["shelter at 50,64,81: 8 blocks placed, 0 already solid; roof built (2 blocks); health 5 -> 1 during the call (already being hurt when it was decided: not stopped)"] | moved 0.5b (dy +0.0) to 50.4 64.0 81.5; facing -73/10 -> -90/0; target grass_block -> cobblestone; health 5 -> 1; 4.4s IGT
+- ` 1368.0s` COMMANDER.DIRECT2 [next{actions of decision #15 done}] claude-opus-5-5 15.4s in 94.0k out 1.4k, 1 img -> ok: Wait about 30 s and listen. Then open a single small gap toward the animals. Only hit an animal that | wait_ticks ticks=600
+- ` 1368.0s` DECIDE #16 claude-opus-5-5 15.4s ~$0.084 ch1.16 saw "Sealed in a new cobblestone cell at (50.4,64,81.5), sky light 0. An arrow hit me while I was building: health 1, food 8, no food items. Skeleton sounds came ..." why "Reflect: walking out at 5 HP into a forest with a skeleton nearby was too risky; it nearly killed me. At 1 HP one arrow is death. On Easy, starvation stops a..." -> wait_ticks ticks=600
+- ` 1368.0s` STEP #16 prims: wait_ticks ticks=600
+- ` 1368.0s` DIRECTIVE d-8a6ea666243e from commander:direct2: accepted (ok)
+- ` 1368.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1368.0s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":600}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"da... (by arbiter)
+- ` 1371.1s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1378.3s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1385.4s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1389.3s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=600: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- ` 1392.6s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1399.7s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1406.8s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1413.4s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- ` 1414.7s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1417.7s` STUCK [L4 ANCHOR_STALL] 20s IGT within 1 b of 50,64,82 with no gain and no block broken
+- ` 1421.9s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1429.1s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1436.8s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1440.6s` END direct.prims: succeeded core.ok (593 ticks)
+- ` 1440.6s` ACT #16 wait_ticks ticks=600 -> OK | did not move; 29.7s IGT
+- ` 1447.8s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] claude-opus-5-5 7.1s in 98.8k out 607, 1 img -> ok: Wait about 60 s, then listen. When the skeleton is far or gone, open the east wall and look for the  | wait_ticks ticks=1200
+- ` 1447.8s` DECIDE #17 claude-opus-5-5 7.1s ~$0.069 ch1.17 saw "Still sealed, health 1, food 8, day 1452. The skeleton rattled to the south/SE 6 s ago and footsteps are close. A sheep baahed to the east. A chicken was hea..." why "The skeleton is still close; opening up now risks death. I dismiss the stall advisory: leaving this spot is exactly the danger. I wait longer for it to wande..." -> wait_ticks ticks=1200
+- ` 1447.8s` STEP #17 prims: wait_ticks ticks=1200
+- ` 1447.8s` DIRECTIVE d-3eaf9c4c3e00 from commander:direct2: accepted (ok)
+- ` 1447.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1447.8s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":1200}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 1451.1s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1458.3s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1465.6s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1467.4s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- ` 1468.6s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=1200: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT
+- ` 1472.7s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1479.9s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1486.9s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1494.2s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1502.0s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1509.1s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1511.8s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- ` 1516.2s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1523.2s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1530.6s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1537.8s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1544.8s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1551.8s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1551.8s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (right)
+- ` 1558.9s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1566.1s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1573.3s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1580.4s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1587.5s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1590.1s` END direct.prims: succeeded core.ok (1198 ticks)
+- ` 1590.1s` ACT #17 wait_ticks ticks=1200 -> OK | did not move; 59.9s IGT
+- ` 1600.6s` COMMANDER.DIRECT2 [next{actions of decision #17 done}] claude-opus-5-5 10.5s in 102.6k out 963, 1 img -> ok: Peek west. If animals are near and no hostiles, head west away from the skeleton and kill a chicken  | look_at target=bearing:90 ; hotbar slot=5 ; mine_target expect=cobblestone
+- ` 1600.6s` DECIDE #18 claude-opus-5-5 10.5s ~$0.070 ch1.18 saw "Still sealed, health 1. The skeleton is now heard to the EAST (ahead), along with footsteps. The animals that were found before are WEST-NW of here, around (..." why "The skeleton is east, so the east wall shields me. I open only the west head-height block, so I can see the animal area while my back stays covered. The F3 t..." -> look_at target=bearing:90; hotbar slot=5; mine_target expect=minecraft:cobblestone
+- ` 1600.6s` STEP #18 prims: look_at target=bearing:90; hotbar slot=5; mine_target expect=minecraft:cobblestone
+- ` 1600.6s` DIRECTIVE d-cdb9bf98aef3 from commander:direct2: accepted (ok)
+- ` 1600.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1600.6s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"hotbar","slot":5},{"do":"mine_target","expect":"minecraft:cobblestone... (by arbiter)
+- ` 1606.1s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (left)
+- ` 1607.4s` END direct.prims: succeeded core.ok (24 ticks)
+- ` 1607.4s` ACT #18 look_at target=bearing:90; hotbar slot=5; mine_target expect=minecraft:cobblestone -> OK | did not move; facing -90/0 -> 90/0; target cobblestone -> oak_log; 1.2s IGT
+- ` 1616.0s` COMMANDER.DIRECT2 [next{actions of decision #18 done}] claude-opus-5-5 8.5s in 107.3k out 809, 2 img -> ok: Stairs down 3 west, tunnel west about 12 blocks, stairs up. Peek out and kill animals at close range | hotbar slot=5 ; stairs dy=-3
+- ` 1616.0s` DECIDE #19 claude-opus-5-5 8.5s ~$0.074 ch1.19 saw "The west window is open: forest and an oak, no animals visible right here. The skeleton is still rattling close by, to the S/SE. Health 1." why "The skeleton keeps hanging around and any arrow kills me, so the surface is off-limits for now. Underground it has no line of sight. I dig a staircase down 3..." -> hotbar slot=5; stairs dy=-3
+- ` 1616.0s` STEP #19 prims: hotbar slot=5; stairs dy=-3
+- ` 1616.0s` DIRECTIVE d-a707a4387463 from commander:direct2: accepted (ok)
+- ` 1616.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1616.0s` RUN direct.prims {"actions":[{"do":"hotbar","slot":5},{"do":"stairs","dy":-3}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"snea... (by arbiter)
+- ` 1621.2s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1636.3s` ALARM alarm.low_health -> pause: health 1 < 10
+- ` 1638.2s` ALARM alarm.hostile.skeleton_shoots -> pause: subtitle subtitles.entity.skeleton.shoot (left)
+- ` 1638.2s` ADVISE [warn] alarm: alarm.hostile.skeleton_shoots: subtitle subtitles.entity.skeleton.shoot (left)
+- ` 1638.6s` END direct.prims: cancelled core.aborted (90 ticks)
+- ` 1638.6s` ACT #19 hotbar slot=5; stairs dy=-3 -> YIELDED (guard core.dead) ["abort condition core.dead {}"] | moved 0.8b (dy -1.0) to 49.6 63.0 81.5; facing 90/0 -> 97/30; target oak_log -> grass_block; 4.5s IGT
+- ` 1638.7s` **DEATH** mob in minecraft:overworld (recoverable True)
+- ` 1645.7s` COMMANDER.DIRECT2 [yielded{hotbar slot=5; stairs dy=-3 yielded after 4s (guard core.dead); it is not a failure: re-issue it to continue, or change course}] claude-opus-5-5 7.0s in 112.1k out 645, 2 img -> ok: Shelter now. If dead: respawn, then decide whether to go back for the items from the world spawn. | hotbar slot=3 ; shelter window=false roof=true
+- ` 1645.7s` DECIDE #20 claude-opus-5-5 7.0s ~$0.073 ch1.20 saw "The staircase dug out through the west side and left me exposed at (49.6,63,81.5), sky light 13. The skeleton is shooting from the left. The game text report..." why "If I am still alive, the only move is to wall in at once with cobblestone. If I am dead, the next frame will show the death screen and I will respawn. Shelte..." -> hotbar slot=3; shelter window=False roof=True
+- ` 1645.7s` STEP #20 prims: hotbar slot=3; shelter window=False roof=True
+- ` 1645.7s` DIRECTIVE d-6a50455c206d from commander:direct2: accepted (ok)
+- ` 1648.4s` ACT #20 hotbar slot=3; shelter window=False roof=True -> DROPPED (dropped: respawn) | moved 220.1b (dy +4.0) to 219.5 67.0 -58.5; facing 97/30 -> 0/0; target grass_block -> grass; health 1 -> 20; 1.2s IGT
+- ` 1663.1s` COMMANDER.DIRECT2 [respawn] claude-opus-5-5 14.7s in 116.2k out 1.4k, 2 img -> ok: Sprint to (50,63,82). Sweep over the drops quickly, then leave the skeleton's area. Re-equip, find f | look_at target=bearing:50 ; move keys=forward,sprint,jump ticks=200
+- ` 1663.1s` DECIDE #21 claude-opus-5-5 14.7s ~$0.084 ch1.21 saw "I died, shot by the skeleton. I respawned at world spawn (219.5,67,-58.5) on the plains with 20 HP, 20 food and an empty inventory. Day time 2788, so ~9000 t..." why "Reflect: the death came from staying out at low HP near a shaded skeleton, and then the stairs action broke out of the cell. Now I have full health and it is..." -> look_at target=bearing:50; move keys=forward,sprint,jump ticks=200
+- ` 1663.1s` STEP #21 prims: look_at target=bearing:50; move keys=forward,sprint,jump ticks=200
+- ` 1663.1s` DIRECTIVE d-11a94768e594 from commander:direct2: accepted (ok)
+- ` 1663.1s` TREE deadline core.death_recovery passed (advice only: the route is not switched)
+- ` 1663.1s` ADVISE [warn] supervisor.clock: core.death_recovery: recoverable death: corpse run inside the despawn window
+- ` 1663.1s` ADVISE [high] death: core.death_recovery recommends survival.death_recovery: recoverable death: corpse run inside the despawn window
+- ` 1663.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1663.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":50.0},{"do":"move","keys":["forward","sprint","jump"],"ticks":200}],"hazard_gate":... (by arbiter)
+- ` 1672.0s` TREE deadline core.route_change passed (advice only: the route is not switched)
+- ` 1672.0s` ADVISE [warn] supervisor.clock: core.route_change: stall level 3: no ledger progress for 844 s in overworld_kit
+- ` 1689.3s` END direct.prims: succeeded core.ok (120 ticks)
+- ` 1689.3s` ACT #21 look_at target=bearing:50; move keys=forward,sprint,jump ticks=200 -> OK ["a one-block step ahead: jumped onto it; DROP AHEAD: ground you can step onto runs about 1 block ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 34 of 200 ticks; look at it before moving on"] | moved 15.6b (dy +1.0) to 207.5 68.0 -48.4; facing 0/0 -> 50/49; target grass -> grass_block; 6.1s IGT
+- ` 1693.5s` COMMANDER.DIRECT2 [next{actions of decision #21 done}] claude-opus-5-5 4.2s in 121.1k out 384, 2 img -> ok: Look at the drop, then route around or down it toward bearing 50. | look dpitch=-35 ; scan views=4 pitch=20
+- ` 1693.5s` DECIDE #22 claude-opus-5-5 4.2s ~$0.070 ch1.22 saw "At (207.5,68,-48.4). The move stopped at a drop of more than 3 blocks ahead. I am looking down at grass and flowers, so the drop itself is not in view." why "I need to see the drop before choosing a way around. A level scan of the forward half shows the terrain at no game time." -> look dpitch=-35 dyaw=0 | scan views=4 pitch=20
+- ` 1693.5s` STEP #22 prims: look dpitch=-35 dyaw=0
+- ` 1693.5s` DIRECTIVE d-cb4002732c18 from commander:direct2: accepted (ok)
+- ` 1693.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1693.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-35.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":f... (by arbiter)
+- ` 1694.9s` END direct.prims: succeeded core.ok (0 ticks)
+- ` 1694.9s` ACT #22 look dpitch=-35 dyaw=0 -> OK | did not move; facing 50/10 -> 50/-25; target tall_grass -> none; 0.0s IGT
+- ` 1694.9s` STEP #22 v2: scan views=4 pitch=20
+- ` 1694.9s` DIRECTIVE d-2d0d54db01ea from commander:direct2: accepted (ok)
+- ` 1694.9s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 1694.9s` RUN direct.scan {"views":4,"pitch":20.0} (by arbiter)
+- ` 1696.6s` END direct.scan: succeeded core.ok (3 ticks)
+- ` 1696.6s` ACT #22 scan views=4 pitch=20 -> OK | did not move; 0.1s IGT
+- ` 1702.3s` COMMANDER.DIRECT2 [next{actions of decision #22 done}] claude-opus-5-5 5.6s in 126.3k out 456, 2 img -> ok: See the drop, then go down (stairs) or around it. | look dpitch=65
+- ` 1702.3s` DECIDE #23 claude-opus-5-5 5.6s ~$0.075 ch1.23 saw "Ahead (SW) is rolling grassland with a forested hill. No obvious cliff shows in the frame, but the drop the check found sits about 1 block ahead, hidden by t..." why "I look down at the ground ahead to see the drop. The F3 target tells me how deep it is: a target several blocks below my feet means a real cliff." -> look dpitch=65 dyaw=0
+- ` 1702.3s` STEP #23 prims: look dpitch=65 dyaw=0
+- ` 1702.3s` DIRECTIVE d-31f12f4703bf from commander:direct2: accepted (ok)
+- ` 1702.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1702.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":65.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":fa... (by arbiter)
+- ` 1716.9s` END direct.prims: failed motor.aim_not_converged (2 ticks)
+- ` 1716.9s` ACT #23 look dpitch=65 dyaw=0 -> FAILED (motor.aim_not_converged) ["look dyaw=0 dpitch=65 -> motor.aim_not_converged (error 0.00/-18.20 deg after 14 steps; gain 1.00/2.50)"] | did not move; facing 50/-25 -> 50/58; target none -> grass_block; 0.1s IGT
+- ` 1721.7s` COMMANDER.DIRECT2 [action_failed{look dpitch=65 dyaw=0 -> FAILED (motor.aim_not_converged)}] claude-opus-5-5 4.8s in 130.0k out 431, 2 img -> ok: Continue toward (50,63,82). | look dpitch=-48 ; move keys=forward ticks=30
+- ` 1721.7s` DECIDE #24 claude-opus-5-5 4.8s ~$0.064 ch1.24 saw "The ground ahead is flat grass with flowers: grass_block at 206 67 -48, one block below my feet, as expected. I see no cliff here. The drop warning was proba..." why "I walk without sprinting for 1.5 s along bearing 50 with the ground check active. If there is a real drop it will stop me again, and I will look at it then." -> look dpitch=-48 dyaw=0; move keys=forward ticks=30
+- ` 1721.7s` STEP #24 prims: look dpitch=-48 dyaw=0; move keys=forward ticks=30
+- ` 1721.7s` DIRECTIVE d-12bca0aa4e94 from commander:direct2: accepted (ok)
+- ` 1721.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1721.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-48.0},{"do":"move","keys":["forward"],"ticks":30}],"hazard_gate":true,"... (by arbiter)
+- ` 1724.7s` END direct.prims: succeeded core.ok (17 ticks)
+- ` 1724.7s` ACT #24 look dpitch=-48 dyaw=0; move keys=forward ticks=30 -> OK ["DROP AHEAD: ground you can step onto runs about 1 block ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 0 of 30 ticks; look at it before moving on"] | did not move; facing 50/58 -> 50/10; target grass_block -> tall_grass; 0.9s IGT

@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Savanna village buildings made of acacia wood and terracotta, with roofs and torches, sit in the distance. In the front view they are on the left of the horizon. In the left view they are on the right, along with paths. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#465 saw: My feet are at (110.7,65,153.7). Diorite is ahead at head height (110,66,154). The feet-level cell ahead looks open, with an andesite floor beyond. | why: I'll mine the diorite at head height, then look down and mine the floor block ahead (110,64,154) so the next step goes down. Then I'll walk forward to drop o...\n#466 saw: I'm still at y65, at (110.4,65,154.7), facing south at diorite at feet level (110,65,155). Granite is on the right wall. The last step didn't go down. | why: I'll mine the feet-level diorite, then look steeply down to aim at the block below it (110,64,155) and mine that, then walk forward to drop into it. The next...\n#467 saw: Diorite at (110,65,155) still blocks the way at feet level. The mine_target calls broke other blocks, and the forward move was BLOCKED. I'm at (110.4,65,154.... | why: mine_target keeps hitting other blocks than intended. I'll hold attack on the crosshair, which is on the diorite now, for 25 ticks; that's enough with a ston...\n#468 saw: The attack broke a block further along at (110,65,157). A corridor runs south at head height, but a diorite block still sits right in front of my feet (its t... | why: The near feet-level block is what blocks me. I'll look further down so the crosshair lands on it and hold attack to break it. F3 should then target something...\n#469 saw: The feet-level diorite at (110,65,155) is broken, and its drop floats ahead. The crosshair is on stone at (110,64,155), the floor of the next cell. | why: Breaking this floor block makes a 1-block step down. Walking forward then drops me to y64 and picks up the drops. The next frame should show my feet at y64, ...\n#470 saw: I'm one step lower, at (110.5,64.5,155.7), in a stone staircase cut heading south. Stone is ahead at feet level (110,64,156), and the corridor beyond is open... | why: The stuck review: by hand, ~50 blocks down would take far too long. The stairs skill failed before with no_support, but that was in other terrain. Here it's ...\n\nPINNED NOTES: Spawn (-16,72,0). Bed in hotbar 3 can't be placed (HUD reader). Screen IGT 21:36: main 9 coal1, 10 slabs2, 11 sticks5, 12 cobble4, 13 yellow, 14 stairs3, 15 seeds3, 16 crafting table, 17 logs3, 18 andesite2, 34 planks7; hotbar 1 stone pick, 2 beef4, 3 bed, 4 sand2, 5 dirt4, 6 torch3, 7 stone axe, 8 wood pick, 9 furnace. Digging a staircase south from (110,68,149) on a savanna plateau; stone starts ~y67. Nothing found within ~120 of spawn. Don't mine cobwebs.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Sub-goal: overworld kit, far behind (IGT ~21:18). STILL NEED: IRON (3 for a bucket + 1 for flint and steel, 3 more for an iron pickaxe), gravel for flint, lava for the portal, cobblestone (I have NONE), and more food (4 cooked beef; food 17/20, health 20). Day 2 morning (day time ~1560), so most of the day is left; dusk comes at ~12000.\nREAL INVENTORY (inventory screen at IGT 21:17; the code reader is WRONG: it lists cobble 4 and dirt 3, but there are none). Hotbar: 1 stone_pickaxe, 2 cooked_beef x4, 3 ORANGE BED (the HUD reader shows '?'; use fails with hud_unreadable, so I can't place it), 4 sand x4 (my pillar block), 5 empty, 6 torch x3, 7 stone_axe, 8 wooden_pickaxe, 9 furnace. Main: slot 9 coal 1, 10 acacia slabs 2, 11 sticks 5, 12 now empty, 13 yellow terracotta(?) block, 14 acacia stairs 3, 15 wheat seeds 3, 16 crafting table, 17 acacia logs 3, 34 acacia planks 7. Screen ids: inventory 2x2 grid 1-4, result 0, main 9-35, hotbar 36-44; table grid 1-9, main 10-36, hotbar 37-45; furnace input 0, fuel 1, output 2, main 3-29, hotbar 30-38.\nTHIS CHAPTER: from the village area I travelled south then SE: (10,73,50) -> dunes -> savanna (22,64,64) -> desert past cobwebbed huts (31-36,66,77-89) -> (41,69,110) -> (63,65,113) -> east to (84,65,113) -> a valley between coarse-dirt savanna hills (102,64,122) -> the foot of a tall hill (109,64,147). Scans showed only desert dunes, savanna, acacias, coarse-dirt hills and cobwebbed village huts. No lava, water, gravel, exposed stone or ore anywhere within ~120 blocks of spawn. Strafing (face 90 deg off the travel direction, keys=left/right with jump) avoids the false DROP stops and covers ~20 blocks per 120 ticks; it caused 1-HP falls twice. At the end I pillared 2 sand up a 2-high dirt wall at (109,65-66,147); feet y67, facing south, about to jump-walk up the hill to scan from its top.\nNEXT: 1) Climb the hill (pillar sand over 2-high rises; mine dirt from the hill to get dirt blocks, and check that they land in the hotbar), scan views=8 at pitch ~15 from the top for lava (orange), water/rivers (gravel), stone cliffs or cave mouths, villages and animals. 2) If something useful shows, go there. 3) If nothing does, change strategy: dig a staircase down here (manual cycle: mine head-level ahead, mine feet-level ahead, check that the landing block is solid, step; the 'stairs' skill fails) to stone, collect 20+ cobble (craft a stone pickaxe spare: the table is in main slot 16, sticks in 11), then continue down toward y11-15 looking for iron ore and lava lakes. Place torches. Stop at y12. 4) Food: kill any cows, pigs or sheep seen; cook in the furnace (coal or planks as fuel). 5) Night (day time ~12500+): dig 2 down, roof over, wait_ticks 2390 repeatedly.\nLESSONS: the code inventory reader is unreliable: open the screen to check. pillar only works when a block is in the selected hotbar slot. mine_target fails if the crosshair drifts (target_mismatch). Forward moves stop on false DROPs: strafe or look. Backward moves have no edge check. Eat while looking at the floor or sky. A scan needs a valid F3 facing.\nAVOID: mining cobwebs, digging under desert sand, the old stone pit near (-37,66,0), dark caves with skeletons, cactus contact, re-searching the explored area (x -50..110, z -40..150): nothing useful there."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

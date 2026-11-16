@@ -1,0 +1,4 @@
+2026-11-15 14:28:33,766 WARNING rsg.vision: vision spotter unavailable (strategist.claude_code is not configured: run `claude auth login` (`claude auth status` printed no JSON (exit 1)); see docs/ENABLING.md): skills use their scripted finders
+2026-11-15 14:28:34,869 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)
+2026-11-15 14:28:45,826 WARNING rsg.live.video: attempt video skipped: only 0.7 GB free (< 5 GB): not recording
+2026-11-15 14:28:46,233 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)

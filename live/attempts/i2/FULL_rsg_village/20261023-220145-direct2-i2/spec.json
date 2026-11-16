@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), left (F3 yaw -90): Spruce/taiga village houses: spruce-wood and cobblestone buildings with pitched roofs across the water in front, a lamp post with a torch, and a campfire. More houses are visible in the right view, and houses plus a campfire show through the trees in the left view. The 'behind' view also has a dirt  YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#136 saw: The ripe berry bush (age 3) at -161 70 221 is targeted, about 5 blocks north, just out of reach. A spruce trunk is to my left and village houses are ahead. H... | why: Walk about 1.7 blocks north to z\u2248224.6. That leaves the bush 2+ blocks away (within reach, and I won't touch it). Then use on it to pick the berries. Next fr...\n#137 saw: A creeper is hissing on my left (west), close by. The berries popped off the bush (now age 1), so they lie on the ground near -161 70 221. Health 3: one blas... | why: A primed creeper kills at 3 HP. I'll sprint east, away from its side, for about 8 blocks, which cancels the fuse. Next frame: me near x -152, no explosion. T...\n#138 saw: The death message says \\\"blown up by Creeper\\\". The frame still shows the village path by the campfire, probably just before the death screen. My items will li... | why: I died, so I'll respawn at world spawn (-240 62 235); the bed was never set. Items despawn after 5 minutes, and the spot is about 80 blocks away (roughly 20 ...\n#139 saw: I died to the creeper at about -158 70 229. The inventory reads empty (verified). The frame is 10 s old, from before the death screen. Position confidence is... | why: Reflect: walking around at 3 HP near a known creeper with no food killed me. Next time, heal before walking around (wall in, or eat first). Now: let the resp...\n#140 saw: Respawned at -213.5 67 166.5 (a new spawn spot, in a dirt gully in taiga hills) with full health and food and an empty inventory. The death items are at -158... | why: Reflect: I died walking around at 3 HP near a known creeper. Lesson: at low HP, wall in and heal first, and keep away from creepers. Now the priority is reco...\n\nPINNED NOTES: DIED IGT 476 at -158 70 229 (creeper). Items there: iron pickaxe, flint and steel, bucket, boat, cobble 64, stone axe, bed, dirt etc. Despawn about IGT 776. RESPAWN point is -213.5 67 166.5 (taiga hills); bearing to the death spot is about -41, 84 blocks. Campfire near -156 70 228. Berry bush -161 70 221. River -121 62 199. Lava corridor ~-144..-157 52-54 199. Lesson: at low HP wall in and heal; never walk near creepers.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (IGT 5:45-7:53). Sub-goal: SURVIVE (health 3) and get FOOD, then LAVA and a bucket-cast portal. Iron is done.\nKit (hotbar): 1 spruce_boat, 2 cobblestone 64, 3 spruce_planks 2, 4 sticks 4, 5 stone_axe (selected), 6 andesite, 7 IRON PICKAXE, 8 FLINT AND STEEL, 9 BUCKET (empty). The STONE PICKAXE BROKE. Main inventory (unverified): logs ~4, blue bed, dirt 27, spruce fence, wheat 1, sapling, carpet, wooden pickaxe, probably the furnace and crafting table (picked up at -136 50/51 204).\nWhat happened: a cave skeleton shot me 11 -> 7 -> 3. I walled in (shelter) at -137 50 204, dug down 3 inside the cell, tunnelled west 7 at Y 47 (broke into another cave at -144 47 204, sealed it with cobble), then stairs dy=+24 south from -143 47 204 up to the surface at -143 71 229. That's the eastern part of the spruce village: a small house with its door at -144 73 232 (couldn't get in: the moves kept BLOCKING at the cobblestone stair at -144 72 231; skip it). Then I sprinted west along the path to -160 70 229. A CREEPER was in the ferns SW of there. Sweet berry bushes (ripe, age 3) are at -161 70 221 and nearby (another one left of the spruce trunk near -162 70 226). Now at -160.7 69.9 227.5 facing north, walking to the bush to harvest it (use on it from 1-3 blocks; don't walk into it, it hurts).\nVitals: health 3, food 16 (regen needs 18+), no food items. Day time ~9470 (dusk ~12000; night is dangerous at 3 HP).\nNEXT:\n1. Harvest berries (use on the bush, F3 must name sweet_berry_bush within reach), eat them (hotbar to them, use ticks=35) until food is 18+. Health then regenerates. Get more from other bushes; keep 7+ blocks from the creeper (never melee creepers).\n2. More food: village farms and hay at the village centre around -178..-200, 220 (campfire ~-178 65 220); 3 wheat = bread (crafting table). Animals (stone axe). Aim for 10+ food items.\n3. Before night (tick ~12500): sleep in the blue bed (place it in the village, use it; this also sets the spawn), or wall in.\n4. Craft a stone pickaxe (3 cobble + 2 sticks) to spare the iron one.\n5. Lava: the cave lava corridor at ~-144..-157 52-54 199 is narrow and risky (skeletons around). Better to look for a surface lava pool (get height, scan). Water: river -121 62 199, pond -209..-205, 245..257. Then cast the portal (water first) per the guide.\nMechanics: look dpitch + = down. Moves sometimes snag (BLOCKED); diagonal keys or a sidestep help. A pure forward sprint can stop on a false DROP AHEAD. The inventory screen is the only reliable inventory read (reread fails). seal and shelter worked well; stairs works and stops on openings; tunnel does NOT stop on openings into caves.\nAvoid: caves at low health; meleeing creepers; the small house door at -144 73 232; walking into berry bushes; lava corridor."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

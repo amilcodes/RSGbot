@@ -1,0 +1,121 @@
+{
+ "id": "END_one_cycle",
+ "title": "End practice: from the End's obsidian platform with 7 beds, kill the dragon in one cycle (beds at its first perch)",
+ "setup": {
+  "scenario": "end.arrival",
+  "variant": 0,
+  "kit": "dragon",
+  "params": {
+   "platform": "natural"
+  },
+  "pre_commands": [],
+  "post_commands": [
+   "/replaceitem entity @p main.5 minecraft:bow 1",
+   "/replaceitem entity @p main.6 minecraft:water_bucket 1",
+   "/replaceitem entity @p hotbar.1 minecraft:white_bed 1",
+   "/replaceitem entity @p hotbar.3 minecraft:white_bed 1",
+   "/replaceitem entity @p hotbar.7 minecraft:white_bed 1",
+   "/replaceitem entity @p main.1 minecraft:white_bed 1",
+   "/replaceitem entity @p main.3 minecraft:white_bed 1",
+   "/replaceitem entity @p main.4 minecraft:white_bed 1"
+  ],
+  "settle_s": 8.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "end_arrival",
+ "declared_kit": "scenario",
+ "declared_extra": {
+  "main.5": [
+   "minecraft:bow",
+   1
+  ],
+  "main.6": [
+   "minecraft:water_bucket",
+   1
+  ],
+  "hotbar.1": [
+   "minecraft:white_bed",
+   1
+  ],
+  "hotbar.3": [
+   "minecraft:white_bed",
+   1
+  ],
+  "hotbar.7": [
+   "minecraft:white_bed",
+   1
+  ],
+  "main.1": [
+   "minecraft:white_bed",
+   1
+  ],
+  "main.3": [
+   "minecraft:white_bed",
+   1
+  ],
+  "main.4": [
+   "minecraft:white_bed",
+   1
+  ]
+ },
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "end.inside_ring",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "dragon.first_perch",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "dragon.killed",
+    "priority": 7
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You are on the obsidian platform at the edge of the End (about 100, 49, 0), just arrived, with: 7 beds (hotbar 1, 3, 4 and 7, three more in the inventory), 4 obsidian (hotbar 5), 128 cobblestone (hotbar 2 and the inventory), an iron pickaxe (hotbar 6), a stone axe (hotbar 0), 20 cooked beef (hotbar 8), a bow, arrows and a water bucket in the inventory and a shield in the offhand. GOAL: kill the ender dragon in ONE CYCLE: beds at its first perch on the fountain. THE END: endermen stand all over the island. Never let the crosshair rest level over open ground: that is where their eyes are, and a stared-at enderman teleports to you and hits 4-6 a blow. Look DOWN at the ground ahead or UP at the sky (the dragon); the harness moves level looks 20 degrees down for you (the horizon stays in the top of the frame). Never walk toward the void at the island's edge. The fountain is the bedrock pillar in the middle of the island at x 0, z 0 (its height differs by world; F3 shows it when you are there), in a one-block-deep pit ringed by bedrock, among the tall obsidian pillars with the crystals on top: leave the crystals alone. THE DRAGON: it circles the pillars. Each time it finishes a lap it may come down to perch on top of the fountain (1 chance in crystals+3: a few minutes with all ten crystals). In between it sometimes swoops at you and spits fireballs that leave PURPLE clouds on the ground: never stand in purple (dragon's breath: about 3 hearts a second); step out sideways at once. When it perches its body sits on the pillar and its head hangs low, about 6-7 blocks out from the pillar; it may land facing away and turns its head toward the nearest player only in short windows between roars and 10-second breaths of purple flame onto the ground in front of its head, so turning to you can take 10-30 seconds; while a player is within 20 blocks it stays (up to four breaths), otherwise it flies off after 5 seconds. Arrows do nothing to a perched dragon. BEDS: a bed used in the End explodes (power 5). Under the perched dragon's head one takes ~50 of its 200 HP, so 4 kill it; each blast hurts it only half a second or more after the last. The same blast takes most of your health unless solid blocks hide the bed from your whole body: that is the obsidian cover. TWO ACTIONS DO THE EXACT PART (coordinates are relative to the pillar at x 0, z 0): bed_setup, standing on the ground in the cell 4 east and 3 south of the pillar (F3 x 4.2-4.8, z 3.2-3.8), builds the cover: the bed spot (two obsidian set into the ground 5 and 6 east, 3 south) and a shield obsidian (5 east, 2 south). bed_bomb n=4, standing in the pit cell 2 east and 1 south of the pillar (F3 x 2.2-2.8, z 1.2-1.8, one block lower than the ground), places and blows up 4 beds on the spot, half a second apart, each costing you about half a heart behind the shield. THE PLAN: (1) Get to the fountain fast: walk and sprint west, looking down; bridge with cobblestone over gaps and holes (never jump them). (2) Go to x 4, z 3 and run bed_setup. (3) Back off east to a watch spot about 15 blocks east of the pillar (inside 20 blocks), with solid ground around; face the fountain and wait in short waits (wait_ticks 40), checking each frame for the dragon coming down onto the pillar; step away from any purple. (4) The moment it is coming down onto the pillar, walk into the pit stance (x 2.2-2.8, z 1.2-1.8) and stay there: the pit is outside its breath, and it turns its head toward you. When its head hangs over the bed spot (east-south-east of the pillar, low, close), run bed_bomb n=4. If it still lives, move more beds into the hotbar and bed_bomb again while it is perched. Eat if you fall under 12. (5) When it dies the fountain fills with the black exit portal: wait for the death animation to end, then walk in."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1200.0,
+ "wall_budget_s": 10800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit dragon plus 4 beds (7 in all). A fresh world per attempt (live/end/end_run.sh). Gate: the dragon dead."
+}

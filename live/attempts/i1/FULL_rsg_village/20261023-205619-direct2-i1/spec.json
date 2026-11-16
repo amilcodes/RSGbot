@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Savanna village buildings made of acacia wood and terracotta, with roofs and torches, sit in the distance. In the front view they are on the left of the horizon. In the left view they are on the right, along with paths. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#74 saw: Another 4-block drop to the valley floor at y63 (-31 63 12). A sandstone hill lies beyond, and the village house sits on top of it ahead. | why: Back off to drop 4 blocks (about 1 HP), as before. Next: feet at about y63.\n#75 saw: I'm in the valley at -32 65 11.8. A sand slope rises ahead toward a house visible on the hill at bearing -54. | why: Sprint-jump up the sand slope toward the house. Next: closer, on higher ground.\n#76 saw: The village is close ahead: a farm with wheat and carrots and a path at about y63-64, and a house beyond. I'm at y68 on a sand ledge, about 5 blocks above th... | why: I'm making progress, since the village is right there. A 5-block drop costs about 2 HP with full health, so back off the edge again, then walk on. Next: feet...\n#77 saw: I'm on a gentle sand slope at -20 67.8 20.5. The farm (wheat, carrots) and a path lie ahead, and a terracotta house sits on the hill behind them. Mark A ('dr... | why: The slope down looks walkable, so sprint toward the farm and path. The forward check stops me at any real drop. Next: standing beside the farm.\n#78 saw: I'm next to the village farm at -10.4 63.9 27.7. Ripe yellow wheat is at the upper left (near mark A) and green carrot/potato rows are in front. A house sits... | why: Harvest the ripe wheat near A: crops break instantly. Bread needs 3 wheat each. Next: wheat +1 or more.\n\nPINNED NOTES: Run restarted at IGT 0. World spawn about (-29,73,1), savanna. Village SE ~(36-60,65,55-90), farm water (45-53,64,79-88). Lava pool reported underground at (136-141,12-16,101-106). Tools: wooden pickaxe (hotbar 1), stone pickaxe (hotbar 2), stone axe (hotbar 5), crafting table (hotbar 6), cobble 21. Break crafting tables with the axe.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (IGT ~2:37). Sub-goal: overworld kit. Wood and stone tools are DONE.\nInventory: wooden pickaxe (hotbar 1), stone pickaxe (hotbar 2), dirt 5 (hotbar 3), cobblestone 2 in hotbar 4 (plus 3 more, 5 total per the tracker), stone axe (hotbar 5), sticks 6 (2 in hotbar 7, rest in the main inventory), acacia planks 5 (hotbar 9). A crafting table was just broken at (-51,67,8) and should drop next to the stairs; pick it up (the last move does this).\nPlaces: world spawn about (-29,73,1), savanna. I'm in a 1-wide staircase dug south from (-50,71,4) down to (-50.5,66,9.7), all stone. A first crafting table was abandoned at (-47,74,9) on the surface. Desert and sandstone hills lie west and north; a slope drops west toward y63 at (-50,71,4). Village per old notes: SE around (36-60,65,55-90), farm water (45-53,64,79-88). Lava pool reported underground at (136-141,12-16,101-106). A previous attempt died to a spider in a dark mineshaft cave near (124,25,100). Avoid dark caves without walls and light.\nLessons: mine_target failed 0/3 (break_timeout), and hand attacks on a crafting table never finished. Hold an axe for tables (0.8 s). The attack action works well for logs and blocks; mine_at can hit tall grass in front. Placing a block against a face next to your own head cell fails: aim at a floor or step top instead. Crafting-table screen: grid 1-9, hotbar 37-45. Inventory screen: grid 1-4, hotbar 36-44. The NO_EFFECT stall advisories fire on inventory clicking; ignore them while crafting progresses.\nNext: (1) mine ~10 cobblestone here with the stone pickaxe (furnace 8 + spares) and pick up the table. (2) Climb out north up the stairs. (3) Go SE to the village: beds (break with the axe), bread/hay, chests (blacksmith iron); never hit villagers or golems. (4) Iron: 3 bucket + 1 flint&steel + 3 pickaxe + 1 shield, smelt in a furnace. Gravel for flint. (5) Lava for the portal: the underground pool noted above, or look for surface lava. Keep 10+ food; sleep in a bed at night."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

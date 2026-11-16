@@ -1,0 +1,8 @@
+2026-11-08 07:07:21,863 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-08 07:07:23,135 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)
+2026-11-08 07:07:33,319 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)
+2026-11-08 07:07:55,671 INFO root: Loaded checkpoint sucessfully
+2026-11-08 07:07:55,895 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-08 07:07:55,985 INFO root: Computing image embeddings for the provided image...
+2026-11-08 07:08:02,348 INFO root: Image embeddings computed.
+2026-11-08 07:10:02,227 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

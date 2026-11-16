@@ -1,0 +1,5 @@
+2026-11-08 06:02:05,166 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-08 06:02:31,449 INFO root: Loaded checkpoint sucessfully
+2026-11-08 06:02:31,651 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-08 06:02:31,762 INFO root: Computing image embeddings for the provided image...
+2026-11-08 06:02:34,672 INFO root: Image embeddings computed.

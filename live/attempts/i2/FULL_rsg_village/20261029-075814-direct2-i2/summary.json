@@ -1,0 +1,758 @@
+{
+ "attempt_id": "20261029-075814-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-29T07:58:14",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 353,
+    "outcomes": {
+     "ok": 352,
+     "provider_error": 1
+    },
+    "latency_s": 3132.2,
+    "tokens_in": 34666958,
+    "tokens_out": 270432
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-075814-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-075814-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 605774,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 605775,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 1456.8,
+ "igt_budget_s": 21600.0,
+ "rta_s": 10404.33,
+ "pauses": {
+  "count": 7695,
+  "paused_s": 6128.7,
+  "by_reason": {
+   "think_arbiter": 3186.51,
+   "aim_check": 2942.19
+  }
+ },
+ "agent_igt_estimate_s": 1463.3,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 466,
+ "decisions": 464,
+ "skills": {
+  "commander.reread": 5,
+  "direct.prims": 405,
+  "direct.scan": 47,
+  "direct.block": 4,
+  "direct.pie_scan": 1
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 5,
+  "direct.prims:succeeded:core.ok": 366,
+  "direct.scan:succeeded:core.ok": 47,
+  "direct.prims:failed:direct.damaged": 4,
+  "direct.prims:failed:direct.pillar_missed": 4,
+  "direct.prims:failed:direct.target_mismatch": 3,
+  "direct.block:succeeded:core.ok": 4,
+  "direct.prims:failed:direct.primitive_error": 1,
+  "direct.prims:failed:motor.target_occluded": 3,
+  "direct.pie_scan:succeeded:core.ok": 1,
+  "direct.prims:failed:motor.no_support": 15,
+  "direct.prims:failed:direct.bridge_too_long": 1,
+  "direct.prims:failed:direct.bridge_blocked": 2,
+  "direct.prims:failed:motor.opening_found": 1,
+  "direct.prims:failed:motor.no_progress": 1,
+  "direct.prims:failed:motor.lava_ahead": 2,
+  "direct.prims:cancelled:core.aborted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 55552,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 704467.429,
+  "igt_ticks": 605775,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   231.60100264620036,
+   68.25220334025373,
+   -60.91284842300378
+  ],
+  "yaw": 4.950042724609375,
+  "pitch": 15.450003623962402,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": false,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 10185,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-075814-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 7695,
+  "frozen_s": 6138.03,
+  "oracle_calls": 4
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 28937,
+  "free_wall_s": 12.05,
+  "watchdog_freezes": 0,
+  "steps": 13131,
+  "step_wall_s": 2595.29,
+  "barrier_wall_s": 170.89,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 346,
+  "steps": 463,
+  "verified": 4,
+  "failed": 1,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 38,
+   "next": 305,
+   "repair_failed": 2,
+   "yielded": 1,
+   "respawn": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 6,
+  "invalid_programs": 2,
+  "coded_decisions": 0,
+  "commander_decisions": 462,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 353,
+    "outcomes": {
+     "ok": 352,
+     "provider_error": 1
+    },
+    "tokens_in": 1382,
+    "cache_read": 32664919,
+    "cache_write": 2000657,
+    "tokens_out": 270432,
+    "usd_billed": 0.0,
+    "usd_shadow": 27.9524,
+    "shadow_estimated": true,
+    "latency_p50_s": 7.3,
+    "latency_p90_s": 13.49
+   }
+  },
+  "calls_by_role": {
+   "direct2": 353
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 27.9524,
+  "think_wall_s": 3185.2,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 348,
+  "prefix_sha": "7f61e03f733588b2",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x1 (last: \"verify:fields_ok full inventory read failed ...: the inventory screen did not...\")"
+  ],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 131,
+     "trail": 637
+    },
+    "overworld": {
+     "cells": 40,
+     "trail": 242
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 79s; 62 blocks walked within 15 blocks of (-141, 163), 16 cells",
+     "center": [
+      -140.6,
+      163.0
+     ],
+     "radius": 15.1,
+     "cells": 16,
+     "path": 62.0,
+     "t": 228.2,
+     "dim": "overworld"
+    }
+   ],
+   "loop_replans": 1,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 1,
+   "stats": {
+    "observations": 55395,
+    "refused": 0,
+    "samples": 879,
+    "sightings": 61397,
+    "outcomes": 21,
+    "spots": 0,
+    "transits": 2
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-075814-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "gold_boots",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 3,
+   "retired_landmarks": 4,
+   "last_death_igt_s": 1457.4,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "iron_ore",
+     "iron_ore.cave_walls"
+    ],
+    "done_milestones": [
+     "bed",
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "gold_boots",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 5,
+    "ops_rejected": 1,
+    "stuck": 9,
+    "code_steers": 7,
+    "status_changes": 125,
+    "longest_same_reason_streak": 2,
+    "deaths": 1,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 487,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 49,
+   "refreshed": 68,
+   "yields": 0,
+   "by_source": {
+    "alarm": 22,
+    "stuck:L2 spatial": 1,
+    "stuck:L1": 2,
+    "stuck:L4": 1,
+    "stuck:L5": 8,
+    "supervisor.clock": 8,
+    "stuck:L4 supervisor.stall": 6,
+    "death": 1
+   },
+   "by_severity": {
+    "warn": 31,
+    "high": 9,
+    "info": 9
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.falling",
+     "severity": "high",
+     "what": "alarm.falling: falling 10.0 blocks",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "wait for the landing, then check health",
+      "use_skill skill=reflex.water_bucket_save (needs a water bucket)"
+     ],
+     "evidence": "",
+     "igt_s": 1458.7,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "death",
+     "key": "death:core.death_recovery",
+     "severity": "high",
+     "what": "core.death_recovery recommends survival.death_recovery: recoverable death: corpse run inside the despawn window",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.death_recovery"
+     ],
+     "evidence": "",
+     "igt_s": 1458.7,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: health 9 < 10",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 1455.0,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.low_health",
+     "severity": "high",
+     "what": "alarm.low_health: health 9 < 10",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "eat",
+      "shelter mode=seal_and_eat",
+      "retreat"
+     ],
+     "evidence": "",
+     "igt_s": 1455.8,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.death_recovery",
+     "severity": "warn",
+     "what": "core.death_recovery: recoverable death: corpse run inside the despawn window",
+     "why": "a milestone deadline of the phase table expired (in guarded control its skill is forced only when it can run)",
+     "options": [
+      "its skill is offered as an option; take it, or keep your plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 1458.7,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:ow.sleep_or_seal_in",
+     "severity": "warn",
+     "what": "ow.sleep_or_seal_in recommends survival.sleep_or_seal_in: Dusk is a hard gate: beds usable about 10:27 into a fresh world, monsters about 30 s later; sleep (5 s, sets spawn) or work underground sealed in.",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "shelter mode=sleep"
+     ],
+     "evidence": "",
+     "igt_s": 1458.7,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.health_drop",
+     "severity": "warn",
+     "what": "alarm.health_drop, alarm.hit_taken: health 19 -> 14 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the cause (mob, fall, fire)",
+      "retreat",
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 1454.5,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.piglin_angry",
+     "severity": "warn",
+     "what": "alarm.hostile.piglin_angry: subtitle subtitles.entity.piglin.angry (right)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 1453.9,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 348,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 5,
+    "move": 238,
+    "scan": 47,
+    "look_at": 135,
+    "look": 91,
+    "sneak": 38,
+    "hotbar": 38,
+    "pillar": 5,
+    "retrace": 7,
+    "wait_ticks": 14,
+    "use": 28,
+    "mine_target": 27,
+    "mine_at": 4,
+    "seal": 2,
+    "tunnel": 30,
+    "drop": 12,
+    "inventory": 19,
+    "click_slot": 105,
+    "fight": 3,
+    "hit": 1,
+    "pie_scan": 1,
+    "stairs": 14,
+    "bridge": 5
+   },
+   "results": {
+    "FAILED": 38,
+    "OK": 422,
+    "YIELDED": 1,
+    "DROPPED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 366,
+     "FAILED": 37,
+     "YIELDED": 1,
+     "DROPPED": 1
+    },
+    "skill": {
+     "FAILED": 1,
+     "OK": 4
+    },
+    "v2": {
+     "OK": 52
+    }
+   },
+   "refusals": {
+    "direct.damaged": 4
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 25,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 1
+   },
+   "notes_chars": 587,
+   "notes": "RESTART after death #2 (slain by piglin at Nether (-218,76,-62); kit lost, incl. 2 rods, 1 pearl). Respawn = world spawn (232,66,-68) OW plains; the village is near (houses toward yaw 0 and yaw -90 from spawn). The old OW portal is at (-145..-144,12..14,183), a flooded base ~450 blocks W; Nether portal (-18,35,22). Nether route west to the x-218 tunnel is known (see the old notes). Fortress spawne",
+   "last_actions": [
+    "#343 look_at target=bearing:0; move keys=forward,sprint ticks=40; look_at target=bearing:180 -> YIELDED (guard core.dead) [\"move ticks=40 keys=forward,sprint -> core.aborted (abort condition core.dead {}); done before: look_abs yaw=0\"] | moved 4.1b (dy +0.0) to -217.7 76.0 -59.7; facing -140/8 -> 0/15; 0.5s IGT",
+    "#344 wait_ticks ticks=20 -> DROPPED (dropped: respawn) | moved 450.3b (dy -10.0) to 232.5 66.0 -68.5; facing 0/15 -> 0/0; target netherrack -> grass; health 4 -> 20; dimension minecraft:the_nether -> minecraft:overworld; 1.3s IGT",
+    "#345 scan views=8 pitch=5 -> OK | did not move; 0.5s IGT",
+    "#346 look_at target=bearing:5; move keys=forward,sprint ticks=60 -> OK [\"BLOCKED: no progress after 17 of 60 ticks (a wall or a rise more than one block high ahead): go around, pillar or tunnel\"] | moved 3.2b (dy +0.0) to 232.1 66.0 -65.3; facing 0/0 -> 5/10; target grass -> grass_block; 1.4s IGT",
+    "#347 move keys=forward,sprint,jump ticks=50 -> OK [\"BLOCKED: no progress after 3 of 50 ticks (a wall or a rise more than one block high ahead): go around, pillar or tunnel\"] | moved 0.1b (dy +1.0) to 232.1 67.0 -65.3; facing 5/10 -> 5/15; 0.3s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 27.952,
+    "igt_s": 1457.3,
+    "think_wall_s": 3185.2,
+    "think_wall_s_per_decision": 9.15,
+    "usd_per_igt_min": 1.151,
+    "decisions_per_igt_min": 14.3,
+    "think_wall_s_per_igt_min": 131.1
+   }
+  },
+  "direct2": {
+   "turns": 353,
+   "step_turns": 347,
+   "summary_turns": 15,
+   "repair_turns": 6,
+   "seed_turns": 15,
+   "chapters": 16,
+   "restarts": 5,
+   "restart_reasons": {
+    "crash": 1,
+    "open failed": 4
+   },
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 156995,
+   "tokens": {
+    "input": 1382,
+    "cache_read": 32664919,
+    "cache_write": 2000657,
+    "output": 270432
+   },
+   "images": 735,
+   "reflects": {
+    "start": 1,
+    "damaged": 7,
+    "stuck": 37,
+    "periodic review": 5,
+    "new dimension minecraft:overworld": 2,
+    "tree node stone_pickaxe.g.gather_oak_log stuck": 1,
+    "loop": 4,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "new dimension minecraft:the_nether": 1,
+    "tree node furnace stuck": 1,
+    "tree node iron_ore.cave_walls.s.staircase_to_y50 stuck": 1,
+    "tree node iron_ore.cave_walls.s.step_down stuck": 1,
+    "respawn": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 47
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 7.3,
+   "latency_p90_s": 13.49,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 92535,
+    "cache_write": 5668,
+    "output": 766
+   },
+   "chapter_summaries": [
+    "SUB-GOAL: get wood (I have NO pickaxe), then craft stone pickaxes (cobble 345, table in hotbar 8) and spare sticks. Get food (only 17 dried kelp). Then return to the Nether for blaze rods (have 2 of 7) and pearls (have 1 of 12+).\nTHIS CHAPTER: I started in the Nether portal at (-18,35,22). Magma blo",
+    "SUB-GOAL: climb from the OW portal base to the surface and get wood (I have NO pickaxe): 6+ logs, then planks, 8+ sticks and 2 stone pickaxes at the table (hotbar 8; cobble 384). Get food too (only 11 dried kelp; food 17, health 18). Then return to the Nether for blaze rods (have 2 of 7) and pearls ",
+    "SUB-GOAL: climb from the OW portal base to the surface and get wood (I have NO pickaxe): 6+ logs, then planks, 8+ sticks, 2 stone pickaxes (crafting table in hotbar 8; cobble 384), food (only 11 dried kelp; food 17, health 18), and a bed if sheep are near (the respawn bed is LOST: broken at the base",
+    "SUB-GOAL: reach the OW surface and get wood (I have NO pickaxe): 6+ logs, then planks, 8+ sticks, 2 stone pickaxes (crafting table in hotbar 8; cobble 382), food (only 9 dried kelp; food 17, health 18), and a bed if sheep are near (the respawn bed is LOST). Then return to the Nether for blaze rods (",
+    "SUB-GOAL: get wood in the OW (I have NO pickaxe): 8+ logs, then planks, 8+ sticks, 2 stone pickaxes (crafting table in hotbar 8; cobble ~250 after drops), food (only 9 dried kelp; food 17, health 18; pigs heard and seen around here), and a bed if sheep are near (the respawn bed is LOST). Then return",
+    "SUB-GOAL: finish the Overworld kit and go back to the Nether for blaze rods (have 2 of 7) and pearls (have 1 of 12+). THIS CHAPTER: the inventory was full, which is why chopped logs were never picked up. I dropped cobble stacks (now ~250 cobble), then chopped a birch at (-145,72..78,209) for 7 birch",
+    "SUB-GOAL: go back down to the OW portal and return to the Nether for blaze rods (have 2 of 7) and pearls (have 1 of 12+). The Overworld kit is now done: 2 stone pickaxes (hotbar 7, 8), 8 sticks (hotbar 9), 19 birch planks (hotbar 6), 2 oak logs (hotbar 3), crafting table (main inventory), stone axe ",
+    "SUB-GOAL: get into the OW nether portal and return to the Nether for blaze rods (have 2 of 7) and pearls (have 1 of 12+). Kit: 2 stone pickaxes (hotbar 7, 8), 8 sticks (9), 19 birch planks (6), 2 oak logs (3), crafting table (main inv), stone axe (1), stone sword (2), 6 dried kelp (4), water bucket ",
+    "SUB-GOAL: in the Nether, go to the fortress for blaze rods (have 2 of 7) and get pearls (have 1 of 12+). Food is thin (6 dried kelp before eating; food 17, health 14). There's no bed, so no respawn point. Kit: stone axe (hotbar 1), stone sword (2), oak logs 2 (3), dried kelp (4), water bucket (5, us",
+    "SUB-GOAL: in the Nether, travel to the fortress for blaze rods (have 2 of 7) and get pearls (have 1 of 12+). FOOD IS CRITICAL: only 2 dried kelp left (food 16, health 19). No bed, so no respawn point. Kit (hotbar): 1 stone axe, 2 stone sword, 3 oak log x2, 4 dried kelp x2, 5 water bucket (useless he",
+    "SUB-GOAL: in the Nether, travel west to the fortress for blaze rods (have 2 of 7); pearls later (have 1 of 12+). FOOD IS CRITICAL: only 2 dried kelp (food 16, health 19). No respawn bed. THIS CHAPTER: from the Nether portal (-18,35,22) I went west and hit a lava band at y37-40 (x-55..-67, z30-36). T",
+    "SUB-GOAL: in the Nether, travel west to the fortress for blaze rods (have 2 of 7); pearls later (have 1 of 12+; a WARPED FOREST is right here, so endermen boat-trapping is an option). FOOD IS CRITICAL: only 2 dried kelp (food 15, health 19). No respawn bed. KIT: hotbar 1 stone axe, 2 stone sword, 3 ",
+    "SUB-GOAL: in the Nether, travel to the fortress for blaze rods (have 2 of 7); pearls later (have 1 of 12+). FOOD IS CRITICAL: only 2 dried kelp (food 15, health 19). I'm in a CRIMSON FOREST now: hoglins give porkchops (cook later, or eat raw in an emergency). Hoglins are 40 HP and hit hard: fight on",
+    "SUB-GOAL: in the Nether, travel to the fortress for blaze rods (have 2 of 7); pearls later (have 1 of 12+). FOOD IS CRITICAL: only 2 dried kelp (food 14, health 19). No respawn bed. KIT: hotbar 1 stone axe, 2 stone sword, 3 cobblestone (~17 after the pillar), 4 dried kelp 2, 5 water bucket (useless)"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 14.3,
+   "think_wall_s_per_igt_min": 131.1
+  },
+  "arbiter_tiers": {
+   "commander": 462
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-075814-direct2-i2/video.mp4",
+  "bytes": 59689297,
+  "fps_out": 4.0,
+  "frames": 2954,
+  "duplicates": 8,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 13,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.3,
+    0.541
+   ],
+   [
+    500.4,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

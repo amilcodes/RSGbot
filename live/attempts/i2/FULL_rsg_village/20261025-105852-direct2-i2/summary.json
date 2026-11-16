@@ -1,0 +1,648 @@
+{
+ "attempt_id": "20261025-105852-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-25T10:58:52",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 190,
+    "outcomes": {
+     "ok": 91,
+     "timeout": 21,
+     "provider_error": 78
+    },
+    "latency_s": 7501.4,
+    "tokens_in": 7233940,
+    "tokens_out": 30446
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-105852-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-105852-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 4444,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 4444,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 183.5,
+ "igt_budget_s": 21600.0,
+ "rta_s": 17604.26,
+ "pauses": {
+  "count": 1351,
+  "paused_s": 16925.3,
+  "by_reason": {
+   "think_arbiter": 16737.48,
+   "aim_check": 187.82
+  }
+ },
+ "agent_igt_estimate_s": 190.5,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 362,
+ "decisions": 362,
+ "skills": {
+  "direct.scan": 9,
+  "direct.prims": 114,
+  "direct.block": 4,
+  "commander.reread": 8
+ },
+ "skill_results": {
+  "direct.scan:succeeded:core.ok": 9,
+  "direct.prims:succeeded:core.ok": 112,
+  "direct.block:failed:direct.too_many_blocks": 1,
+  "direct.block:failed:motor.break_timeout": 1,
+  "commander.reread:succeeded:core.ok": 8,
+  "direct.prims:unverified:core.evidence_missing": 1,
+  "direct.block:succeeded:core.ok": 2,
+  "direct.prims:failed:motor.break_timeout": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 115081,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 376905.124,
+  "igt_ticks": 4444,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -221.32840948358194,
+   63.0,
+   -300.0341904205976
+  ],
+  "yaw": 0.000244140625,
+  "pitch": 35.4000129699707,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:crafting_table": 1,
+   "minecraft:wheat_seeds": 1,
+   "minecraft:acacia_door": 1,
+   "minecraft:red_bed": 1,
+   "minecraft:dirt": 2,
+   "minecraft:stick": 2,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:acacia_planks": 3,
+   "minecraft:bread": 10
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 17424,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-105852-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 1351,
+  "frozen_s": 16927.07,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 3669,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 1671,
+  "step_wall_s": 364.93,
+  "barrier_wall_s": 23.13,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 90,
+  "steps": 135,
+  "verified": 8,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 87,
+   "action_failed": 3,
+   "repair_failed": 96
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 1,
+  "invalid_programs": 96,
+  "coded_decisions": 0,
+  "commander_decisions": 135,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 190,
+    "outcomes": {
+     "ok": 91,
+     "timeout": 21,
+     "provider_error": 78
+    },
+    "tokens_in": 865812,
+    "cache_read": 6368128,
+    "cache_write": 0,
+    "tokens_out": 30446,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 12.54,
+    "latency_p90_s": 240.0
+   }
+  },
+  "calls_by_role": {
+   "direct2": 190
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 16736.1,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 186,
+  "prefix_sha": "e3cc955b9ecb4539",
+  "mode": "commander",
+  "landmarks": 4,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 33,
+     "trail": 91
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 115078,
+    "refused": 0,
+    "samples": 91,
+    "sightings": 2113,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-105852-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.042
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "crafting_table",
+    "logs",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 3,
+   "retired_landmarks": 2,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "cobblestone_3",
+     "cobblestone_3.dig_here",
+     "cobblestone_3.dig_here.s.step_down"
+    ],
+    "done_milestones": [
+     "bed",
+     "crafting_table",
+     "logs",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 1,
+    "ops_rejected": 0,
+    "stuck": 2,
+    "code_steers": 1,
+    "status_changes": 25,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 146,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 6,
+   "refreshed": 1,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 2,
+    "stuck:L4": 2,
+    "alarm": 1,
+    "stuck:L5": 1
+   },
+   "by_severity": {
+    "warn": 6
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L4",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "ANCHOR_STALL: 20s IGT within 1 b of -225,63,-300 with no gain and no block broken",
+     "why": "layered stuck detection, layer L4",
+     "options": [
+      "leave this spot: walk somewhere new (a frontier, another tree / hillside)",
+      "if digging, check the tool and the block"
+     ],
+     "evidence": "seconds 20.0, anchor -225,63,-300",
+     "igt_s": 174.2,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=mine_target expect=minecraft:crafting_table: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 170, targeting True",
+     "igt_s": 163.6,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 187,
+   "opus_reasons": {},
+   "actions": {
+    "scan": 9,
+    "look_at": 36,
+    "move": 56,
+    "sneak": 14,
+    "look": 27,
+    "wait_ticks": 2,
+    "use": 7,
+    "click_slot": 51,
+    "inventory": 8,
+    "mine_at": 4,
+    "attack": 6,
+    "reread": 8,
+    "hotbar": 5,
+    "mine_target": 7
+   },
+   "results": {
+    "OK": 132,
+    "FAILED": 3
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 113,
+     "FAILED": 1
+    },
+    "skill": {
+     "OK": 8
+    },
+    "v2": {
+     "OK": 11,
+     "FAILED": 2
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 7,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 197,
+   "notes": "Bread10 verified. Red bed visibly in hotbar4 and acacia door in hotbar3; reader cannot identify slots38/39. Table broken at(-222,63,-301), collecting its drop. Old lava alarms concern village wood.",
+   "last_actions": [
+    "#182 hotbar slot=7; attack ticks=90 -> OK [\"attack: broke the block at -222,63,-301 and stopped there (no lava behind it)\"] | did not move; target crafting_table -> grass_block; 3.6s IGT",
+    "#182 reread fields=inventory -> OK | did not move; inventory bread +9, wheat -27; 0.6s IGT",
+    "#183 move keys=forward ticks=12 -> OK | moved 2.3b (dy +0.0) to -222.3 62.9 -300.5; target grass_block -> grass; 0.5s IGT",
+    "#183 scan views=4 pitch=25 -> OK | did not move; 0.2s IGT",
+    "#186 move keys=forward,right ticks=5; look_at target=bearing:0; look dpitch=20 dyaw=0 -> OK | moved 1.0b (dy +0.0) to -221.3 63.0 -300.0; facing -91/16 -> 0/35; target grass -> hay_block; inventory crafting_table +1; 0.3s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 184.1,
+    "think_wall_s": 16736.1,
+    "think_wall_s_per_decision": 89.5,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 60.9,
+    "think_wall_s_per_igt_min": 5454.4
+   }
+  },
+  "direct2": {
+   "turns": 190,
+   "step_turns": 189,
+   "summary_turns": 2,
+   "repair_turns": 1,
+   "seed_turns": 101,
+   "chapters": 102,
+   "restarts": 99,
+   "restart_reasons": {
+    "timeout": 21,
+    "crash": 78
+   },
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 151117,
+   "tokens": {
+    "input": 865812,
+    "cache_read": 6368128,
+    "cache_write": 0,
+    "output": 30446
+   },
+   "images": 864,
+   "reflects": {
+    "start": 1,
+    "stuck": 29,
+    "tree node logs stuck": 1,
+    "periodic review": 2,
+    "loop": 1,
+    "tree node cobblestone_3.dig_here stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 9
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 12.68,
+   "latency_p90_s": 240.0,
+   "tokens_per_turn": {
+    "input": 4557,
+    "cache_read": 33516,
+    "cache_write": 0,
+    "output": 160
+   },
+   "chapter_summaries": [
+    "Fresh run, IGT 1:11, full health/hunger, no damage. Goal remains beat dragon safely. We scanned spawn and followed visible village north from spawn (-244,67,-214). Current feet (-238.8,66,-254.7), in a broken wall opening of a raised acacia village building. Its stairs ascend east from the path. Che",
+    "Run is safe at IGT1:42, full20 health/20 hunger, no damage. Goal beat dragon safely. Current subgoal village beds and10+ food, then stone tools/iron kit. We completed wooden pickaxe and1bread, recovered our crafting table, descended first building's west stairs, followed north riverside path/boardwa"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 60.9,
+   "think_wall_s_per_igt_min": 5454.4
+  },
+  "arbiter_tiers": {
+   "commander": 135
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261025-105852-direct2-i2/video.mp4",
+  "bytes": 29173587,
+  "fps_out": 4.0,
+  "frames": 13832,
+  "duplicates": 17,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 58,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.8,
+    0.25
+   ],
+   [
+    3881.7,
+    0.287
+   ],
+   [
+    4718.4,
+    0.341
+   ],
+   [
+    5423.4,
+    0.393
+   ],
+   [
+    6034.6,
+    0.444
+   ],
+   [
+    6575.6,
+    0.493
+   ],
+   [
+    7062.4,
+    0.541
+   ],
+   [
+    7505.8,
+    0.589
+   ],
+   [
+    7913.7,
+    0.635
+   ],
+   [
+    8292.0,
+    0.68
+   ],
+   [
+    8645.2,
+    0.723
+   ],
+   [
+    8977.0,
+    0.766
+   ],
+   [
+    9290.3,
+    0.808
+   ],
+   [
+    9884.4,
+    0.889
+   ],
+   [
+    10424.6,
+    0.966
+   ],
+   [
+    10921.5,
+    1.04
+   ],
+   [
+    11383.0,
+    1.111
+   ],
+   [
+    11815.2,
+    1.179
+   ],
+   [
+    13240.6,
+    1.265
+   ],
+   [
+    14948.6,
+    1.337
+   ],
+   [
+    16025.4,
+    1.43
+   ],
+   [
+    16864.7,
+    1.522
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

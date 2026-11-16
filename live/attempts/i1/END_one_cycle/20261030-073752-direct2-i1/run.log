@@ -1,0 +1,12 @@
+2026-10-30 07:37:55,972 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-30 07:38:07,180 ERROR rsg.live.director: segment attempt crashed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/live/director.py", line 546, in run
+    agent.world_model.seed_declared_inventory(inv, source=f"segment.declared_kit:{spec.declared_kit}", summary=f"{len(inv)} slots declared by segment {spec.id}")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/worldmodel/model.py", line 342, in seed_declared_inventory
+    self._inv.seed_declared(keyed, ev, st)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/worldmodel/inventory.py", line 208, in seed_declared
+    raise ValueError(f"unknown player slots in the declared kit: {unknown}")
+ValueError: unknown player slots in the declared kit: ['main.5', 'main.6', 'main.1', 'main.3', 'main.4']

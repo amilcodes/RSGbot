@@ -1,0 +1,6 @@
+2026-11-14 17:50:09,382 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-14 17:50:20,953 WARNING rsg.live.video: attempt video skipped: only 2.4 GB free (< 5 GB): not recording
+2026-11-14 17:50:37,252 INFO root: Loaded checkpoint sucessfully
+2026-11-14 17:50:37,424 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-14 17:50:37,520 INFO root: Computing image embeddings for the provided image...
+2026-11-14 17:50:39,503 INFO root: Image embeddings computed.

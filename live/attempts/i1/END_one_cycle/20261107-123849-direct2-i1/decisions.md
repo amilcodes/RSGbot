@@ -1,0 +1,35 @@
+# END_one_cycle attempt 20261107-123849-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one cycle (beds at its first perch); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   16.1s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   16.1s` **MILESTONE** ow.bucket (overworld_kit)
+- `   16.1s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   16.1s` **MILESTONE** ow.shield (overworld_kit)
+- `   16.1s` **MILESTONE** ow.bed (overworld_kit)
+- `   16.1s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   16.1s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   16.1s` **MILESTONE** exit.throw_1 (exit_locate)
+- `   16.1s` **MILESTONE** end.arrived (end_arrival)
+- `   17.4s` SESSION chapter 1 opened in 0.9s
+- `   23.6s` COMMANDER.DIRECT2 [start] claude-opus-5-5 6.1s in 33.1k out 607, 1 img -> ok: Scan, then get off the z 0 line south-west to z 12-15 and go west on the surface toward the fountain | scan views=8 pitch=15
+- `   23.6s` DECIDE #1 claude-opus-5-5 6.1s ~$0.075 ch1.1 saw "On the obsidian platform at 100,49,0 facing west. End stone terrain ahead to the west with several endermen; the dragon's health bar is showing. Full health ..." why "This is the first step. A scan takes no game time and shows me the ground around the platform: void gaps, where the island is, and a way south-west to z 12-1..." -> scan views=8 pitch=15
+- `   23.6s` STEP #1 v2: scan views=8 pitch=15
+- `   23.6s` DIRECTIVE d-1987c1ab2a5c from commander:direct2: accepted (ok)
+- `   23.7s` PICK [commander] direct.scan (ok, 2 ms)
+- `   23.7s` RUN direct.scan {"views":8,"pitch":15.0} (by arbiter)
+- `   23.9s` STUCK [L1 STEP_STALLED] direct actions=scan views=8 pitch=15: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   23.9s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=scan views=8 pitch=15: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   25.8s` END direct.scan: succeeded core.ok (1 ticks)
+- `   25.8s` ACT #1 scan views=8 pitch=15 -> OK | did not move; 0.6s IGT
+- `   31.0s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 5.1s in 39.4k out 487, 3 img -> ok: Check the SW edge, then walk or bridge SW to z 12-15, then west. | look_at target=bearing:45 ; look dpitch=35
+- `   31.0s` DECIDE #2 claude-opus-5-5 5.1s ~$0.066 ch1.2 saw "The island lies west and south-west, starting close to the platform edge. Void to the north-east, east and south-east. Endermen are standing to the west." why "Before I step off I need to see whether there is a void gap between the platform and the end stone to the south-west. Looking south-west and down will show t..." -> look_at target=bearing:45; look dpitch=35 dyaw=0
+- `   31.0s` STEP #2 prims: look_at target=bearing:45; look dpitch=35 dyaw=0
+- `   31.0s` DIRECTIVE d-6e35942d95cf from commander:direct2: accepted (ok)
+- `   31.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `   31.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":45.0},{"do":"look","dyaw":0.0,"dpitch":35.0}],"hazard_gate":true,"drop_limit":3,"c... (by arbiter)
+- `   36.0s` END direct.prims: succeeded core.ok (1 ticks)
+- `   36.0s` ACT #2 look_at target=bearing:45; look dpitch=35 dyaw=0 -> OK | did not move; facing 90/0 -> 45/35; target none -> obsidian; 0.0s IGT

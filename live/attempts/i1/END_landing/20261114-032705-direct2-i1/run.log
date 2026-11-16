@@ -1,0 +1,23 @@
+2026-11-14 03:27:08,809 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-14 03:27:19,100 WARNING rsg.live.video: attempt video skipped: only 3.4 GB free (< 5 GB): not recording
+2026-11-14 03:27:33,985 INFO root: Loaded checkpoint sucessfully
+2026-11-14 03:27:34,141 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-14 03:27:34,203 INFO root: Computing image embeddings for the provided image...
+2026-11-14 03:27:36,177 INFO root: Image embeddings computed.
+2026-11-14 03:37:28,751 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.7, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1172, 552, 1188, 560) nearest=(1176, 558)
+2026-11-14 03:37:42,087 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.7, y=61.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(952, 556, 968, 572) nearest=(962, 570)
+2026-11-14 03:38:34,969 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-60.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 508, 224, 536) nearest=(220, 534)
+2026-11-14 03:38:49,321 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=11.209, y=63.34846, z=7.492) facing=Facing(yaw=-60.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(240, 456, 348, 468) nearest=(296, 466)
+2026-11-14 03:38:54,331 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=11.971, y=62.0, z=7.928) facing=Facing(yaw=-60.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 456, 336, 468) nearest=(286, 466)
+2026-11-14 03:38:59,400 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=11.971, y=62.0, z=7.928) facing=Facing(yaw=-60.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 456, 336, 468) nearest=(286, 466)
+2026-11-14 03:39:04,451 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=11.971, y=62.0, z=7.928) facing=Facing(yaw=-60.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 456, 336, 468) nearest=(286, 466)
+2026-11-14 03:39:09,514 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=11.971, y=62.0, z=7.928) facing=Facing(yaw=-60.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(236, 456, 336, 468) nearest=(286, 466)
+2026-11-14 03:39:14,560 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=11.971, y=62.0, z=7.928) facing=Facing(yaw=-60.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(912, 452, 968, 476) nearest=(938, 474)
+2026-11-14 03:39:19,607 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=11.971, y=62.0, z=7.928) facing=Facing(yaw=-60.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(912, 452, 968, 476) nearest=(938, 474)
+2026-11-14 03:39:24,630 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=11.971, y=62.0, z=7.928) facing=Facing(yaw=-60.0, pitch=-44.2) eye=1.62 plane 1.00 -> 1.00 bbox=(660, 432, 708, 440) nearest=(688, 438)
+2026-11-14 03:39:35,281 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-60.0, pitch=15.8) eye=1.62 plane 1.00 -> 1.00 bbox=(1076, 548, 1132, 572) nearest=(1110, 570)
+2026-11-14 03:39:40,286 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=17.588, y=62.0, z=11.171) facing=Facing(yaw=-60.0, pitch=15.8) eye=1.62 plane 1.00 -> 1.00 bbox=(196, 456, 436, 468) nearest=(316, 466)
+2026-11-14 03:39:45,309 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=17.588, y=62.0, z=11.171) facing=Facing(yaw=-60.0, pitch=15.8) eye=1.62 plane 1.00 -> 1.00 bbox=(196, 456, 436, 468) nearest=(316, 466)
+2026-11-14 03:39:58,957 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=17.891, y=62.0, z=11.346) facing=Facing(yaw=-60.0, pitch=15.8) eye=1.62 plane 1.00 -> 1.00 bbox=(508, 464, 680, 596) nearest=(530, 594)
+2026-11-14 03:40:03,958 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=17.898, y=62.0, z=11.35) facing=Facing(yaw=-60.0, pitch=15.8) eye=1.62 plane 1.00 -> 1.00 bbox=(1132, 488, 1184, 552) nearest=(1158, 550)
+2026-11-14 03:40:05,842 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

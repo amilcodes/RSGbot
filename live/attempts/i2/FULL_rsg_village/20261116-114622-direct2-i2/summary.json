@@ -1,0 +1,721 @@
+{
+ "attempt_id": "20261116-114622-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-11-16T11:46:22",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 597,
+    "outcomes": {
+     "ok": 597
+    },
+    "latency_s": 10704.0,
+    "tokens_in": 60801308,
+    "tokens_out": 194963
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-114622-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-114622-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1318589,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1318589,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 3816.35,
+ "igt_budget_s": 21600.0,
+ "rta_s": 31015.18,
+ "pauses": {
+  "count": 17981,
+  "paused_s": 20844.56,
+  "by_reason": {
+   "think_arbiter": 10721.28,
+   "aim_check": 10123.28
+  }
+ },
+ "agent_igt_estimate_s": 3821.05,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 813,
+ "decisions": 812,
+ "skills": {
+  "direct.prims": 751,
+  "commander.reread": 14,
+  "direct.pie_scan": 23,
+  "direct.scan": 23,
+  "direct.block": 1
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 676,
+  "commander.reread:succeeded:core.ok": 14,
+  "direct.pie_scan:succeeded:core.ok": 22,
+  "direct.prims:failed:motor.no_support": 40,
+  "direct.scan:succeeded:core.ok": 23,
+  "direct.block:succeeded:core.ok": 1,
+  "direct.prims:failed:direct.bridge_blocked": 7,
+  "direct.prims:failed:direct.shelter_open": 3,
+  "direct.prims:failed:direct.primitive_error": 3,
+  "direct.prims:failed:motor.no_progress": 7,
+  "direct.prims:failed:motor.opening_found": 7,
+  "direct.prims:failed:motor.target_occluded": 3,
+  "direct.prims:failed:direct.held_unknown": 2,
+  "direct.prims:failed:motor.lava_ahead": 1,
+  "direct.prims:failed:direct.damaged": 2
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 188480,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 2293965.479,
+  "igt_ticks": 1318589,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   40.499361759088956,
+   58.0,
+   -318.42472458522315
+  ],
+  "yaw": 0.05859375,
+  "pitch": 29.99962615966797,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 0,
+  "screen": null,
+  "inventory": {
+   "minecraft:crafting_table": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:netherrack": 960,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:stone_axe": 1,
+   "minecraft:cooked_mutton": 3,
+   "minecraft:cooked_porkchop": 1,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:gold_nugget": 16,
+   "minecraft:coal": 5,
+   "minecraft:dirt": 29,
+   "minecraft:gravel": 5,
+   "minecraft:quartz": 34,
+   "minecraft:oak_boat": 1,
+   "minecraft:birch_log": 2,
+   "minecraft:birch_planks": 2,
+   "minecraft:leather": 2,
+   "minecraft:birch_sapling": 1,
+   "minecraft:furnace": 1,
+   "minecraft:oak_sapling": 1,
+   "minecraft:stick": 2,
+   "minecraft:bucket": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null,
+   "pos": null,
+   "head_pos": null
+  }
+ },
+ "oracle_samples": 30427,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-114622-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 17981,
+  "frozen_s": 20860.15,
+  "oracle_calls": 47
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 73855,
+  "free_wall_s": 182.79,
+  "watchdog_freezes": 0,
+  "steps": 41852,
+  "step_wall_s": 7283.9,
+  "barrier_wall_s": 459.97,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 594,
+  "steps": 812,
+  "verified": 14,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 518,
+   "action_failed": 75
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 3,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 812,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 597,
+    "outcomes": {
+     "ok": 597
+    },
+    "tokens_in": 3720476,
+    "cache_read": 57080832,
+    "cache_write": 0,
+    "tokens_out": 194963,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 15.12,
+    "latency_p90_s": 24.19
+   }
+  },
+  "calls_by_role": {
+   "direct2": 597
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 10718.3,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 594,
+  "prefix_sha": "2c4e56fc33bfcd74",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 274,
+     "trail": 1889
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 66s; 31 blocks walked within 8 blocks of (-19, -399), 5 cells",
+     "center": [
+      -18.8,
+      -398.7
+     ],
+     "radius": 7.6,
+     "cells": 5,
+     "path": 31.5,
+     "t": 3451.8,
+     "dim": "the_nether"
+    }
+   ],
+   "loop_replans": 1,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 187617,
+    "refused": 0,
+    "samples": 1889,
+    "sightings": 201128,
+    "outcomes": 51,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-114622-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "furnace",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 7,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "iron_ore",
+     "iron_ore.cave_walls"
+    ],
+    "done_milestones": [
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "furnace",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 24,
+    "code_steers": 24,
+    "status_changes": 156,
+    "longest_same_reason_streak": 2,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 856,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 87,
+   "refreshed": 87,
+   "yields": 0,
+   "by_source": {
+    "stuck:L5": 18,
+    "stuck:L1": 19,
+    "supervisor.clock": 7,
+    "stuck:L4 supervisor.stall": 21,
+    "alarm": 17,
+    "stuck:L3 supervisor.loop": 3,
+    "stuck:L2 spatial": 1,
+    "safety_screen": 1
+   },
+   "by_severity": {
+    "warn": 49,
+    "info": 33,
+    "high": 5
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=pie_scan directions=0: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 11, targeting False",
+     "igt_s": 3820.3,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4 supervisor.stall",
+     "key": "stuck:L4",
+     "severity": "info",
+     "what": "level 1: no ledger progress for 120 s in overworld_kit",
+     "why": "no ledger progress for this phase's stall window",
+     "options": [
+      "change the approach or the place",
+      "check the NEXT / TREE block"
+     ],
+     "evidence": "",
+     "igt_s": 3797.2,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 594,
+   "opus_reasons": {},
+   "actions": {
+    "look": 76,
+    "reread": 14,
+    "look_at": 197,
+    "use": 36,
+    "sneak": 31,
+    "click_slot": 481,
+    "inventory": 100,
+    "hotbar": 173,
+    "drop": 35,
+    "wait_ticks": 60,
+    "mine_target": 36,
+    "tunnel": 99,
+    "goto_cell": 14,
+    "pie_scan": 23,
+    "stairs": 44,
+    "scan": 23,
+    "mine_at": 1,
+    "retrace": 17,
+    "bridge": 13,
+    "seal": 26,
+    "shelter": 3,
+    "move": 32
+   },
+   "results": {
+    "OK": 736,
+    "FAILED": 75
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 676,
+     "FAILED": 75
+    },
+    "skill": {
+     "OK": 14
+    },
+    "v2": {
+     "OK": 46
+    }
+   },
+   "refusals": {
+    "direct.held_unknown": 2,
+    "direct.damaged": 2
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 78,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 387,
+   "notes": "At(40.3,74,-370.5), covered. Pie at(26.5,74,-370.3) chest86% yaw14\u00b115 versus here chest45% yaw179\u00b115: contradictory, DO NOT triangulate/chase. No spawner/visual structure. Sole repairedwood7 low orange durability, no spare; iron4 green reserved. Table1 carried; logs2/planks2/sticks2,cob0,food4. Preserve hostile eastplug(27,66..67,-392),westwall(25,67,-392). South tunnel4 next; verify.",
+   "last_actions": [
+    "#589 hotbar slot=4; tunnel n=8 -> OK [\"tunnel: 8 blocks south, now at 40.5 74.0 -358.5, standing (19 s)\"] | moved 8.0b (dy +0.0) to 40.5 74.0 -358.5; inventory netherrack +16; 18.6s IGT",
+    "#590 tunnel n=16 -> OK [\"tunnel: 16 blocks south, now at 40.5 74.0 -342.5, standing (40 s)\"] | moved 16.0b (dy +0.0) to 40.5 74.0 -342.5; inventory netherrack +32; 39.5s IGT",
+    "#591 stairs dy=-8 -> OK [\"stairs: -8 blocks (south), now at 40.5 66.0 -334.3, standing (22 s)\"] | moved 8.2b (dy -8.0) to 40.5 66.0 -334.3; inventory netherrack +5; 22.0s IGT",
+    "#592 stairs dy=-8 -> OK [\"stairs: -8 blocks (south), now at 40.5 58.0 -326.3, standing (22 s)\"] | moved 8.0b (dy -8.0) to 40.5 58.0 -326.3; 22.5s IGT",
+    "#593 tunnel n=8 -> OK [\"tunnel: 8 blocks south, now at 40.5 58.0 -318.4, standing (24 s)\"] | moved 7.9b (dy +0.0) to 40.5 58.0 -318.4; 23.6s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 3816.7,
+    "think_wall_s": 10718.3,
+    "think_wall_s_per_decision": 18.04,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 9.3,
+    "think_wall_s_per_igt_min": 168.5
+   }
+  },
+  "direct2": {
+   "turns": 597,
+   "step_turns": 594,
+   "summary_turns": 24,
+   "repair_turns": 3,
+   "seed_turns": 24,
+   "chapters": 25,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 155835,
+   "tokens": {
+    "input": 3720476,
+    "cache_read": 57080832,
+    "cache_write": 0,
+    "output": 194963
+   },
+   "images": 1085,
+   "reflects": {
+    "start": 1,
+    "loop": 10,
+    "periodic review": 22,
+    "stuck": 21,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "tree node iron_ore.cave_walls.s.staircase_to_y50 stuck": 1,
+    "tree node iron_ore.cave_walls.s.step_down stuck": 1,
+    "tree node iron_ore.cave_walls.s.aim stuck": 1,
+    "tree node iron_ore.strip_mine stuck": 1,
+    "tree node iron_ore.strip_mine.s.staircase_to_y50 stuck": 1,
+    "tree node iron_ore.strip_mine.s.step_down stuck": 1,
+    "tree node iron_ore.strip_mine.s.aim stuck": 1,
+    "tree node food stuck": 1,
+    "tree node nether_secured stuck": 1,
+    "damaged": 2
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 23
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 15.12,
+   "latency_p90_s": 24.19,
+   "tokens_per_turn": {
+    "input": 6232,
+    "cache_read": 95613,
+    "cache_write": 0,
+    "output": 327
+   },
+   "chapter_summaries": [
+    "Goal remains beat dragon safely; immediate subgoal is find a CONFIRMED Nether fortress or bastion. No structure, pearls, rods, or gold armor confirmed. TREE/phase still falsely thinks Overworld kit; ignore OW deadline recommendations. We are in Nether crimson forest, full health20 hunger20, armor0, ",
+    "Goal: beat dragon safely. Immediate subgoal remains find a CONFIRMED Nether fortress/bastion; none found, no pearls/rods/gold armor. TREE/phase falsely says overworld_kit/iron; ignore its mining/deadline advice. Health20 hunger20 throughout chapter, no damage. Shield visibly equipped although gate r",
+    "Goal remains beat dragon safely; immediate subgoal find a CONFIRMED Nether fortress/bastion. None found; no gold armor, pearls or rods. TREE still falsely thinks Overworld iron stage; ignore its deadlines/mining guidance. CURRENT before this answer: (-73.3,64,-191.5), east yaw-90 pitch30, inside enc",
+    "Goal beat dragon safely; immediate subgoal find CONFIRMED fortress/bastion. None yet; no pearls, rods or gold armor. TREE remains stale Overworld iron stage; ignore its deadlines/routes. CURRENT before answer(-38.4,64,-191.5), facing EAST-90 pitch17.4, enclosed behind NEW eastern plug cob(-38,64..65",
+    "Goal beat dragon safely. Immediate subgoal find CONFIRMED fortress/bastion; none found, no pearls/rods/gold armor. TREE/phase falsely Overworld iron stage: dismiss its deadlines and mining advice. Health20 hunger20 throughout chapter, no damage. CURRENT(-54.5,67,-247.5), north yaw179.9 pitch32.7, en",
+    "Goal beat dragon safely; immediate subgoal find CONFIRMED Nether fortress/bastion. None found, no pearls/rods/gold armor. TREE falsely remains Overworld iron stage: ignore its deadlines/splits. Full health20 hunger20 all chapter; no damage. CURRENT before this answer(-36.5,72,-270.5), east opening, ",
+    "Goal beat dragon safely; immediate subgoal find CONFIRMED Nether fortress/bastion. None found; no gold armor, pearls or rods. TREE/phase falsely remains Overworld iron stage: ignore its deadlines/mining directions. Health20 food20 all chapter, no damage. CURRENT(-37.5,72,-286.3), enclosed northern t",
+    "Goal beat dragon safely; immediate subgoal find CONFIRMED fortress/bastion. None found, no pearls/rods/gold armor. TREE remains stale Overworld iron phase; ignore its deadlines and route switches. Health20 hunger20 entire chapter, no damage. CURRENT before this answer(-3.6,66.875,-302.5), eastyaw-90",
+    "Goal beat dragon safely; immediate subgoal find CONFIRMED fortress/bastion. None found; no pearls/rods/gold armor. TREE remains stale Overworld kit/iron, ignore its deadlines/routes. Health20 food20 throughout this chapter, no damage. CURRENT BEFORE ANSWER (4.5,55.875,-293.5), facing SOUTH yaw0.9 pi",
+    "Goal beat dragon safely; immediate subgoal find CONFIRMED fortress/bastion. None found, no rods/pearls/gold armor. TREE falsely remains Overworld iron stage: ignore stale routes/deadlines. Health20 hunger20 throughout chapter, no damage. CURRENT BEFORE ANSWER(19.5,56,-298.5), facing EAST-89.8 pitch1",
+    "Goal beat dragon safely; immediate subgoal find CONFIRMED fortress/bastion. None found, no pearls/rods/gold armor. Health20 hunger20 throughout chapter, no damage. CURRENT BEFORE ANSWER(13.5,53.9,-299.5), SOUTH yaw0 pitch45, soul-sand footing. F3 verified FRONT neth(13,54,-299). THIS ANSWER mine_tar",
+    "Goal beat dragon safely. Immediate subgoal locate confirmed loaded Nether chests, then identify structure for pearls/gold or rods. FIRST POSITIVE STRUCTURE EVIDENCE this chapter: pie0 at CURRENT(17.5,71,-337.3) chest43%, RD8~128. No spawner listed. pie8 SAME POSITION confirmed chest43% but explicitl",
+    "Goal beat dragon safely; immediate subgoal locate CONFIRMED loaded Nether chests and identify structure for gold/pearls or rods. No structure visually identified, no pearls/rods/gold armor. FIRST POSITIVE pie evidence remains prior chapter at(17.5,71,-337.3): chest43%, RD8~128. Directional scan expl",
+    "Goal beat dragon safely; immediate subgoal identify a CONFIRMED Nether structure for gold/pearls or rods. None visually identified, no rods/pearls/gold armor. Health20 hunger20 entire chapter, no damage. TREE falsely remains Overworld iron/food: ignore stale directions/deadlines. CURRENT(46.5,59,-41",
+    "Goal beat dragon safely; immediate subgoal identify CONFIRMED Nether structure for gold/pearls or rods. None visually identified, no rods/pearls/gold armor. Health20 hunger20 throughout, no damage. TREE falsely remains Overworld kit/food/iron; ignore stale route switches. CURRENT BEFORE ANSWER(30.7,",
+    "Goal beat dragon safely. Immediate subgoal identify CONFIRMED Nether structure for gold/pearls or rods. None visually identified; no pearls/rods/goldarmor. Health20 hunger20 entire chapter, no damage. TREE remains falsely Overworld iron stage; ignore its stale routes. CURRENT BEFORE ANSWER(22.5,75,-",
+    "Goal beat dragon safely. Immediate subgoal find a CONFIRMED Nether structure for gold/pearls or rods. None visually identified, no pearls/rods/gold armor. Full health20 hunger20 entire chapter, no damage. TREE remains stale Overworld kit/iron/food; ignore its routes/deadlines. CURRENT BEFORE ANSWER(",
+    "Goal beat dragon safely; immediate subgoal find CONFIRMED Nether structure for gold/pearls or rods. No structure visually identified, no rods/pearls/gold armor. Health20 hunger20 entire chapter, no damage. CURRENT BEFORE ANSWER(24.7,65,-485.4), EAST-90 pitch33.3, enclosed supported tunnel. TWO FRESH",
+    "Goal beat dragon safely; immediate subgoal identify CONFIRMED Nether structure for gold/pearls or rods. None visually identified, no pearls/rods/goldarmor. Health20 hunger20 entire chapter, no damage. TREE still falsely Overworld iron/food; ignore stale route directives. CURRENT BEFORE ANSWER(47.4,6",
+    "Goal beat dragon safely; immediate subgoal identify CONFIRMED Nether structure for gold/pearls or rods. Still none visually identified, no pearls/rods/gold armor. Health20 hunger20 throughout chapter, no damage. TREE falsely Overworld food/iron; ignore stale routes. CURRENT(39.5,53,-423.7), NORTH180",
+    "Goal beat dragon safely. Immediate subgoal find a CONFIRMED Nether structure for gold/pearls or rods. None visually identified, no pearls/rods/goldarmor. Full health20 hunger20 entire chapter, no damage. TREE remains stale Overworld iron/food; ignore its routes. CURRENT BEFORE ANSWER(13.5,62,-395.3)",
+    "Goal beat dragon safely; immediate subgoal identify a CONFIRMED Nether structure for pearls/gold or rods. None visually identified; no pearls/rods/goldarmor. Full health20 hunger20 throughout chapter, no damage. TREE remains stale Overworld food/iron, ignore its routes. CURRENT BEFORE ANSWER(-15.6,6",
+    "Goal beat dragon safely; immediate subgoal find a CONFIRMED Nether structure for gold/pearls or rods. None visually identified; no pearls, rods or gold armor. Health20 hunger20 throughout chapter, no damage. TREE still falsely Overworld food/iron; ignore stale mining/food routes. CURRENT BEFORE ANSW",
+    "Goal beat dragon safely. Immediate subgoal find CONFIRMED Nether structure for gold/pearls or rods. None visually identified; no pearls, rods or gold armor. CURRENT BEFORE ANSWER(26.5,66,-387.5), SOUTH yaw-0.3 pitch30, enclosed supported tunnel, southern headneth(26,67,-387),fluidempty,light0. Healt"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "medium",
+   "decisions_per_igt_min": 9.3,
+   "think_wall_s_per_igt_min": 168.5
+  },
+  "arbiter_tiers": {
+   "commander": 812
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261116-114622-direct2-i2/video.mp4",
+  "bytes": 125357703,
+  "fps_out": 4.0,
+  "frames": 9335,
+  "duplicates": 13,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 39,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.5,
+    1.305
+   ],
+   [
+    242.7,
+    1.458
+   ],
+   [
+    407.4,
+    0.999
+   ],
+   [
+    647.5,
+    0.526
+   ],
+   [
+    1102.2,
+    0.436
+   ],
+   [
+    1652.0,
+    0.394
+   ],
+   [
+    2261.3,
+    0.343
+   ],
+   [
+    2960.3,
+    0.322
+   ],
+   [
+    3704.7,
+    0.295
+   ],
+   [
+    5330.9,
+    0.275
+   ],
+   [
+    7951.2,
+    0.259
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

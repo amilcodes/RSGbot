@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. If 5 minutes of game time bring no new item or milestone, change the approach. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Savanna village buildings made of acacia wood and terracotta, with roofs and torches, sit in the distance. In the front view they are on the left of the horizon. In the left view they are on the right, along with paths. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#870 saw: The tunnel reached (-47.6,64,12.5), still inside solid stone with sky light 0. Health is 20 and food is 18; no ore, cave, or liquid appeared. | why: More level tunneling could keep me under the hill. I\u2019ll cut a checked staircase east toward daylight, which may expose more stone faces and restore a surface...\n#871 saw: The staircase reached daylight at (-37.9,72,12.5), rising all 8 blocks despite a final no-progress report. A steep grassy and sandy gully lies between me and... | why: Reflect: the tunnel and climb gained a safe view of the village, but iron is still unresolved. I\u2019ll scan for a gentle descent before crossing the gully. The ...\n#872 saw: The scan shows the village beyond the eastward gully. Its near slope appears grassy, but the drop is not fully mapped. I\u2019m at (-37.9,72,12.5), with full heal... | why: I\u2019ll walk east without jumping so the forward ground check can stop before a steep step. The next frame should show either a safe lower foothold or the exact...\n#873 saw: The ground check stopped immediately at a six-block drop. F3 targets solid grass at (-36,66,12) below the edge. I remain at (-37.9,72,12.5), unharmed. | why: A level cobblestone bridge can cross this gully while keeping solid footing. I\u2019ll build eight blocks east and inspect where it ends before walking on it. The...\n#874 saw: The bridge placed eight cobblestone blocks east and carried me to (-30.7,72,12.5) without damage. I\u2019m crouched at its new edge, facing back west; the far ban... | why: I\u2019ll turn and raise the view while staying crouched to check whether the bridge reaches solid ground. The next frame should show the remaining gap, if any. T...\n\nPINNED NOTES: Surface exit of east tunnel at (-38,72,12); village iron cut near (31,64,2), chest (34,64,1). HP20 food18 day7 tick3961. Deep gully east; scan for safe descent. No new iron or portal.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter 35 sub-goal remains getting iron and a visible, safe lava source for a Nether portal. No iron, portal, or death this chapter; HP and food stayed at 20. Current position before this answer\u2019s actions: feet (-107.3,67.0,-18.5), dry savanna grass, facing west yaw90 pitch15, day7 tick1671. This answer faces south and makes a short checked jump move to route around a shallow water cut; inspect its EFFECTS before turning east. The village chest at (34,64,1) is about 143 blocks away, and the old iron cut is near (31,64,2). Return there to inspect for more ore or another concrete iron source, then find a genuinely visible lava pool. The objective TREE is stale, asking for a wooden pickaxe and flint despite carried stone picks and flint and steel; the stall advisories correctly note no milestone progress.\n\nRoute this chapter: Started at (-152.5,62.2,-40.3) in shallow water near an MAP lava marker (-151,-42). An eight-view scan showed no visible lava, so abandoned the marker. A southwest jump got onto dry grass at (-153.8,64.2,-39.3). Moved south 14.9 blocks to (-154.3,64,-24.5), then east across savanna to (-126.3,67,-23.7), where an oak trunk stopped progress. Went south 3.1 blocks around it and east 22 blocks to (-104.3,66.4,-19.5), then became stuck beside a small shallow water cut and two-block grassy bank. Repeated south/east/southeast jumps did not pass the bank and dropped into water at about (-104.3,66,-19). Pillar n2 with cobblestone failed direct.pillar_missed in water. Cleared tall grass at (-105,67,-19) with attack ticks1, mined upper grass blocks at (-104,67,-19) and (-103,67,-19), but east was still obstructed. West was easier: moved through the shallow channel, cleared tall grass at (-106,67,-19), jumped west to feet Y67.6, then moved forward without jump for 12 ticks, reaching dry grass at (-107.3,67,-18.5). Do not repeat the east-bank digging loop. A south detour from current dry ground should bypass the cut before eastward travel.\n\nEquipment: hotbar slot1 red bed (its placement failed motor.hud_unreadable in an earlier chapter), slot2 bread10, slot3 cobblestone64 currently selected, slot4 cooked mutton4, slot5 stone axe, slot6 stone pickaxe, slot7 flint and steel, slot8 full water bucket, slot9 cobblestone49; shield offhand. Main inventory previously held furnace, crafting table, wood/planks, another pickaxe. Inventory text reader is unreliable; GUI was used earlier and showed no iron. No iron pickaxe, second bucket, armor, or lit portal. Keep the zero-death priority; sleep or shelter before day tick11500. The nearby MAP lava marker (-151,-42) was not visible in any scan despite lava pops, so do not dig toward it. Other old areas to avoid: buried lava marker near (-248,319), sealed hostile cave near (-262,62,159), flooded hill cut near (-178,79,72)."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

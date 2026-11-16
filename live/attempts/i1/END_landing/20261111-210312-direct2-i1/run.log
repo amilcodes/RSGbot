@@ -1,0 +1,23 @@
+2026-11-11 21:03:17,557 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-11 21:04:17,145 INFO root: Loaded checkpoint sucessfully
+2026-11-11 21:04:17,324 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-11 21:04:17,401 INFO root: Computing image embeddings for the provided image...
+2026-11-11 21:04:19,665 INFO root: Image embeddings computed.
+2026-11-11 21:34:14,457 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.524, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1172, 516, 1192, 540) nearest=(1190, 538)
+2026-11-11 21:34:27,124 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.524, y=61.0, z=2.7) facing=Facing(yaw=165.9, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(740, 260, 772, 300) nearest=(744, 298)
+2026-11-11 21:35:28,959 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-11 21:35:29,181 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-11 21:35:29,376 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-11 21:35:29,549 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-11 21:35:34,852 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-11 21:36:42,231 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=15.7) eye=1.62 plane 1.00 -> 1.00 bbox=(776, 216, 980, 348) nearest=(868, 346)
+2026-11-11 21:36:47,301 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-8.475, y=69.82092, z=28.029) facing=Facing(yaw=0.0, pitch=15.7) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 492, 368, 604) nearest=(284, 602)
+2026-11-11 21:36:52,453 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-8.475, y=69.82092, z=28.029) facing=Facing(yaw=0.0, pitch=15.7) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 492, 368, 604) nearest=(284, 602)
+2026-11-11 21:36:57,467 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-8.475, y=69.82092, z=28.029) facing=Facing(yaw=0.0, pitch=15.7) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 492, 368, 604) nearest=(284, 602)
+2026-11-11 21:37:02,573 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-8.475, y=69.82092, z=28.029) facing=Facing(yaw=0.0, pitch=15.7) eye=1.62 plane 1.00 -> 1.00 bbox=(180, 492, 368, 604) nearest=(284, 602)
+2026-11-11 21:37:13,202 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

@@ -1,0 +1,63 @@
+# END_landing attempt 20261116-022509-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   15.9s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   15.9s` **MILESTONE** ow.bucket (overworld_kit)
+- `   15.9s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   15.9s` **MILESTONE** ow.shield (overworld_kit)
+- `   15.9s` **MILESTONE** ow.bed (overworld_kit)
+- `   15.9s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   16.0s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   16.0s` **MILESTONE** end.arrived (end_arrival)
+- `   17.4s` SESSION chapter 1 opened in 0.8s
+- `   25.7s` COMMANDER.DIRECT2 [start] claude-opus-5-5 8.1s in 34.0k out 732, 1 img -> ok: Stairs up to the surface, then end_route to 22 east of the pillar, then goto_cell 1,2 and landing_se | hotbar slot=7 ; look_at target=bearing:0 ; stairs dy=10
+- `   25.7s` DECIDE #1 claude-opus-5-5 8.1s ~$0.076 ch1.1 saw "Just arrived on the obsidian platform at 100.5 49 0.5. It is buried: end stone walls and ceiling all around. Full health and food, dragon bar full." why "The platform is underground, so I have to dig straight up to the surface with stairs, not tunnel. Facing south fits end_route, which goes south to z 12 first..." -> hotbar slot=7; look_at target=bearing:0; stairs dy=10
+- `   25.7s` STEP #1 prims: hotbar slot=7; look_at target=bearing:0; stairs dy=10
+- `   25.7s` DIRECTIVE d-b8c30fe039dc from commander:direct2: accepted (ok)
+- `   25.8s` PICK [commander] direct.prims (ok, 2 ms)
+- `   25.8s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"look_abs","yaw":0.0},{"do":"stairs","dy":10}],"hazard_gate":true,"drop_li... (by arbiter)
+- `  248.6s` ALARM alarm.health_drop -> pause: health 20 -> 14 within 1 s
+- `  248.6s` ALARM alarm.hit_taken -> pause: health 20 -> 14 within 1 s
+- `  248.6s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 14 within 1 s
+- `  249.9s` END direct.prims: failed direct.damaged (1010 ticks)
+- `  249.9s` ACT #1 hotbar slot=7; look_at target=bearing:0; stairs dy=10 -> FAILED (direct.damaged) ["stairs dy=10 -> direct.damaged (stairs stopped: hit (lava or fire could not be ruled out: backed out 12 ticks the way you came) (health 20.0 -> 14.0)); done before: hotbar slot=7, look_abs yaw=0"] | moved 19.9b (dy +9.4) to 101.1 58.4 20.4; facing 90/0 -> 0/30; health 20 -> 15; 51.1s IGT
+- `  261.1s` COMMANDER.DIRECT2 [action_failed{hotbar slot=7; look_at target=bearing:0; stairs dy=10 -> FAILED (direct.damaged)}] claude-opus-5-5 11.2s in 38.0k out 965, 2 img -> ok: Get out of the cloud, eat, then end_route west along z 12 to the fountain. | sneak on=false ; move keys=forward,sprint ticks=30 ; breath_check 
+- `  261.2s` DECIDE #2 claude-opus-5-5 11.2s ~$0.058 ch1.2 saw "I came out on the surface at 101,58,20 and I'm standing in a purple breath cloud (magenta specks all over the ground). Health is 15. The dragon shot from beh..." why "The cloud does about 3 hearts a second, so I have to get out now. The dragon is behind me on the right, so I'll sprint south, away from it, over the flat gro..." -> sneak on=False; move keys=forward,sprint ticks=30; breath_check
+- `  261.2s` STEP #2 prims: sneak on=False; move keys=forward,sprint ticks=30; breath_check
+- `  261.2s` DIRECTIVE d-da9d3d64bbcd from commander:direct2: accepted (ok)
+- `  261.2s` **MILESTONE** exit.throw_1 (exit_locate)
+- `  261.2s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 14 within 1 s; health 20 -> 14 within 1 s
+- `  261.3s` PICK [commander] direct.prims (ok, 82 ms)
+- `  261.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","sprint"],"ticks":30},{"do":"breath_check"}],"ha... (by arbiter)
+- `  276.2s` END direct.prims: succeeded core.ok (51 ticks)
+- `  276.2s` ACT #2 sneak on=False; move keys=forward,sprint ticks=30; breath_check -> OK ["breath_check: no breath around; clear: north, east, south, west (north 0.0%; east 0.0%; south 0.0%; west 0.0%; below 0.0% of each view purple); health 15 -> 11 during the call (already being hurt when it was decided: not stopped)"] | moved 8.0b (dy -1.2) to 101.9 58.0 27.9; health 15 -> 11; 2.9s IGT
+- `  283.0s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-opus-5-5 6.7s in 41.9k out 616, 2 img -> ok: Heal to 18+, then end_route to the fountain, goto_cell 1,2, landing_setup. | wait_ticks ticks=100 ; breath_check 
+- `  283.0s` DECIDE #3 claude-opus-5-5 6.7s ~$0.051 ch1.3 saw "I'm out of the cloud at 101.9,58,27.9 and breath_check shows clear on every side. Health 11, food 20. Endermen nearby are calm." why "Food is full, so I can't eat. Saturation regenerates health fast, so I'll wait briefly on clear ground (the wait ends early if I'm hit), then breath_check ag..." -> wait_ticks ticks=100; breath_check
+- `  283.0s` STEP #3 prims: wait_ticks ticks=100; breath_check
+- `  283.0s` DIRECTIVE d-25eda45abe64 from commander:direct2: accepted (ok)
+- `  283.1s` PICK [commander] direct.prims (ok, 42 ms)
+- `  283.1s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":100},{"do":"breath_check"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,... (by arbiter)
+- `  296.4s` END direct.prims: succeeded core.ok (96 ticks)
+- `  296.4s` ACT #3 wait_ticks ticks=100; breath_check -> OK ["wait_perch: no perch in 100 ticks after 100 ticks; heard Dragon flaps (right), Dragon roars (right) [flap ages by poll: -,-,-,-,-,-,-,-,-,0.80]; breath_check: no breath around; clear: north, east, south, west (north 0.0%; east 0.0%; south 0.0%; west 0.0%; below 0.0% of each view purple)"] | did not move; health 11 -> 13; 4.8s IGT
+- `  301.2s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 4.7s in 45.4k out 442, 1 img -> ok: Eat, end_route to 22 east of the pillar, then goto_cell 1,2 and landing_setup. | hotbar slot=9 ; use ticks=35 ; end_route 
+- `  301.2s` DECIDE #4 claude-opus-5-5 4.7s ~$0.045 ch1.4 saw "Health 13, food 19, no purple around me. I'm at 101.9,58,28. The dragon is flying around off to the right." why "Food is 19, so I can eat now, which keeps healing going. Then end_route goes along z 12 toward the fountain and stops if I'm hit or shot at. The next frame s..." -> hotbar slot=9; use ticks=35; end_route
+- `  301.3s` STEP #4 prims: hotbar slot=9; use ticks=35; end_route
+- `  301.3s` DIRECTIVE d-c6502923fb03 from commander:direct2: accepted (ok)
+- `  301.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  301.3s` RUN direct.prims {"actions":[{"do":"hotbar","slot":9},{"do":"use","ticks":35},{"do":"end_route"}],"hazard_gate":true,"drop_limit":3,"c... (by arbiter)
+- `  312.4s` **MILESTONE** exit.throw_2 (exit_locate)
+- `  314.4s` ALARM alarm.health_drop -> pause: health 17 -> 11 within 1 s
+- `  314.4s` ALARM alarm.hit_taken -> pause: health 17 -> 11 within 1 s
+- `  320.6s` ALARM alarm.low_health -> pause: health 6 < 10
+- `  320.6s` ADVISE [high] alarm: alarm.low_health: health 6 < 10
+- `  341.3s` END direct.prims: cancelled core.aborted (121 ticks)
+- `  341.3s` ACT #4 hotbar slot=9; use ticks=35; end_route -> YIELDED (guard core.dead) ["abort condition core.dead {}"] | moved 8.6b (dy +0.0) to 102.4 58.0 19.4; facing 0/30 -> -173/30; inventory cooked_beef -1; health 13 -> 2; 6.0s IGT
+- `  341.4s` **DEATH** dragon in minecraft:the_end (recoverable True)
+- `  350.6s` COMMANDER.DIRECT2 [yielded{hotbar slot=9; use ticks=35; end_route ended after 6s: you DIED (the death screen); whatever the last frames show, respawn and rethink}] claude-opus-5-5 9.2s in 49.6k out 749, 2 img -> ok: Escape the cloud if alive; otherwise respawn and plan the next End attempt. | look_at target=bearing:0 ; move keys=forward,sprint ticks=25
+- `  350.6s` DECIDE #5 claude-opus-5-5 9.2s ~$0.057 ch1.5 saw "The death message says the dragon's magic killed me. The frame still shows 2 health and thick purple breath all around me at 102,58,19. end_route led me nort..." why "If I'm somehow still alive, the only chance is to sprint south out of the cloud at once, to the ground near z 28 that was clear before. If I'm dead, the next..." -> look_at target=bearing:0; move keys=forward,sprint ticks=25
+- `  350.6s` STEP #5 prims: look_at target=bearing:0; move keys=forward,sprint ticks=25
+- `  350.6s` DIRECTIVE d-eba2f25284ff from commander:direct2: accepted (ok)

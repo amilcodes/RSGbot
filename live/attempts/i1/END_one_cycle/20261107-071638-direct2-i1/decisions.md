@@ -1,0 +1,33 @@
+# END_one_cycle attempt 20261107-071638-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one cycle (beds at its first perch); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.2s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   14.2s` **MILESTONE** ow.bucket (overworld_kit)
+- `   14.2s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   14.2s` **MILESTONE** ow.shield (overworld_kit)
+- `   14.2s` **MILESTONE** ow.bed (overworld_kit)
+- `   14.2s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   14.2s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   14.2s` **MILESTONE** end.arrived (end_arrival)
+- `   15.3s` SESSION chapter 1 opened in 0.7s
+- `   22.2s` COMMANDER.DIRECT2 [start] claude-opus-5-5 6.7s in 32.8k out 716, 1 img -> ok: Stairs up heading south to the surface. Then go south-west to z 12-15, west along that line to the f | look_at target=bearing:0 ; stairs dy=10
+- `   22.2s` DECIDE #1 claude-opus-5-5 6.7s ~$0.075 ch1.1 saw "Arrived on the obsidian platform at 100.5,49,0.5, which is buried in end stone (end stone in every direction). Health 20, food 20. The dragon bar is showing...." why "The platform is underground, so I have to get to the surface without tunnelling. A staircase going south takes me up and also off the z 0 line behind the tow..." -> look_at target=bearing:0; stairs dy=10
+- `   22.2s` STEP #1 prims: look_at target=bearing:0; stairs dy=10
+- `   22.2s` DIRECTIVE d-99255540f16c from commander:direct2: accepted (ok)
+- `   22.2s` PICK [commander] direct.prims (ok, 2 ms)
+- `   22.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":0.0},{"do":"stairs","dy":10}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"s... (by arbiter)
+- `   33.5s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:0; stairs dy=10: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   33.5s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=look_at target=bearing:0; stairs dy=10: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   39.5s` END direct.prims: failed motor.no_support (60 ticks)
+- `   39.5s` MAP blocked noted near (100, 3) from motor.no_support
+- `   39.5s` ACT #1 look_at target=bearing:0; stairs dy=10 -> FAILED (motor.no_support) ["stairs dy=10 -> motor.no_support (stairs south: stopped at +0 of +10 blocks, now at 100.5 49.0 2.6 (2 s): no step and no floor at BlockPos(x=100, y=49, z=3)); done before: look_abs yaw=0"] | moved 2.1b (dy +0.0) to 100.5 49.0 2.6; facing 90/0 -> 0/61; target end_stone -> none; 2.7s IGT
+- `   49.0s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:0; stairs dy=10 -> FAILED (motor.no_support)}] claude-opus-5-5 9.5s in 36.2k out 827, 2 img -> ok: Dig stairs up to the west to reach the surface, then head south-west to z 12-15. | goto_cell x=98 z=2 ; look_at target=bearing:90 ; stairs dy=10
+- `   49.0s` DECIDE #2 claude-opus-5-5 9.5s ~$0.050 ch1.2 saw "Stopped at the south edge of the platform (z 2.6). South of it is a dark drop with no floor at z 3, so the staircase found no step there. The end stone wall ..." why "South is open air, not solid, so I can't dig steps that way. West has an end stone wall at about x 96. I'll walk to the platform's west edge on row z 2 and d..." -> goto_cell x=98 z=2; look_at target=bearing:90; stairs dy=10
+- `   49.0s` STEP #2 prims: goto_cell x=98 z=2; look_at target=bearing:90; stairs dy=10
+- `   49.0s` DIRECTIVE d-48216927358d from commander:direct2: accepted (ok)
+- `   49.1s` PICK [commander] direct.prims (ok, 52 ms)
+- `   49.1s` RUN direct.prims {"actions":[{"do":"goto_cell","x":98,"z":2},{"do":"look_abs","yaw":90.0},{"do":"stairs","dy":10}],"hazard_gate":true,... (by arbiter)

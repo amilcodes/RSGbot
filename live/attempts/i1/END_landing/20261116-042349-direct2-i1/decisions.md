@@ -1,0 +1,66 @@
+# END_landing attempt 20261116-042349-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   16.2s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   16.2s` **MILESTONE** ow.bucket (overworld_kit)
+- `   16.2s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   16.2s` **MILESTONE** ow.shield (overworld_kit)
+- `   16.2s` **MILESTONE** ow.bed (overworld_kit)
+- `   16.2s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   16.2s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   19.6s` SESSION chapter 1 opened in 2.5s
+- `   27.3s` COMMANDER.DIRECT2 [start] claude-opus-5-5 7.3s in 33.8k out 545, 1 img -> ok: Read F3, scan, then end_route to the fountain on the surface, goto_cell 1,2, landing_setup, then wai | reread fields=f3 ; scan views=4 pitch=10
+- `   27.3s` DECIDE #1 claude-opus-5-5 7.3s ~$0.072 ch1.1 saw "Just arrived in the End on the obsidian platform; end stone wall to the right, island terrain ahead. F3 not read yet; full health and food; dragon bar full." why "I can't plan the route without a position, so I'll re-read F3 first. Then a scan, which costs no game time, shows whether the platform is buried or out in th..." -> reread fields=f3 | scan views=4 pitch=10
+- `   27.3s` STEP #1 skill: reread fields=f3
+- `   27.3s` DIRECTIVE d-bf761a8a6645 from commander:direct2: accepted (ok)
+- `   27.3s` PICK [commander] commander.reread (ok, 2 ms)
+- `   27.3s` RUN commander.reread {"fields":["f3"]} (by arbiter)
+- `   27.9s` END commander.reread: succeeded core.ok (0 ticks)
+- `   27.9s` ACT #1 reread fields=f3 -> OK | did not move; 0.0s IGT
+- `   27.9s` STEP #1 v2: scan views=4 pitch=10
+- `   27.9s` DIRECTIVE d-b06064f63695 from commander:direct2: accepted (ok)
+- `   27.9s` PICK [commander] direct.scan (ok, 1 ms)
+- `   27.9s` RUN direct.scan {"views":4,"pitch":10.0} (by arbiter)
+- `   30.0s` END direct.scan: succeeded core.ok (4 ticks)
+- `   30.0s` ACT #1 scan views=4 pitch=10 -> OK | did not move; 0.2s IGT
+- `   35.9s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 5.8s in 38.3k out 543, 2 img -> ok: end_route, then goto_cell 1,2, landing_setup, wait crouched. | hotbar slot=3 ; end_route 
+- `   35.9s` DECIDE #2 claude-opus-5-5 5.8s ~$0.053 ch1.2 saw "I'm on the platform at 100.5, 49, 0.5, out in the open (sky light 0 is normal in the End). There is an end stone wall to the north, island ground to the west..." why "The platform is on the surface, not buried, so end_route can do the whole way: south to z 12, then west to about x 22. It stops if I'm shot at. If it works, ..." -> hotbar slot=3; end_route
+- `   35.9s` STEP #2 prims: hotbar slot=3; end_route
+- `   35.9s` DIRECTIVE d-f4dffd03199a from commander:direct2: accepted (ok)
+- `   35.9s` PICK [commander] direct.prims (ok, 0 ms)
+- `   35.9s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"end_route"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `   49.9s` **MILESTONE** end.arrived (end_arrival)
+- `   67.0s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   67.0s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   81.3s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   96.0s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.9s IGT
+- `  110.0s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  122.4s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  135.2s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 1.0s IGT
+- `  150.4s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  163.0s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.9s IGT
+- `  175.5s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `  191.3s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.9s IGT
+- `  275.3s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 61s in end_arrival
+- `  375.5s` ALARM alarm.health_drop -> pause: health 20 -> 14 within 1 s
+- `  375.5s` ALARM alarm.hit_taken -> pause: health 20 -> 14 within 1 s
+- `  375.5s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 14 within 1 s
+- `  377.5s` **MILESTONE** exit.throw_1 (exit_locate)
+- `  377.7s` END direct.prims: failed direct.damaged (1665 ticks)
+- `  377.7s` ACT #2 hotbar slot=3; end_route -> FAILED (direct.damaged) ["end_route -> direct.damaged (stairs stopped: hit (lava or fire could not be ruled out: backed out 12 ticks the way you came) (health 20.0 -> 14.0)); done before: hotbar slot=3; DROP AHEAD: ground you can step onto runs about 1 block ... toward yaw 90; facing back (yaw -90), crouch on, standing at the edge; DROP AHEAD: ground you can step onto runs about 0 blocks ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 0 of 32 ticks; look at
+- `  386.9s` COMMANDER.DIRECT2 [action_failed{hotbar slot=3; end_route -> FAILED (direct.damaged)}] claude-opus-5-5 9.1s in 42.6k out 795, 2 img -> ok: Get out of the cloud, check for purple, eat to heal, then end_route again once it's clear. | sneak on=false ; retrace n=7 ; breath_check 
+- `  386.9s` DECIDE #3 claude-opus-5-5 9.1s ~$0.058 ch1.3 saw "I'm at 73, 60.2, 11.6 with health 15. A purple breath cloud lies right ahead of me to the west, on the ground below and in front. The dragon roared and there..." why "The cloud is ahead and may reach my feet, so I need to get out at once. Retrace walks back along the path I just came, which is known safe ground, east and a..." -> sneak on=False; retrace n=7; breath_check
+- `  386.9s` STEP #3 prims: sneak on=False; retrace n=7; breath_check
+- `  386.9s` DIRECTIVE d-e5bb34d60cb8 from commander:direct2: accepted (ok)
+- `  387.0s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 14 within 1 s; health 20 -> 14 within 1 s
+- `  387.0s` PICK [commander] direct.prims (ok, 63 ms)
+- `  387.0s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"retrace","n":7},{"do":"breath_check"}],"hazard_gate":true,"drop_limit":3... (by arbiter)
+- `  400.7s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  400.7s` ADVISE [high] alarm: alarm.low_health: health 5 < 10
+- `  408.7s` END direct.prims: cancelled core.preempted (54 ticks)
+- `  408.7s` STEP sneak on=False; retrace n=7; breath_check: core.preempted while hurt (health 10 -> 5); not re-issued
+- `  408.7s` ACT #3 sneak on=False; retrace n=7; breath_check -> YIELDED (damaged (health 10 -> 5); not re-issued) ["body lease revoked"] | moved 0.9b (dy -1.1) to 74.1 58.0 10.8; facing 90/30 -> 55/15; health 10 -> 5; 2.6s IGT

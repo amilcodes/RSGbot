@@ -1,0 +1,79 @@
+# Objective tree (IGT 30:26, decision 442)
+
+active: run > overworld_kit > iron_ore > iron_ore.strip_mine > iron_ore.strip_mine.s.aim
+
+- **run** (AND) Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spa: active
+  - **overworld_kit** (AND) Overworld and kit: active
+    - **logs** (LEAF) 3+ logs: done; implied by crafting_table @20:02; 9 ok / 3 failed (no_support x2, primitive_error x1)
+      - note: "In the Nether now; the logs node is stale (portal already lit). The real task is finding a fortress/bastion."
+    - **crafting_table** (LEAF) crafting table placed or held: done; implied by wooden_pickaxe @20:02
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: done; implied by cobblestone_3 @20:02
+    - **cobblestone_3** (OR) first 3 cobblestone: done; implied by stone_pickaxe @20:02; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: done; milestone cobblestone_3 done
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: done; ledger ow.stone_pickaxe @20:02 #231
+    - **cobblestone_16** (AND) cobblestone for furnace, axe and spare: done; implied by furnace @23:10; 2 ok / 0 failed
+      - **cobblestone_16.g.gather_oak_log** (AND) gather 2 oak_log (chop oak_log, ~2 sources): done; inv: the plan no longer needs it; 24 ok / 4 failed (hud_unreadable x3, out_of_reach x1); split code:hand_staircase
+        - note: "Village house log pillars are the nearest wood; the bed placement fails with hud_unreadable"
+        - **cobblestone_16.g.gather_oak_log.s.step_down** (LEAF) Hand staircase, 1 block down per step: mine_target ahead at : done; F3 position @22:13; 21 ok / 1 failed (target_mismatch x1)
+        - **cobblestone_16.g.gather_oak_log.s.keep_going** (LEAF) Keep the same staircase bearing until the milestone's depth : done; milestone cobblestone_16 done
+      - **cobblestone_16.g.craft_oak_planks** (LEAF) craft 8 oak_planks x2 from 2 oak_log [2x2 grid]: done; inv: the plan no longer needs it; 2 ok / 0 failed
+      - **cobblestone_16.g.craft_stick** (LEAF) craft 4 stick x1 from 2 oak_planks [2x2 grid]: done; inv: the plan no longer needs it; 4 ok / 0 failed
+      - **cobblestone_16.g.craft_wooden_pickaxe** (LEAF) craft 1 wooden_pickaxe x1 from 3 oak_planks, 2 stick [crafti: done; inv: the plan no longer needs it; 7 ok / 1 failed (target_occluded x1)
+      - **cobblestone_16.g.gather_cobblestone** (LEAF) gather 14 cobblestone (mine stone with wooden_pickaxe, ~14 s: done; inv: the plan no longer needs it
+    - **stone_axe** (LEAF) stone axe: done; inv stone_axe 1>=1 @22:13 #329
+    - **iron_ore** (OR) 8 iron (ore or ingots): active; reopened: death; route strip_mine by model (No caves visible; staircase down to Y40-50 toward known ore); late
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: pending; model chose strip_mine; 55 ok / 1 failed (target_occluded x1)
+      - **iron_ore.strip_mine** (AND) staircase to Y 40-50 and strip-mine: active; 49 ok / 2 failed (target_mismatch x1, out_of_reach x1); split model:aim_and_mine
+        - **iron_ore.strip_mine.s.aim** (LEAF) look_at the block in the frame, then move until the F3 targe: active; 28 ok / 1 failed (primitive_error x1)
+        - **iron_ore.strip_mine.s.mine** (LEAF) mine_target with expect= set to the item, then aim at the ne: pending
+    - **furnace** (LEAF) furnace placed: done; landmark furnace (-310 68 -239) @23:10 #354
+    - **iron_ingots** (LEAF) 8 iron ingots: pending; reopened: death
+    - **bucket** (LEAF) bucket: done; ledger ow.bucket @20:02 #231
+    - **flint** (LEAF) flint: done; implied by flint_and_steel @20:02
+    - **flint_and_steel** (LEAF) flint and steel: done; ledger ow.flint_and_steel @20:02 #231
+    - **iron_pickaxe** (LEAF) iron pickaxe: done; ledger ow.iron_pickaxe @20:02 #231
+    - **shield** (LEAF) shield: pending
+    - **boat** (LEAF) boat: pending
+    - **food** (LEAF) food for an hour: pending; unblocked: situation changed; 262 ok / 26 failed (target_occluded x6, damaged x5, no_support x3, break_timeout x2, target_mismatch x2, no_progress x1, bridge_blocked x1, primitive_error x1, death:mob x1, timeout x1, death:lava x1, face_not_hit x1, hud_unreadable x1); late
+      - note: "Died in the Nether at 1 HP with no food (skeleton). Respawning at the bed; get village bread/hay first."
+      - note: "Stuck underground with nothing: a north passage water current blocks walking; stone can't be hand-mined. Finding a way"
+      - note: "Deliberate death to reset the spawn to the village; get bread/hay and animals there after the respawn."
+    - **bed** (LEAF) bed: done; landmark bed (-283 11 -100) @6:48 #98
+    - **cobblestone_64** (LEAF) 64 cobblestone: done; ledger ow.cobblestone_64 @20:02 #231
+  - **portal** (AND) Portal: pending
+    - **water_bucket** (LEAF) water bucket: done; implied by portal_frame @20:02
+    - **lava_found** (OR) lava pool found: done; landmark lava (-88 31 67) @6:30 #91; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: done; milestone lava_found done
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: done; implied by portal_lit @20:02
+    - **portal_lit** (LEAF) portal lit: done; landmark nether_portal (-19 33 2) @20:02 #231
+    - **respawn_set** (LEAF) respawn set at the portal: done; implied by enter_nether @20:02
+    - **enter_nether** (LEAF) in the Nether: done; dim the_nether @0:05 #1
+  - **nether_search** (AND) Nether search: pending
+    - **nether_secured** (LEAF) arrival secured: pending; unblocked: situation changed; 53 ok / 4 failed (target_occluded x3, no_progress x1)
+      - note: "Not workable now: kit lost; rebuilding in Overworld (surface, village food, tools) first."
+    - **gold_boots** (LEAF) gold boots on: pending
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: pending
+    - **pearls_12** (OR) 12 ender pearls: pending; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: pending
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: pending
+    - **blaze_rods_7** (LEAF) 7 blaze rods: pending
+  - **exit_locate** (AND) Exit and location: pending
+    - **eyes_12** (LEAF) 12+ eyes of ender: pending
+    - **back_overworld** (LEAF) back in the Overworld: pending
+    - **stronghold_estimate** (LEAF) stronghold located: pending
+  - **stronghold** (AND) Stronghold: pending
+    - **portal_room** (LEAF) portal room found: pending
+    - **in_the_end** (LEAF) in the End: pending
+  - **end_arrival** (AND) End arrival: pending
+    - **on_island** (LEAF) on the island inside the pillars: pending
+  - **dragon** (AND) Dragon: pending
+    - **dragon_killed** (LEAF) dragon killed: pending
+
+stats: ops_accepted 12, ops_rejected 1, stuck 13, code_steers 6, status_changes 188, longest_same_reason_streak 3, deaths 2, deadline_switches 0

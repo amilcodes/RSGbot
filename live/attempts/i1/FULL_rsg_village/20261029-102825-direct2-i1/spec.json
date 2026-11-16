@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), behind (F3 yaw -180), left (F3 yaw -90): Village houses with wooden roofs and cobblestone walls appear in all four views; paths and torch lamp posts are also visible. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld 51..52 66..68 173\n\nRESTORED SAVE: you died after this point and the world was put back to a save from just before it. What you lived through in the lost timeline: the BOAT TRAP WORKED here: you trapped an enderman near this bridge, killed it and it DROPPED A PEARL, which landed with the boat item on the nylium ledge at about (708,80..81,82), across a pit from the end of your bridge at (710,82,82). Going for it, you toggled the crouch on and in the same step walked back toward the pit edge; the crouch did not hold, you fell 27 blocks and died. So: do the trap again the same way; before stepping near an edge, crouch in one step and move in the NEXT step (look first); reach the drops by walking round on solid ground or with a block placed by hand, not by backing toward a drop.\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: 210 65 238 > 229 63 253 > 207 66 242 > 171 65 209 > 188 64 228 > 200 66 249 > 224 62 243 > 200 67 240 > 236 65 229 > 218 65 213 > 197 66 200 > 173 64 195 > 147 64 200 > 122 64 207 > 98 65 214 > 72 67 217 > 46 67 223 > 45 65 199 > 7 65 168 > -14 65 184 > -36 64 198 > -59 64 210 > -76 64 193 > -74 69 168 > -70 71 142 > -56 70 122 > -33 68 131 > -9 65 142 > 14 64 153 > 24 66 176 > 25 65 200 > 48 69 209 > 74 67 209 > 99 64 210 > 124 64 207 > 150 64 207 > 168 64 223 > 192 65 230 > 156 64 216 > 108 64 202 > 85 65 192 > 60 67 187 > 52 66 174 | 192 65 222 > 192 65 222\nNether: 9 52 28 > -18 53 42 > -18 53 74 > -10 53 105 > -10 53 138 > 12 53 164 | 12 53 151 > 37 53 150 > 61 53 150 > 86 53 150 > 60 53 150 > 84 53 150 > 108 53 150 > 132 51 150 > 157 51 150 > 183 50 150 > 208 52 150 > 213 49 175 > 239 43 212 > 264 43 214 > 288 43 214 > 311 37 208 > 343 49 188 > 385 61 178 > 404 61 194 > 388 63 175 > 370 81 176 > 402 104 168 > 422 103 151 > 446 102 150 > 470 102 144 > 488 102 162 > 512 102 162 > 536 102 156 > 568 100 148 > 601 101 148 > 626 101 148 > 646 88 153 > 670 88 146 > 694 88 146 > 715 88 134 > 716 87 110 > 713 82 93\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#175 saw: The canopy just north is a warped wart block at 716,83,96, so its top is at y84, a 3-block drop from my y87 bridge. The 'lava' alarm is the shroomlight on th... | why: A 3-block drop does no damage. I'm dismissing the alarm: it's a shroomlight block at canopy level, and the targeted fluid there is empty. I'll stand up and s...\n#176 saw: The forward move refused the 3-block step-down. The canopy top (y84) is directly north at z96, and wart blocks extend further north (cells d2-f3). Alarm = sh... | why: Back moves aren't drop-checked. I'll face south and back up about 1.7 blocks north onto the canopy at z~96, a 3-block drop with no damage. The canopy runs at...\n#177 saw: I'm landing on the wart canopy at 716,84,96.7 (the block below is wart at y83). The orange block is a shroomlight, not lava. HP 20. | why: Once on the canopy, an 8-way scan at pitch 20 (below head height for distant endermen) maps where the endermen and the ledges are, at no game time. Next turn...\n#178 saw: I'm on the canopy at 716,84,96. The scan shows endermen to the NW/W: one about 13 blocks off near 706,81,87 (bearing ~135, about 3 below me), another further... | why: Head toward the near enderman at bearing 135 with the boat held, pitch 30 (below head height). The forward move stops at drops >3. Next frame: closer, or a D...\n#179 saw: I'm at 715.1,83,95.3 on the canopy edge. A calm enderman stands about 10 blocks NW on a netherrack ledge at ~y78 (cell e2). Another enderman's legs show at t... | why: Review: I'm getting closer but each step meets a drop. I need the height of the ground just below the edge to decide on a back-drop (\u22644 is safe). Looking dow...\n#180 saw: The canopy goes one more block NW (714,82,94), then drops away to netherrack ground. Near the enderman the ground was 706,77,87 (top y78), ~5 below the canop... | why: I'll creep crouched to the very edge (I can't fall), then look steeply down past it to read the floor's Y. If it's y77-79 (a drop of \u22645, about 2 HP at most),...\n#181 saw: I'm crouched on the canopy edge at 713.7,83,93.8. Directly NW-below is another wart block at 713,81,93 (a 2-block step down), part of the same tree, and beyo... | why: Step down the tree in small drops. I'll face SE and do a short standing back move NW onto 713,81,93 (land at y82, a 1-block drop, no damage). Next frame: fee...\n#182 saw: I'm dropping onto the wart block 713,81,93 (feet ~82.5). The orange block in view is a shroomlight, so the alarm is false. The netherrack floor is below to t... | why: Let the landing finish, then face NW at pitch ~50 to read the floor height beyond the tree, so I can drop down safely toward the enderman.\n\nPINNED NOTES: Nether portal 9 52 28; OW portal 52 66 173. Hotbar: 1 sticks 6, 2 water bucket, 3 stone axe, 4 planks 13, 5 wooden pickaxe (last; ~24 used), 6 bread 7, 7 NETHERRACK 64, 8 bed (NEVER in the Nether), 9 BOAT. Main: crafting table. Keep free slots for pearls. Boat trap WORKS. pie_scan chest flat 46-50% from 652 to 716; mobs N. No spawner. Tunnels at y88: 660-706 along z146, N along x704 to z134, E along z134 to 716, N along x716 to z110: it opens on a warped valley N (floor ~y82) with endermen. NEVER provoke an enderman; pitch 10+.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Sub-goal: ender pearls via the boat trap in a warped forest valley I just reached, and find the chest structure (bastion/fortress) whose mob crowd lies north. Later: blaze rods (fortress), and blackstone for stone pickaxes.\n\nState at IGT 9:33: at 716.5,87,110.6, standing at the north mouth of my own tunnel. It opens onto an open warped forest valley N (wart blocks, teal trees, floor ~y82, the targeted wart block at 716,82,98). An ENDERMAN is visible NW (far). Alarms: magma 3.6b at bearing 54 (SW), and 'lava' at 716,112 just behind me (likely fungus glow; check). HP 20, food 20. Night (irrelevant in the Nether).\n\nHotbar: 1 sticks 6, 2 water bucket, 3 stone axe, 4 warped planks 13, 5 wooden pickaxe (the last one, ~24 of 59 uses spent), 6 bread 7, 7 netherrack 64, 8 bed (NEVER use it in the Nether), 9 oak boat. Offhand: shield. Main: crafting table, netherrack ~600, dirt 18, wheat 30, quartz 14, sand 5, gravel 3, iron 2, mossy 2, furnace, chest, flint and steel, door, stairs, roots; a few free slots.\n\nThis chapter:\n- Tunnelled east at y88 along z146 from 660 to 706, where it broke out over a deep netherrack cavern east (no floor at 707,88,146).\n- The wooden pickaxe broke at 696. I moved the crafting table to hotbar 4 (slot 1 items are unreadable for use), placed it on the tunnel floor (facing back west, pitch 65, use), opened it with sneak off, and crafted. Crafting table screen ids: grid 1-9, main 10-36, hotbar 37-45. I made 5 stems -> 20 planks, 4 planks -> 8 sticks, and 2 wooden pickaxes (3 planks top row + sticks in 5 and 8). Then I broke the table with mine_target and walked over it to pick it up.\n- pie_scan (no spawner anywhere): chest 46% at 684,88,146; 50% at 705,88,146; 48% at 716,88,134. Mob frames: at 716,134 N/NE/NW ~7 vs S/E/W ~2.5-2.8, so the crowd is NORTH. That's why I tunnelled N along x704 (z146->134), E along z134 (704->716), then N along x716 (z134->110), where the valley opened.\n- A second pickaxe broke at ~716,134; one is left.\n\nNext:\n1. Look at the scan thumbnails: check behind (S) for real lava, and locate endermen and open floor.\n2. Boat trap: keep pitch 30+ and never put the crosshair on an enderman's head. Walk down to the valley floor (a drop of ~5: use a checked path or stairs; forward moves stop at drops >3, a back move can do drops \u22644). Approach a CALM enderman holding the boat (hotbar 9) to within ~3 blocks, look_at the floor ~1 block from its feet on my side, use ticks=1, wait_ticks 40-60 if it hasn't boarded yet. Then hotbar 3 (axe; verify the held item), aim at its body above the boat (F3 entity = enderman), hit n=4 gap=25 until it dies. Walk onto the death spot for the pearl. Break the boat (aim, attack ticks=12) and walk over it. Target 12+ pearls.\n3. Then pie_scan from the tunnel mouth or other cover; the bastion/fortress is probably N. Bastion = blackstone (3 + 2 sticks = a stone pickaxe) and gold; I have no gold armour, so don't mine gold near piglins.\n4. When the last pickaxe breaks: place the table (from hotbar 4 or another readable slot), open it with sneak off, craft 3 planks + 2 sticks. Planks 13 and sticks 6 = 3 more pickaxes (or 2 plus sticks).\n\nAvoid:\n- Provoking endermen (the lost timeline died to one).\n- Lava W/SW of 654,146 and 641-646,151-166.\n- The stairs skill (it keeps failing on holes).\n- Tunnelling from a cell with a step-down (no_support): hand-dig first.\n- Using items in hotbar slot 1 (unreadable).\n- A full inventory.\n- pie_scan on exposed ledges or with ghasts around.\n- The deep cavern east of x707 at z146."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

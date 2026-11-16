@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins (they keep piglins neutral, but mining gold ore or opening a chest where a piglin sees it angers them anyway, boots or not). Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap a CALM one, never provoke it (a provoked one teleports next to you and hits 4-6 a blow): keep the view low so the crosshair never crosses its head, walk up and place the boat on the ground one block from its feet so it boards (seated it cannot teleport), then hit it from ~2.5 blocks; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Front shows a wooden village house with a peaked roof on the left horizon. Left shows another clear roofed village house on the right horizon. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld -145..-144 12..14 183; Nether -18 35..37 21..22\n\nRESTORED SAVE: you died after this point and the world was put back to a save from just before it. What you lived through in the lost timeline: here you crafted a table (warped planks) and a stone pickaxe, went up to a y93 tunnel west of (-288,93,-92) whose ends all met lava light or open crevices (x -300 and beyond, z -97 and beyond), then dug stairs down west under that tunnel from (-288,93,-92.5) to (-294.4,86,-92.5), where an opening (air below -296,85,-93) stopped them and the pickaxe broke. You chose retrace n=30: it climbed the stairs, then followed the older tunnel points west, whose floor the stairs had dug away; each jump landed a step lower, down the stairs and off their foot into the opening: 59 blocks into the lava sea, dead, the kit lost. A retrace now stops when a step drops below the trail. The rock at x -285..-300, z -90..-100, y 85-95 is ringed by openings over the lava sea: do not go that way. Craft TWO or three pickaxes at once (each stone one lasts ~60 tunnel blocks) and carry spare cobblestone and sticks.\n\nPLAN FROM YOUR OPERATOR (the user): PEARLS FIRST. You have 2 rods and 1 pearl; the fortress has cost you lives on the way there, every time past the bastion at (-218,76,-62). Yesterday you stood in a WARPED FOREST at about (-285,48,-163), full of endermen and ~60 blocks from the fortress spawner. Go there first, routed WEST of the bastion: tunnel west inside the rock at y55 to x about -285, then north to z about -160 (that keeps ~65 blocks from the bastion). Get pearls there with the boat trap on CALM endermen (view low, boat one block from its feet, hit from ~2.5 blocks); pick up each pearl at once. Then rods at the fortress, which is right beside the forest.\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: -144 12 184 > -140 59 168 > -139 73 214 | -140 83 192 > -139 55 164 > -142 72 211 > -167 51 252 > -226 43 273 > -180 51 252 > -150 72 212 > -126 78 206 | -149 75 207 > -140 57 166 > -169 35 182 > -142 11 182 > -139 60 169 > -142 73 182 | 226 67 -60 > 220 70 -40 | -143 12 184 > -139 48 157 > -139 74 197 > -140 45 154 > -144 13 184 | 232 66 -68 > 232 67 -62 | 220 67 -60 > 264 69 -35 | 226 66 -70 > 216 74 -36 > 238 74 -7 > 280 67 20 | 218 66 -74 > 200 67 -42 > 231 73 -24 > 266 67 -14 > 279 68 20 > 243 41 54 > 208 29 54 > 172 29 54 > 150 13 92 | 228 67 -58 > 260 71 -24 | 218 67 -64 > 218 66 -83 | 222 67 -56 > 198 68 -15\nNether: -18 35 22 > -153 58 38 > -297 66 38 > -371 89 -2 > -449 77 -62 > -411 53 -136 > -307 52 -108 > -165 62 -100 > -94 36 38 > -222 66 38 > -337 64 49 | -308 62 38 > -226 76 -15 > -226 76 -124 > -184 68 -212 > -291 62 -206 > -338 52 -122 | -339 52 -130 > -248 65 -200 > -225 76 -96 > -236 61 13 > -140 58 38 > -33 31 25 | -18 35 23 > -98 50 24 > -177 66 36 > -228 56 -23 > -265 55 -24 > -243 55 -24 | -232 76 -24 > -290 76 -39 > -284 91 -81 > -278 75 -46 > -241 75 -24 > -226 75 -67 > -235 75 -114 > -242 69 -162 > -232 74 -127 > -232 74 -91 > -226 75 -54 > -223 75 -24 > -249 75 -24 > -273 75 -24 > -290 75 -42 > -274 65 -57 > -280 85 -70\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#29 saw: The tunnel north opened at (-274.5,65,-76.6): no floor ahead at z -78, a deep drop with an orange glow below (lava?), and lava mapped 3 blocks NE. Hoglins ar... | why: An opening onto a drop with lava means look first and then seal, not step. The scan costs no game time and shows the void's layout so I can plan a way around...\n#30 saw: The opening is sealed. The scan shows a huge open cavern north and NW, with a lava-sea glow far below and weeping vines: no way across at y65. East and SE ar... | why: The void north is too wide to bridge (12-block cap, and ghasts). My old path ran west of here: (-307,52,-108) and (-338,52,-122), then on to (-291,62,-206). ...\n#31 saw: The tunnel west opened at (-279.4,65,-75.5) onto the same huge cavern: no floor at x -281, with the lava sea glowing far below to the west and north. I'm sta... | why: This is an opening onto a deep drop over lava, so seal it at once. The cavern wraps around west and north of this spur at y65. My old path passed (-284,91,-8...\n#32 saw: The west opening is plugged; I'm at (-278.5,65,-75.5) in the tunnel. A faint orange glow shows low right. The cavern blocks north and west at y65. | why: My old path crossed (-284,91,-81), so there is ground about y91 over this area. I'll dig a staircase up through solid rock facing south (away from the cavern...\n#33 saw: The stairs climbed 4 to (-278.5,69,-70.6), then stopped: no floor at (-279,69,-70), a small hole in the next step. Lava is mapped 10 blocks south at (-279,-6... | why: Before choosing, look down at the gap ahead to see whether a netherrack block can fill the missing step. The F3 target will tell me which block my face is on...\n#34 saw: At pitch 75 the crosshair is on the block I stand on, (-279,68,-71). At pitch 55 it had reached (-279,68,-69), so the cells at z -70 (y68 and y69) look empty... | why: Fill the hole with netherrack. At pitch 55 the crosshair hits the near (north) face of (-279,68,-69), and a use places a block at (-279,68,-70). Next I'll pl...\n#35 saw: Netherrack is placed at (-279,68,-70), and the crosshair is on it. The step cell (-279,69,-70) is still empty. | why: One more block on top of the one I just placed makes the stair step at (-279,69,-70). Then I'll retry the stairs up (south) with the pickaxe. The next frame ...\n#36 saw: The stairs went up 16 to (-278.5,85,-54.3), all solid netherrack. Fire crackles and lava pops come from behind-left (east/NE). Health 19, food 10. | why: At y85 I tunnel north to pass above the cavern. Going straight north here would run over my own staircase (open cells below) and stop for no floor, so I'll f...\n\nPINNED NOTES: PLAN: pearls first, in the warped forest at about (-285,48,-163); the fortress spawner is ~60 blocks from it. Route west of the bastion (-218,76,-62). At y65 the spur around (-275..-280,65,-76) is cut off by a huge cavern over the lava sea to the N and W (both openings sealed). The old path went through (-284,91,-81): try a higher level (y~90) north. Lava pocket at (-280,65,-62) plugged; lava near (-273,?,-79). Crafting table at (-285,76,-25). 1 stone pickaxe (h9). 6 warped planks h8. Never mine under my feet; never stand up at a crouched edge. Portal: Nether -18 35 21, Overworld -145 12 183. Food NONE (hunger 11).\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (Nether, restored save). Sub-goal: the operator's plan is PEARLS FIRST in the warped forest at about (-285,48,-163), then blaze rods at the fortress next to it. Kit: 2 blaze rods, 1 ender pearl, an oak boat, a stone axe, a stone sword, golden boots (worn, armour 1), a water bucket, flint and steel, 2 iron ingots, 1 gold ingot, 57 gold nuggets, ~777 netherrack, ~164 cobblestone, 6 warped planks (h8), 3 coal, 2 torches. The offhand item is unreadable (it looks like a shield). NO FOOD (hunger 11, health 19).\nWhat happened: started at the y75 junction (-226,75,-24). Walked the old y76 tunnel west along z -24 to x -285. Found a crafting table there at (-285,76,-25) and crafted a new stone pickaxe from warped stems. The inventory is FULL, so shift-click crafting failed; I swapped the pickaxe into the crimson fungus's slot. Walked the old north corridor at x -290 from z -24 to z -45 (broke a second table at -290,75,-30 that blocked it). Tunnelling north from z -45 broke out at z -50 onto a cliff over an open crimson valley (floor y65). Dug stairs dy=-10 east to (-279.3,65,-49.5), then tunnelled north. Hit lava at about (-280,65,-62); the tunnel action plugged it. Backed to z -54.5, tunnelled east 5 to x -274.5, then north 16 to (-274.5,65,-70.3), all safe. Hoglins are heard east of the tunnel (outside the rock).\nNext: keep tunnel n=16 north along x -274.5, y65, to z \u2248 -160 (watch pickaxe wear: the old one has ~130 uses spent; a new one is in the main inventory, and 6 warped planks can make sticks; a table needs 4 planks). Near z -150 look for the warped forest (teal nylium) at y\u224848 to the west, around x -285. Go down by stairs only. Then boat-trap CALM endermen: view low, boat one block from its feet, hit from 2.5 blocks, grab the pearl. Then rods at the fortress, approached from under it.\nAvoid: the bastion at (-218,76,-62) and the hoglins in the open crimson valley; jumping or stepping off edges; mining under my own feet; standing up at a crouched edge; digging toward lava sounds. Portal: Nether (-18,35,21), Overworld (-145,12,183)."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

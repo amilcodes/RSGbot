@@ -1,0 +1,11 @@
+2026-11-13 07:15:26,428 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-13 07:15:37,248 WARNING rsg.live.video: attempt video skipped: only 4.8 GB free (< 5 GB): not recording
+2026-11-13 07:16:00,647 INFO root: Loaded checkpoint sucessfully
+2026-11-13 07:16:00,773 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-13 07:16:00,826 INFO root: Computing image embeddings for the provided image...
+2026-11-13 07:16:02,616 INFO root: Image embeddings computed.
+2026-11-13 07:21:47,479 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.654, y=61.0, z=2.7) facing=Facing(yaw=166.0, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1060, 432, 1080, 444) nearest=(1076, 442)
+2026-11-13 07:23:27,213 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.654, y=61.0, z=2.7) facing=Facing(yaw=166.0, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1140, 516, 1164, 528) nearest=(1160, 526)
+2026-11-13 07:23:58,848 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.654, y=61.0, z=2.7) facing=Facing(yaw=166.0, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1140, 516, 1164, 528) nearest=(1160, 526)
+2026-11-13 07:24:14,750 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.654, y=61.0, z=2.7) facing=Facing(yaw=166.0, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1140, 516, 1164, 528) nearest=(1158, 526)
+2026-11-13 07:24:23,625 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

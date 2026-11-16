@@ -1,0 +1,465 @@
+{
+ "attempt_id": "20261024-101128-direct2-i1",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-24T10:11:28",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 7,
+    "outcomes": {
+     "ok": 7
+    },
+    "latency_s": 95.0,
+    "tokens_in": 330112,
+    "tokens_out": 1421
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-101128-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-101128-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 974,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 976,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 19.05,
+ "igt_budget_s": 21600.0,
+ "rta_s": 200.42,
+ "pauses": {
+  "count": 169,
+  "paused_s": 122.44,
+  "by_reason": {
+   "think_arbiter": 95.39,
+   "aim_check": 27.05
+  }
+ },
+ "agent_igt_estimate_s": 24.35,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 8,
+ "decisions": 8,
+ "skills": {
+  "direct.scan": 2,
+  "direct.prims": 5
+ },
+ "skill_results": {
+  "direct.scan:succeeded:core.ok": 2,
+  "direct.prims:succeeded:core.ok": 4
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 992,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 270256.749,
+  "igt_ticks": 976,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   244.27511327327844,
+   65.0,
+   -12.44225823643604
+  ],
+  "yaw": -89.99993896484375,
+  "pitch": 17.85000228881836,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 190,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-101128-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 169,
+  "frozen_s": 122.65,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 378,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 217,
+  "step_wall_s": 41.88,
+  "barrier_wall_s": 4.03,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 7,
+  "steps": 7,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 6
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 7,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 7,
+    "outcomes": {
+     "ok": 7
+    },
+    "tokens_in": 60416,
+    "cache_read": 269696,
+    "cache_write": 0,
+    "tokens_out": 1421,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 14.32,
+    "latency_p90_s": 14.56
+   }
+  },
+  "calls_by_role": {
+   "direct2": 7
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 95.3,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 7,
+  "prefix_sha": "2007152cdfa7595b",
+  "mode": "commander",
+  "landmarks": 1,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 15,
+     "trail": 25
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 991,
+    "refused": 0,
+    "samples": 25,
+    "sightings": 0,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-101128-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "logs"
+    ],
+    "done_milestones": [],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 3,
+    "longest_same_reason_streak": 0,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 8,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 0,
+   "refreshed": 0,
+   "yields": 0,
+   "by_source": {},
+   "by_severity": {},
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": []
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 7,
+   "opus_reasons": {},
+   "actions": {
+    "scan": 2,
+    "look_at": 3,
+    "move": 4,
+    "sneak": 2,
+    "look": 2
+   },
+   "results": {
+    "OK": 6
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 4
+    },
+    "skill": {},
+    "v2": {
+     "OK": 2
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 1,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 153,
+   "notes": "Spawn (200.5,70,-0.5). Village reported east, yaw -90. Village first: collect 2-3 beds, 10+ bread and hay, inspect chests. Never hit villagers or golems.",
+   "last_actions": [
+    "#2 look_at target=bearing:-90; move keys=forward,sprint,jump ticks=60 -> OK [\"a one-block step ahead: jumped onto it; DROP AHEAD: ground you can step onto runs about 0 blocks ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 12 of 60 ticks; look at it before moving on\"] | moved 8.9b (dy -2.0) to 209.4 68.0 -0.5; facing 0/18 -> -90/18; target grass_block -> tall_grass; 4.4s IGT",
+    "#3 sneak on=True; look dpitch=40 dyaw=0 -> OK | did not move; facing -90/18 -> -90/58; target tall_grass -> grass_block; 0.0s IGT",
+    "#4 sneak on=False; move keys=forward ticks=8; look dpitch=-40 dyaw=0 -> OK [\"DROP AHEAD: ground you can step onto runs about 0 blocks ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 0 of 8 ticks; look at it before moving on\"] | did not move; facing -90/58 -> -90/18; target grass_block -> tall_grass; 0.5s IGT",
+    "#5 look_at target=bearing:-115; move keys=forward,sprint,jump ticks=60 -> OK | moved 28.4b (dy -1.8) to 235.3 66.2 -12.0; facing -90/18 -> -115/18; target tall_grass -> grass; 10.4s IGT",
+    "#6 scan views=8 pitch=5 -> OK | did not move; 0.2s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 19.6,
+    "think_wall_s": 95.3,
+    "think_wall_s_per_decision": 13.62,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 21.5,
+    "think_wall_s_per_igt_min": 292.6
+   }
+  },
+  "direct2": {
+   "turns": 7,
+   "step_turns": 7,
+   "summary_turns": 0,
+   "repair_turns": 0,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 59944,
+   "tokens": {
+    "input": 60416,
+    "cache_read": 269696,
+    "cache_write": 0,
+    "output": 1421
+   },
+   "images": 15,
+   "reflects": {
+    "start": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 2
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 14.32,
+   "latency_p90_s": 14.56,
+   "tokens_per_turn": {
+    "input": 8631,
+    "cache_read": 38528,
+    "cache_write": 0,
+    "output": 203
+   },
+   "chapter_summaries": [],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 21.5,
+   "think_wall_s_per_igt_min": 292.6
+  },
+  "arbiter_tiers": {
+   "commander": 7
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-101128-direct2-i1/video.mp4",
+  "bytes": 5251397,
+  "fps_out": 4.0,
+  "frames": 277,
+  "duplicates": 11,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 2,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    61.0,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

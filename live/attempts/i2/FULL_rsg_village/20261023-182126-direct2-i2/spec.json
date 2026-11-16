@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), left (F3 yaw -90): Spruce/taiga village houses: spruce-wood and cobblestone buildings with pitched roofs across the water in front, a lamp post with a torch, and a campfire. More houses are visible in the right view, and houses plus a campfire show through the trees in the left view. The 'behind' view also has a dirt  YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#516 saw: At 130.3 60.0 in the staircase, facing west at pitch -58. The target is stone at 128 63. Health 14, food 11. Zombie and skeleton sounds came from earlier; no... | why: This is the usual climb cycle: level the view, mine the head block ahead, look up and mine the block above it. I'll move on the next answer. The eat advisory...\n#517 saw: I'm at 130.3 60.0, facing west, and the corridor ahead is cleared. The target is stone at 127 62, 3 blocks away. Health is 14 and food 11. | why: Reflect: the climb is still making progress (y52 to y60 over the last few steps). The stall advisory counts only inventory milestones, and getting out of her...\n#518 saw: I'm at 128.3 61.0, facing west at pitch 10. The target is stone at 126 62, the head block 2 ahead (the block at 127 62 was mined). Health 14, food 11. | why: Continue the cycle: mine the head block, look up and mine the block above it, then step forward. I'm dismissing the eat advisory because I have no food. If t...\n#519 saw: I'm at 128.3 61.0 and did not move: the forward jump was blocked after 3 ticks. The target at pitch 10 is stone at 125 62, so 126 and 127 at y62 are open. Th... | why: The jump probably hit the ceiling (around 128 63/64 or 127 64). I'll look steeply up-ahead and mine whatever the crosshair names, then level the view and mov...\n#520 saw: The -70 look flipped my yaw to east (-90). The forward move then faced back down the stair, and the DROP check stopped it. Nothing moved: I'm still at 128.3 ... | why: Re-face west with look_at bearing:90, set the pitch to 10, then move forward. The next frame should show x about 127, y62. Lesson: keep each look within \u00b160 ...\n#521 saw: I'm at 128.2 62.0 facing west, and the climb is still progressing (y62, the top is 72). The target is stone at 125 63, 3 blocks ahead, so 127 and 126 are open. | why: Reflect: the climb is progressing slowly but steadily, about 1 y per answer. The stuck counter tracks inventory milestones, and water and food require gettin...\n\nPINNED NOTES: Iron pickaxe BROKE at IGT 889. Hotbar: 1 stone pickaxe, 2 EMPTY bucket, 3 EMPTY bucket, 4 flint and steel, 5 cobble 64, 6 carpet, 7 stone axe, 8 EMPTY (potato eaten IGT 973, no food left), 9 purple bed. Shield offhand. Main: wooden pickaxe, 2 iron ingots, sticks 4, crafting table, cobble. NO WATER. Obsidian can't be mined now, so cast water-first. LAVA CAVE: x163-172 y13-15 z-38..-31. Staircase on z -36 rising west: top 119 72. Climb cycle: mine head block (pitch 10), look -35, mine, forward 15 x2. Village/spawn -125 73 222. Pond -37 63 61.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: a nether portal. I have lava (the cave below) but NO WATER: both buckets (hotbar 2, 3) are EMPTY (the water was lost earlier pouring into flowing lava). The IRON PICKAXE BROKE at IGT 889, so obsidian can't be mined: use the WATER-FIRST CAST (route guide section 10) with one water bucket + one lava bucket, or craft an iron pickaxe (2 iron ingots in main, need 3; iron ore at 172 14 -37 / 173 14 -36 / near 154 37 -34; smelting needs a furnace: 8 cobble + fuel). STATE (IGT 976s, day time 19520 = night; dawn ~23000): health 14, food 11. NO FOOD ITEMS (the baked potato was eaten at IGT 973). Food is a priority by day. Hotbar: 1 stone_pickaxe (held), 2 bucket, 3 bucket, 4 flint_and_steel, 5 cobblestone 64, 6 white carpet (junk), 7 stone_axe, 8 EMPTY, 9 purple_bed. Offhand shield. Main: crafting table, 2 iron ingots, cobble 64+, wooden pickaxe, 4 sticks, dirt, granite, diorite, junk. THIS CHAPTER: climbed my old staircase (block row z -36, rising west) from 152 38 to 131.3 60.0 -35.5. THE WORKING CLIMB CYCLE (2 answers per ~2-3 blocks of height): (A) at pitch 10 facing west: mine_target (the head block ahead), look dpitch=-35, mine_target (the block above), optionally move forward 15; (B) look back to pitch ~10 (look dpitch=35/36), move keys=forward ticks=15 twice (auto-jumps the 1-high steps, ~2 blocks), then mine_target. If mine_target reports target_occluded, the break usually happened anyway: just continue with (A) at a level view. Zombie/skeleton/footstep sounds around but no mob ever seen. NEXT: 1) Continue the cycle up to the top at 119 72 -36 (about 12 more blocks of height). 2) At the top it's night: stay in the tunnel mouth, seal with cobble and wait_ticks until ~23500, or go carefully. 3) WATER: the nearest known is the pond at -37 63 61 (gravel there too); river at -123 62 205. Scan from high ground for closer water. Fill BOTH buckets (scoop SOURCE water: F3 'water', no level/falling). 4) FOOD by day: animals in the mountains (around -45 68 65; SE of 35 80 -27); a village at spawn -125 73 222 (bread, hay bales). Craft a furnace (8 cobble) to cook. 5) Come back down this staircase to the lava cave (x163-172 y13-15 z-38..-31) and do the water-first cast next to a lava SOURCE (scoop lava with an empty bucket: F3 'minecraft:lava' source), or use surface lava found near water (better if seen). 6) After the portal: place the bed beside it and click it. PLACES: spawn/village -125 73 222 (furnace -145 73 234); river water -123 62 205; pond/gravel -37 63 61; plateau 36 80 -27; shallow cave pit 101 75 -40; staircase 119 72 -36 down to 169 19 -36; lava cave 163-173 13-15 -48..-31. AVOID: the stairs and reread skills (always fail); look dpitch beyond \u00b190 (invalid); pillar under a ceiling; pouring the only water into unknown/flowing lava; standing next to or below lava. The tree's wooden_pickaxe/open_table/cobblestone_3 nodes are stale: ignore them."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

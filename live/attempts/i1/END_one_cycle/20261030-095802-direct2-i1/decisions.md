@@ -1,0 +1,157 @@
+# END_one_cycle attempt 20261030-095802-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one cycle (beds at its first perch); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.3s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   14.3s` **MILESTONE** ow.bucket (overworld_kit)
+- `   14.3s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   14.3s` **MILESTONE** ow.shield (overworld_kit)
+- `   14.3s` **MILESTONE** ow.bed (overworld_kit)
+- `   14.3s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   14.3s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   14.3s` **MILESTONE** end.arrived (end_arrival)
+- `   16.0s` SESSION chapter 1 opened in 1.2s
+- `   23.6s` COMMANDER.DIRECT2 [start] claude-opus-5-5 7.4s in 29.9k out 625, 1 img -> ok: Tunnel west repeatedly until x<15, then stairs up, goto_cell 4,3, bed_setup. | tunnel n=16
+- `   23.6s` DECIDE #1 claude-opus-5-5 7.4s ~$0.058 ch1.1 saw "On the obsidian platform at 100.5,49,0.5 facing west; end stone wall ahead (targeted 95,50,0). Platform is enclosed in end stone. Full health/food. Enderman ..." why "Plan says: platform inside end stone, tunnel west at platform level toward x 0, underground safe from endermen and fireballs. Tunnel uses the iron pickaxe (o..." -> tunnel n=16
+- `   23.6s` STEP #1 prims: tunnel n=16
+- `   23.6s` DIRECTIVE d-05d5ee892f6d from commander:direct2: accepted (ok)
+- `   23.6s` PICK [commander] direct.prims (ok, 34 ms)
+- `   23.6s` RUN direct.prims {"actions":[{"do":"tunnel","n":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `   34.5s` **MILESTONE** exit.throw_1 (exit_locate)
+- `   50.8s` **MILESTONE** exit.throw_2 (exit_locate)
+- `   56.9s` END direct.prims: failed motor.no_support (107 ticks)
+- `   56.9s` MAP blocked noted near (98, 0) from motor.no_support
+- `   56.9s` ACT #1 tunnel n=16 -> FAILED (motor.no_support) ["tunnel n=16 -> motor.no_support (tunnel west: stopped after ~2 of 16 blocks, now at 98.4 49.0 0.5: no floor under BlockPos(x=97, y=49, z=0) (a hole deeper than one block, or no block to fill it: look down at it))"] | moved 2.1b (dy +0.0) to 98.4 49.0 0.5; facing 90/0 -> 109/71; 5.6s IGT
+- `   64.1s` COMMANDER.DIRECT2 [action_failed{tunnel n=16 -> FAILED (motor.no_support)}] claude-opus-5-5 7.1s in 33.5k out 608, 2 img -> ok: Bridge to wall, turn west, tunnel n=16 repeatedly. | hotbar slot=3 ; bridge n=3
+- `   64.1s` DECIDE #2 claude-opus-5-5 7.1s ~$0.047 ch1.2 saw "At platform's west edge 98.4,49,0.5. No floor under x97 y48; end stone wall rises a few blocks west. Holding cobblestone." why "Bridge over the hole west at platform level with cobblestone to reach the end stone wall, then resume tunnel west. Next frame: feet around x 96-95, facing ea..." -> hotbar slot=3; bridge n=3
+- `   64.1s` STEP #2 prims: hotbar slot=3; bridge n=3
+- `   64.1s` DIRECTIVE d-dc6358982d51 from commander:direct2: accepted (ok)
+- `   64.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `   64.1s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"bridge","n":3}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_... (by arbiter)
+- `   74.6s` END direct.prims: failed direct.bridge_blocked (94 ticks)
+- `   74.6s` ACT #2 hotbar slot=3; bridge n=3 -> FAILED (direct.bridge_blocked) ["bridge n=3 -> direct.bridge_blocked (bridge 3/3: backing up stopped 0.3 block short of the edge (2 placed): a block at your feet or head height over the next cell (94,49..50,0, bearing 90) stops you. Turn that way and mine it (or tunnel), then bridge again); done before: hotbar slot=3"] | moved 3.0b (dy +0.0) to 95.4 49.0 0.5; facing 109/71 -> -90/80; inventory cobblestone -2; 4.7s IGT
+- `   79.3s` COMMANDER.DIRECT2 [action_failed{hotbar slot=3; bridge n=3 -> FAILED (direct.bridge_blocked)}] claude-opus-5-5 4.6s in 37.3k out 391, 2 img -> ok: Tunnel west to x<15, then stairs up. | sneak on=false ; look_at target=bearing:90 ; tunnel n=16
+- `   79.3s` DECIDE #3 claude-opus-5-5 4.6s ~$0.045 ch1.3 saw "At 95.4,49,0.5 standing on end stone, facing east; end stone wall west of me at x94. Crouched." why "Wall ahead west: tunnel through it. Sneak off for tunnel speed. Next frame: x down ~16." -> sneak on=False; look_at target=bearing:90; tunnel n=16
+- `   79.3s` STEP #3 prims: sneak on=False; look_at target=bearing:90; tunnel n=16
+- `   79.3s` DIRECTIVE d-977cd2a3813c from commander:direct2: accepted (ok)
+- `   79.3s` PICK [commander] direct.prims (ok, 0 ms)
+- `   79.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"look_abs","yaw":90.0},{"do":"tunnel","n":16}],"hazard_gate":true,"drop_l... (by arbiter)
+- `  232.8s` END direct.prims: succeeded core.ok (1084 ticks)
+- `  232.8s` ACT #3 sneak on=False; look_at target=bearing:90; tunnel n=16 -> OK ["tunnel: 16 blocks west, now at 79.6 49.0 0.5, standing (54 s)"] | moved 15.7b (dy +0.0) to 79.6 49.0 0.5; facing -90/80 -> 90/30; 54.2s IGT
+- `  236.7s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 3.7s in 40.9k out 296, 2 img -> ok: Tunnel west until x<15, then stairs up. | tunnel n=16
+- `  236.7s` DECIDE #4 claude-opus-5-5 3.7s ~$0.042 ch1.4 saw "Tunnel went 16 W to 79.6,49,0.5; full health. End stone ahead." why "Continue tunnel west; slow (~3.4 s/block) but safe. Next frame x ~64." -> tunnel n=16
+- `  236.7s` STEP #4 prims: tunnel n=16
+- `  236.7s` DIRECTIVE d-af7fba0f83ee from commander:direct2: accepted (ok)
+- `  236.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  236.8s` RUN direct.prims {"actions":[{"do":"tunnel","n":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  247.4s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 61s in end_arrival
+- `  385.1s` END direct.prims: succeeded core.ok (1083 ticks)
+- `  385.1s` ACT #4 tunnel n=16 -> OK ["tunnel: 16 blocks west, now at 63.5 49.0 0.5, standing (54 s)"] | moved 16.2b (dy +0.0) to 63.5 49.0 0.5; 54.0s IGT
+- `  390.5s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-opus-5-5 5.4s in 44.3k out 425, 2 img -> ok: Tunnel west to x<15, stairs up, goto_cell 4 3, bed_setup. | tunnel n=16
+- `  390.5s` DECIDE #5 claude-opus-5-5 5.4s ~$0.044 ch1.5 saw "At 63.5,49,0.5 in the tunnel, full health; dragon sounds behind-left, nothing near." why "Stall advisory dismissed: x is falling steadily as planned. Keep tunnelling west; next frame x ~47." -> tunnel n=16
+- `  390.5s` STEP #5 prims: tunnel n=16
+- `  390.5s` DIRECTIVE d-433a45ef0507 from commander:direct2: accepted (ok)
+- `  390.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  390.5s` RUN direct.prims {"actions":[{"do":"tunnel","n":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  421.8s` STUCK [L5 NO_MILESTONE] no milestone / exit-gate progress for 120s IGT
+- `  421.8s` ADVISE [warn] stuck:L5: NO_MILESTONE: no milestone / exit-gate progress for 120s IGT
+- `  534.9s` END direct.prims: succeeded core.ok (1083 ticks)
+- `  534.9s` ACT #5 tunnel n=16 -> OK ["tunnel: 16 blocks west, now at 47.6 49.0 0.5, standing (54 s)"] | moved 15.8b (dy +0.0) to 47.6 49.0 0.5; 54.1s IGT
+- `  539.6s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-opus-5-5 4.6s in 47.9k out 384, 2 img -> ok: Tunnel west to x<15, stairs up, goto_cell 4 3, bed_setup. | tunnel n=16
+- `  539.6s` DECIDE #6 claude-opus-5-5 4.6s ~$0.046 ch1.6 saw "At 47.6,49,0.5 underground, full health. Tunnel steady at ~16 blocks/54s." why "Stuck warning dismissed: distance to pillar 100->48, steady progress per plan. Two more tunnels then stairs up. Next: x ~31." -> tunnel n=16
+- `  539.6s` STEP #6 prims: tunnel n=16
+- `  539.6s` DIRECTIVE d-5df06b262935 from commander:direct2: accepted (ok)
+- `  539.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  539.6s` RUN direct.prims {"actions":[{"do":"tunnel","n":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  553.3s` END direct.prims: failed motor.unbreakable (97 ticks)
+- `  553.3s` MAP blocked noted near (48, 0) from motor.unbreakable
+- `  553.3s` ACT #6 tunnel n=16 -> FAILED (motor.unbreakable) ["tunnel n=16 -> motor.unbreakable (tunnel west: stopped after ~0 of 16 blocks, now at 47.6 49.0 0.5: minecraft:obsidian at BlockPos(x=44, y=50, z=0))"] | did not move; facing 90/30 -> 90/2; target end_stone -> obsidian; 4.8s IGT
+- `  562.8s` COMMANDER.DIRECT2 [action_failed{tunnel n=16 -> FAILED (motor.unbreakable)}] claude-opus-5-5 9.5s in 51.5k out 857, 1 img -> ok: South 7, then west tunnel to x~4, then north/up to the fountain. | look dpitch=50 ; look_at target=bearing:0 ; tunnel n=7
+- `  562.8s` DECIDE #7 claude-opus-5-5 9.5s ~$0.056 ch1.7 saw "Tunnel blocked by obsidian at 44,50,0: an obsidian tower base. A dark figure (likely an enderman) stands in the tunnel ahead near the crosshair; crosshair le..." why "Look down at once to avoid its eyes. Detour around the tower: tunnel south ~7 blocks, then west past it. Next frame: looking down, z ~7." -> look dpitch=50 dyaw=0; look_at target=bearing:0; tunnel n=7
+- `  562.8s` STEP #7 prims: look dpitch=50 dyaw=0; look_at target=bearing:0; tunnel n=7
+- `  562.8s` DIRECTIVE d-8d660b5e3d7c from commander:direct2: accepted (ok)
+- `  562.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  562.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":50.0},{"do":"look_abs","yaw":0.0},{"do":"tunnel","n":7}],"hazard_gate":t... (by arbiter)
+- `  632.4s` END direct.prims: succeeded core.ok (502 ticks)
+- `  632.4s` ACT #7 look dpitch=50 dyaw=0; look_at target=bearing:0; tunnel n=7 -> OK ["tunnel: 7 blocks south, now at 47.5 49.0 7.4, standing (25 s)"] | moved 6.9b (dy +0.0) to 47.5 49.0 7.4; facing 90/2 -> 0/30; target obsidian -> end_stone; 25.1s IGT
+- `  636.6s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-opus-5-5 4.1s in 55.8k out 317, 2 img -> ok: West along z7 to x~5, then up and goto_cell 4 3. | look_at target=bearing:90 ; tunnel n=16
+- `  636.6s` DECIDE #8 claude-opus-5-5 4.1s ~$0.051 ch1.8 saw "At 47.5,49,7.4 after detour south. Full health." why "Now tunnel west along z7 past the tower (base x~38-46). Next: x ~31." -> look_at target=bearing:90; tunnel n=16
+- `  636.6s` STEP #8 prims: look_at target=bearing:90; tunnel n=16
+- `  636.6s` DIRECTIVE d-1c47d428f9b4 from commander:direct2: accepted (ok)
+- `  636.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  636.6s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"tunnel","n":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"s... (by arbiter)
+- `  716.0s` **MILESTONE** end.inside_ring (end_arrival)
+- `  716.0s` **PHASE** end_arrival -> dragon: exit gate met: On the island, inside the pillar ring
+- `  716.0s` END direct.prims: cancelled core.aborted (572 ticks)
+- `  716.0s` ACT #8 look_at target=bearing:90; tunnel n=16 -> YIELDED (phase_change) ["abort condition commander.interrupt {'step': 'ec7d253f16'}"] | moved 6.7b (dy +0.0) to 40.8 49.0 7.5; facing 0/30 -> 90/30; 28.7s IGT
+- `  720.7s` COMMANDER.DIRECT2 [phase_change{end_arrival -> dragon}] claude-opus-5-5 4.7s in 59.4k out 379, 2 img -> ok: Tunnel west to x~5, stairs up, goto_cell 4 3, bed_setup. | tunnel n=16
+- `  720.7s` DECIDE #9 claude-opus-5-5 4.7s ~$0.047 ch1.9 saw "At 40.8,49,7.5, tunnel interrupted only by the phase change; health full. Tunnel ahead clear-ish." why "Resume the west tunnel along z7; past the tower now. Next: x ~25." -> tunnel n=16
+- `  720.7s` STEP #9 prims: tunnel n=16
+- `  720.7s` DIRECTIVE d-02ab69b1316b from commander:direct2: accepted (ok)
+- `  720.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  720.7s` RUN direct.prims {"actions":[{"do":"tunnel","n":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  866.4s` END direct.prims: succeeded core.ok (1035 ticks)
+- `  866.4s` ACT #9 tunnel n=16 -> OK ["tunnel: 16 blocks west, now at 24.7 49.0 7.5, standing (52 s)"] | moved 16.0b (dy +0.0) to 24.7 49.0 7.5; 51.8s IGT
+- `  872.6s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] claude-opus-5-5 6.2s in 62.9k out 477, 2 img -> ok: Tunnel to x~17, stairs dy=12 west, then goto_cell 4 3, bed_setup. | tunnel n=7
+- `  872.6s` DECIDE #10 claude-opus-5-5 6.2s ~$0.050 ch1.10 saw "At 24.7,49,7.5 underground, full health." why "Surface near the fountain is maybe ~y60-63; a westward staircase climbs 1 per block, so tunnel 7 more to x~17 then stairs up west ~12 to arrive near x 5." -> tunnel n=7
+- `  872.6s` STEP #10 prims: tunnel n=7
+- `  872.6s` DIRECTIVE d-aceae7f59779 from commander:direct2: accepted (ok)
+- `  872.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  872.7s` RUN direct.prims {"actions":[{"do":"tunnel","n":7}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  937.9s` END direct.prims: succeeded core.ok (477 ticks)
+- `  937.9s` ACT #10 tunnel n=7 -> OK ["tunnel: 7 blocks west, now at 17.5 49.0 7.5, standing (24 s)"] | moved 7.2b (dy +0.0) to 17.5 49.0 7.5; 23.9s IGT
+- `  941.9s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-opus-5-5 4.0s in 66.6k out 308, 2 img -> ok: Stairs up, then goto_cell 4 3, bed_setup. | stairs dy=12
+- `  941.9s` DECIDE #11 claude-opus-5-5 4.0s ~$0.048 ch1.11 saw "At 17.5,49,7.5 underground, full health, facing west." why "Staircase up west; it stops at an opening (surface). Next frame should show higher y, x ~5-10, near daylight/surface." -> stairs dy=12
+- `  941.9s` STEP #11 prims: stairs dy=12
+- `  941.9s` DIRECTIVE d-66d03d736f2e from commander:direct2: accepted (ok)
+- `  941.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  941.9s` RUN direct.prims {"actions":[{"do":"stairs","dy":12}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 1047.9s` STUCK [L5 NO_MILESTONE] no milestone / exit-gate progress for 120s IGT
+- ` 1047.9s` ADVISE [info] stuck:L5: NO_MILESTONE: no milestone / exit-gate progress for 120s IGT
+- ` 1049.0s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 121s in dragon
+- ` 1079.9s` END direct.prims: succeeded core.ok (1180 ticks)
+- ` 1079.9s` ACT #11 stairs dy=12 -> OK ["stairs: +12 blocks (west), now at 4.3 61.0 7.5, standing (59 s)"] | moved 13.2b (dy +12.0) to 4.3 61.0 7.5; 58.9s IGT
+- ` 1079.9s` ADVISE [warn] stuck:L5 watchdog: no milestone / exit-gate progress for 135s IGT (2x this attempt)
+- ` 1087.1s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] claude-opus-5-5 7.2s in 70.3k out 576, 2 img -> ok: Stairs up north to surface, goto_cell 4 3, bed_setup. | look_at target=bearing:180 ; stairs dy=4
+- ` 1087.2s` DECIDE #12 claude-opus-5-5 7.2s ~$0.054 ch1.12 saw "At 4.3,61,7.5, still under end stone (sky light 0). Dragon shooting somewhere behind-right; I'm covered." why "Going further west would hit the fountain; turn north and stair up toward z 3, which reaches the surface near the bed_setup cell (x4 z3). Next frame: y highe..." -> look_at target=bearing:180; stairs dy=4
+- ` 1087.2s` STEP #12 prims: look_at target=bearing:180; stairs dy=4
+- ` 1087.2s` DIRECTIVE d-b94a7579709f from commander:direct2: accepted (ok)
+- ` 1087.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1087.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"stairs","dy":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,... (by arbiter)
+- ` 1148.9s` ALARM alarm.health_drop -> pause: health 20 -> 14 within 1 s
+- ` 1148.9s` ALARM alarm.hit_taken -> pause: health 20 -> 14 within 1 s
+- ` 1148.9s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 14 within 1 s
+- ` 1149.5s` END direct.prims: failed direct.damaged (276 ticks)
+- ` 1149.5s` ACT #12 look_at target=bearing:180; stairs dy=4 -> FAILED (direct.damaged) ["stairs dy=4 -> direct.damaged (stairs stopped: hit (lava or fire could not be ruled out: backed out 12 ticks the way you came) (health 20.0 -> 14.0)); done before: look_abs yaw=-180"] | moved 12.3b (dy +2.2) to 4.2 63.2 -4.8; facing 90/30 -> 180/30; health 20 -> 14; 13.8s IGT
+- ` 1160.0s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:180; stairs dy=4 -> FAILED (direct.damaged)}] claude-opus-5-5 10.5s in 74.6k out 826, 2 img -> ok: goto_cell 4 3, bed_setup, then back off east to wait and eat. | goto_cell x=4 z=3
+- ` 1160.0s` DECIDE #13 claude-opus-5-5 10.5s ~$0.065 ch1.13 saw "On the open surface at 4.2,63.2,-4.8 (pushed north by a hit; health 14). Purple dragon-breath particles on the ground just north/ahead of me; dragon roaring ..." why "Get out of the purple: it lies ahead (north), so go south, which is also toward the bed_setup cell x4 z3 (~8 blocks). goto_cell walks there. Next frame: at 4..." -> goto_cell x=4 z=3
+- ` 1160.0s` STEP #13 prims: goto_cell x=4 z=3
+- ` 1160.0s` DIRECTIVE d-87be761c0502 from commander:direct2: accepted (ok)
+- ` 1160.1s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 14 within 1 s; health 20 -> 14 within 1 s
+- ` 1160.1s` PICK [commander] direct.prims (ok, 38 ms)
+- ` 1160.1s` RUN direct.prims {"actions":[{"do":"goto_cell","x":4,"z":3}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- ` 1166.2s` ALARM alarm.low_health -> pause: health 5 < 10
+- ` 1166.2s` ADVISE [high] alarm: alarm.low_health: health 5 < 10
+- ` 1166.8s` END direct.prims: failed direct.damaged (25 ticks)
+- ` 1166.8s` ACT #13 goto_cell x=4 z=3 -> FAILED (direct.damaged) ["goto_cell -> direct.damaged (health 15 -> 5 during move: still losing health (10 in this call) although it was the response to being hurt: stopped)"] | moved 3.5b (dy -1.2) to 3.4 63.0 -0.7; facing 180/30 -> -2/15; health 15 -> 5; 2.2s IGT
+- ` 1175.8s` COMMANDER.DIRECT2 [action_failed{goto_cell x=4 z=3 -> FAILED (direct.damaged)}] claude-opus-5-5 9.0s in 79.2k out 712, 2 img -> ok: Escape east, eat to full, then return for bed_setup/bed_bomb while it's perched if time allows. | look_at target=bearing:-90 ; move keys=forward,sprint ticks=40
+- ` 1175.8s` DECIDE #14 claude-opus-5-5 9.0s ~$0.066 ch1.14 saw "Health 5 at 3.4,63,-0.7 at the fountain edge; dragon perched, its head right beside me (west), purple breath particles all over the pit and ground around me." why "Lethal spot. Sprint east, away from the pillar and breath, at once (~10 blocks), then eat. Next frame: x ~13, health not dropping." -> look_at target=bearing:-90; move keys=forward,sprint ticks=40
+- ` 1175.8s` STEP #14 prims: look_at target=bearing:-90; move keys=forward,sprint ticks=40
+- ` 1175.8s` DIRECTIVE d-35e43de5d04c from commander:direct2: accepted (ok)
+- ` 1175.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1175.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"move","keys":["forward","sprint"],"ticks":40}],"hazard_gate":true,"d... (by arbiter)
+- ` 1179.5s` END direct.prims: succeeded core.ok (14 ticks)
+- ` 1179.5s` ACT #14 look_at target=bearing:-90; move keys=forward,sprint ticks=40 -> OK ["END: pitch 15 is level enough to meet an enderman's eyes: looking 20 down instead (the horizon stays in the top of the frame; look up past -20 for the dragon in the air); DROP AHEAD: the ground falls away right in front of you, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 0 of 40 ticks; look at it before moving on"] | moved 0.3b (dy -1.0) to 3.4 62.0 -0.5; facing -2/15 -> -90/70; 0.5s IGT
+- ` 1186.7s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] claude-opus-5-5 7.2s in 83.6k out 568, 2 img -> ok: Get clear east, then eat beef to full. | move keys=forward,jump,sprint ticks=30
+- ` 1186.7s` DECIDE #15 claude-opus-5-5 7.2s ~$0.062 ch1.15 saw "Health 5, now down in the fountain pit at 3.4,62,-0.5, thick purple breath all around; end stone rim one block up to the east." why "Must jump out east immediately; eating here would kill me. Jump+sprint forward climbs the rim and runs ~8 blocks east. Next frame: x ~10, out of purple." -> move keys=forward,jump,sprint ticks=30
+- ` 1186.7s` STEP #15 prims: move keys=forward,jump,sprint ticks=30
+- ` 1186.7s` DIRECTIVE d-160151ca7bd4 from commander:direct2: accepted (ok)
+- ` 1186.7s` ADVISE [warn] safety_screen: safety rule safety.low_health: low_health: would pick survival.eat
+- ` 1186.7s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1186.7s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","jump","sprint"],"ticks":30}],"hazard_gate":true,"drop_limit":3,"chunk_tic... (by arbiter)
+- ` 1187.6s` END direct.prims: cancelled core.preempted (1 ticks)
+- ` 1187.6s` STEP move keys=forward,jump,sprint ticks=30: core.preempted; reissued
+- ` 1187.6s` DIRECTIVE d-1b790af21472 from commander:direct2: accepted (ok)

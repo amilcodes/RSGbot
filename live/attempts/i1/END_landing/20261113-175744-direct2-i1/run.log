@@ -1,0 +1,15 @@
+2026-11-13 17:57:46,995 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-13 17:57:57,495 WARNING rsg.live.video: attempt video skipped: only 4.2 GB free (< 5 GB): not recording
+2026-11-13 17:58:22,994 INFO root: Loaded checkpoint sucessfully
+2026-11-13 17:58:23,134 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-13 17:58:23,210 INFO root: Computing image embeddings for the provided image...
+2026-11-13 17:58:25,036 INFO root: Image embeddings computed.
+2026-11-13 18:19:14,342 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.824, y=65.0, z=2.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1044, 436, 1072, 448) nearest=(1056, 446)
+2026-11-13 18:19:29,653 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.824, y=65.0, z=2.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(888, 128, 900, 144) nearest=(894, 142)
+2026-11-13 18:22:35,609 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.715, y=65.0, z=4.715) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(776, 148, 784, 164) nearest=(780, 162)
+2026-11-13 18:23:03,361 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.715, y=65.0, z=4.715) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(436, 96, 448, 108) nearest=(442, 106)
+2026-11-13 18:23:08,415 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.715, y=65.0, z=4.715) facing=Facing(yaw=174.5, pitch=88.2) eye=1.62 plane 1.00 -> 1.00 bbox=(436, 96, 448, 108) nearest=(442, 106)
+2026-11-13 18:23:13,488 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.715, y=65.0, z=4.715) facing=Facing(yaw=174.5, pitch=88.2) eye=1.62 plane 1.00 -> 1.00 bbox=(436, 96, 448, 108) nearest=(442, 106)
+2026-11-13 18:23:22,554 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-0.518, y=65.0, z=4.715) facing=Facing(yaw=90.0, pitch=69.7) eye=1.62 plane 1.00 -> 1.00 bbox=(1028, 456, 1048, 472) nearest=(1038, 470)
+2026-11-13 18:25:46,454 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=70.0, pitch=-64.8) eye=1.62 plane 1.00 -> 1.00 bbox=(496, 464, 680, 596) nearest=(534, 594)
+2026-11-13 18:25:46,516 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: closed by the client

@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), left (F3 yaw -90): Spruce/taiga village houses: spruce-wood and cobblestone buildings with pitched roofs across the water in front, a lamp post with a torch, and a campfire. More houses are visible in the right view, and houses plus a campfire show through the trees in the left view. The 'behind' view also has a dirt  YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#199 saw: The standing swim is BLOCKED (the guard misreads swimming). The bank is about 7 blocks north. | why: The crouched forward+jump swim works, if slowly (about 0.7 b/s); give it a long push. The next frame should show the bank reached at about z 200.\n#200 saw: Crouching sank me: I'm underwater at y 58 against a dirt wall, with 6 air bubbles left. The surface is at y 62. | why: Get to the surface now: hold jump while standing to swim up, then keep jump and forward to climb out over the bank. The next frame should show air refilling ...\n#201 saw: I've surfaced at -225 62.8 204.3 and air is refilling. A wooden dock and the far bank are about 3-5 blocks north. The forward move keeps refusing with a fals... | why: Sideways moves aren't checked, so turn to face yaw 113. Then a right strafe goes toward yaw -157 (the dock), and holding jump keeps me swimming at the surfac...\n#202 saw: Across the river at -221.9 64.3 197.8, on the dock or bank. The dirt hill rises to the north (right), with a cobble post beside me. | why: REFLECT: the crossing is done, and the hill with exposed stone is now reachable. Scan from here to choose a route up and spot any iron ore or cave mouths. Th...\n#203 saw: I'm on the dock at the river's edge. North (view 2) there's more water, then a sandy bank and a tall dirt hill with grey stone streaks, about 8-10 blocks awa... | why: Use the same sideways swim that worked: face yaw 68 so a right strafe goes north (yaw 158). Hold jump to stay at the surface. The next frame should show me o...\n\nPINNED NOTES: FOOD: bread x3 + potatoes x15 (main row 3, slots 33-34), from the chest at -242 64 223 (beach west village, door at -243 65 224). FLINT x1 (hotbar 3). Avoid boats. Inventory: main: 3 spruce log, blue bed, 2 dirt, fence, wheat, berries2, carpet. Hotbar: 1 boat, 2 cobble8, 3 flint1, 4 table, 5 stone axe, 6 stone pick, 7 sticks2, 8 wood pick, 9 planks4. Next: go north for iron (bucket, flint and steel) and lava. Village spawn -190 65 200.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER 7 SUMMARY (IGT 4:32-5:10). Sub-goal: overworld kit. Have flint; need iron (bucket = 3, flint and steel = 1, plus a pickaxe and a shield), lava for a portal, and a furnace (8 cobble, which I have). Health 20, food 16. INVENTORY: main: 3 spruce logs, blue bed, 2 dirt, spruce fence, wheat, sweet berries x2, white carpet (slot 35), and now from the chest: 3 bread and about 7-15 potatoes (main row 3). Hotbar: 1 spruce boat, 2 cobblestone x8, 3 flint x1, 4 crafting table, 5 stone axe (selected), 6 stone pickaxe, 7 sticks x2, 8 wooden pickaxe, 9 spruce planks x4. WHAT HAPPENED: I tried a boat survey of the coast west of the pond (beach around -240 62 240). Boat control via the move keys is erratic (forward alone stops on a false DROP AHEAD; left/right turn unpredictably), so I wasted ~25 s and gave up. To take a boat back: dismount with sneak on + wait 6 ticks + sneak off; hit it with the axe (spaced attack ticks=2 presses); walk over the drop. Climbing out of shallow water onto a 1-block sand bank often reports BLOCKED; changing the heading worked. Then I went north along the beach to a small west-village house (door at -243 65 224, facing north, between cobblestone-wall torch posts; enter at x -242.5). Inside: a blue bed and a CHEST at -242 64 223 full of food (potatoes, bread, berries, seeds, saplings). I took the bread and potatoes. The scan from -235 62 243 showed no exposed stone or caves nearby: beach, ocean to the west/south-west, spruce/dirt hills east and south, village houses north. NEXT: close the chest (inventory action=close). Eat bread when food <=17 and health isn't full. Head NORTH (frontier yaw 180, unexplored) or north-east toward the hills seen in the distance, scanning every ~30 blocks for exposed stone with iron ore, cave mouths, ravines, surface lava, and village chests on the way. Place a furnace once stone or iron is found; bake potatoes with spare logs/planks as fuel. Night at ~tick 13000 (now ~6200): sleep in the bed. AVOID: boats, the village core and east hills (loop warnings), berry bushes, the leaf-choked forest south of the pond, the false 'lava' near the campfires at -157 220, and dawdling at the beach around -242 242 (oscillation warning)."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

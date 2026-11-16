@@ -1,0 +1,81 @@
+# Objective tree (IGT 22:18, decision 471)
+
+active: run > overworld_kit > stone_pickaxe > stone_pickaxe.g.craft_acacia_planks
+
+- **run** (AND) Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spa: active
+  - **overworld_kit** (AND) Overworld and kit: active
+    - **logs** (LEAF) 3+ logs: done; ledger ow.logs @0:36 #23; 22 ok / 2 failed (damaged x1, target_mismatch x1)
+    - **crafting_table** (AND) crafting table placed or held: done; landmark crafting_table (15 72 41) @0:56 #34
+      - **crafting_table.g.craft_acacia_planks** (LEAF) craft 4 acacia_planks x1 from 1 acacia_log [2x2 grid]: done; milestone crafting_table done; 20 ok / 0 failed
+      - **crafting_table.g.craft_crafting_table** (LEAF) craft 1 crafting_table x1 from 4 acacia_planks [2x2 grid]: done; milestone crafting_table done
+    - **wooden_pickaxe** (AND) wooden pickaxe: done; implied by cobblestone_3 @2:09
+      - **wooden_pickaxe.g.craft_acacia_planks** (AND) craft 8 acacia_planks x2 from 2 acacia_log [2x2 grid]: done; milestone wooden_pickaxe done; 18 ok / 3 failed (target_occluded x3); split model:manual_grid
+        - note: "wooden pickaxe already crafted and in hotbar; current work is digging through desert sand to stone"
+        - **wooden_pickaxe.g.craft_acacia_planks.s.open_table** (LEAF) Aim until F3 targets minecraft:crafting_table, use it, and c: done; milestone wooden_pickaxe done; 5 ok / 2 failed (opening_found x1, too_many_blocks x1)
+        - **wooden_pickaxe.g.craft_acacia_planks.s.fill_grid** (LEAF) Fill the grid by hand with click_slot: pick up a stack, righ: done; milestone wooden_pickaxe done
+      - **wooden_pickaxe.g.craft_stick** (LEAF) craft 4 stick x1 from 2 acacia_planks [2x2 grid]: done; milestone wooden_pickaxe done
+      - **wooden_pickaxe.g.craft_wooden_pickaxe** (LEAF) craft 1 wooden_pickaxe x1 from 3 acacia_planks, 2 stick [cra: done; milestone wooden_pickaxe done
+    - **cobblestone_3** (OR) first 3 cobblestone: done; inv cobblestone 4>=3 @2:09 #55; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: done; milestone cobblestone_3 done
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (AND) stone pickaxe: active; late
+      - **stone_pickaxe.g.craft_acacia_planks** (LEAF) craft 4 acacia_planks x1 from 1 acacia_log [2x2 grid]: active; unblocked: retry after 120s; 122 ok / 13 failed (pillar_missed x4, no_support x4, bridge_blocked x2, target_mismatch x2, damaged x1)
+        - note: "Stone pickaxe and stone axe already crafted (seen in the inventory screen); the table is carried."
+      - **stone_pickaxe.g.craft_stick** (AND) craft 4 stick x1 from 2 acacia_planks [2x2 grid]: pending; 23 ok / 8 failed (hud_unreadable x4, out_of_reach x3, damaged x1); split code:manual_grid
+        - note: "I already hold a stone pickaxe and stone axe; real need is a new table+furnace from logs and cobble"
+        - **stone_pickaxe.g.craft_stick.s.open_table** (LEAF) Aim until F3 targets minecraft:crafting_table, use it, and c: pending; 11 ok / 2 failed (hud_unreadable x1, timeout x1)
+        - **stone_pickaxe.g.craft_stick.s.fill_grid** (LEAF) Fill the grid by hand with click_slot: pick up a stack, righ: pending
+      - **stone_pickaxe.g.craft_stone_pickaxe** (LEAF) craft 1 stone_pickaxe x1 from 3 cobblestone, 2 stick [crafti: pending
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: done; implied by furnace @5:21
+    - **stone_axe** (LEAF) stone axe: pending
+    - **iron_ore** (OR) 8 iron (ore or ingots): pending; route cave_walls by code (default route)
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: pending
+      - **iron_ore.strip_mine** (LEAF) staircase to Y 40-50 and strip-mine: pending
+    - **furnace** (LEAF) furnace placed: done; landmark furnace (-37 66 1) @5:21 #167
+    - **iron_ingots** (LEAF) 8 iron ingots: pending
+    - **bucket** (LEAF) bucket: pending
+    - **flint** (LEAF) flint: blocked; stuck: pillar_missed x4; 153 ok / 13 failed (pillar_missed x4, target_mismatch x3, damaged x3, timeout x1, primitive_error x1, no_target x1); late
+      - note: "A village was found SSE; check its chests and gravel paths first"
+      - note: "No gravel within ~60 blocks of spawn; travelling SE into new terrain to search"
+    - **flint_and_steel** (LEAF) flint and steel: pending
+    - **iron_pickaxe** (LEAF) iron pickaxe: pending
+    - **shield** (LEAF) shield: pending
+    - **boat** (LEAF) boat: pending
+    - **food** (LEAF) food for an hour: pending; 84 ok / 1 failed (out_of_reach x1)
+    - **bed** (LEAF) bed: done; landmark bed (38 69 44) @4:19 #120
+    - **cobblestone_64** (LEAF) 64 cobblestone: pending
+  - **portal** (AND) Portal: pending
+    - **water_bucket** (LEAF) water bucket: pending
+    - **lava_found** (OR) lava pool found: pending; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: pending
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: pending
+    - **portal_lit** (LEAF) portal lit: pending
+    - **respawn_set** (LEAF) respawn set at the portal: pending
+    - **enter_nether** (LEAF) in the Nether: pending
+  - **nether_search** (AND) Nether search: pending
+    - **nether_secured** (LEAF) arrival secured: pending
+    - **gold_boots** (LEAF) gold boots on: pending
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: pending
+    - **pearls_12** (OR) 12 ender pearls: pending; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: pending
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: pending
+    - **blaze_rods_7** (LEAF) 7 blaze rods: pending
+  - **exit_locate** (AND) Exit and location: pending
+    - **eyes_12** (LEAF) 12+ eyes of ender: pending
+    - **back_overworld** (LEAF) back in the Overworld: pending
+    - **stronghold_estimate** (LEAF) stronghold located: pending
+  - **stronghold** (AND) Stronghold: pending
+    - **portal_room** (LEAF) portal room found: pending
+    - **in_the_end** (LEAF) in the End: pending
+  - **end_arrival** (AND) End arrival: pending
+    - **on_island** (LEAF) on the island inside the pillars: pending
+  - **dragon** (AND) Dragon: pending
+    - **dragon_killed** (LEAF) dragon killed: pending
+
+stats: ops_accepted 13, ops_rejected 4, stuck 16, code_steers 8, status_changes 73, longest_same_reason_streak 3, deaths 0, deadline_switches 0

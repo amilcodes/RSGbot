@@ -1,0 +1,595 @@
+{
+ "attempt_id": "20261029-143313-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-29T14:33:13",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 28,
+    "outcomes": {
+     "ok": 28
+    },
+    "latency_s": 242.3,
+    "tokens_in": 2515691,
+    "tokens_out": 22452
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-143313-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-143313-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 610007,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 610008,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 169.3,
+ "igt_budget_s": 21600.0,
+ "rta_s": 1143.83,
+ "pauses": {
+  "count": 701,
+  "paused_s": 578.69,
+  "by_reason": {
+   "think_arbiter": 246.02,
+   "aim_check": 332.67
+  }
+ },
+ "agent_igt_estimate_s": 175.0,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 34,
+ "decisions": 33,
+ "skills": {
+  "commander.reread": 1,
+  "direct.prims": 28,
+  "direct.scan": 3,
+  "direct.pie_scan": 1
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 1,
+  "direct.prims:succeeded:core.ok": 22,
+  "direct.scan:succeeded:core.ok": 3,
+  "direct.prims:failed:direct.pillar_missed": 3,
+  "direct.pie_scan:succeeded:core.ok": 1,
+  "direct.prims:failed:motor.no_support": 1,
+  "direct.prims:failed:direct.bridge_blocked": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 5958,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 718905.873,
+  "igt_ticks": 610008,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -232.49942771216013,
+   76.0,
+   -24.3590043744085
+  ],
+  "yaw": 165.1971435546875,
+  "pitch": 65.8499984741211,
+  "health": 18.806671142578125,
+  "food": 13,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 111,
+  "screen": null,
+  "inventory": {
+   "minecraft:stone_axe": 1,
+   "minecraft:stone_sword": 1,
+   "minecraft:cobblestone": 204,
+   "minecraft:dried_kelp": 2,
+   "minecraft:water_bucket": 1,
+   "minecraft:netherrack": 406,
+   "minecraft:stone_pickaxe": 2,
+   "minecraft:stick": 4,
+   "minecraft:crimson_fungus": 1,
+   "minecraft:gold_nugget": 49,
+   "minecraft:birch_planks": 13,
+   "minecraft:blaze_rod": 2,
+   "minecraft:oak_log": 2,
+   "minecraft:oak_door": 1,
+   "minecraft:torch": 2,
+   "minecraft:gold_ingot": 1,
+   "minecraft:quartz": 62,
+   "minecraft:warped_nylium": 1,
+   "minecraft:ender_pearl": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:warped_fungus": 1,
+   "minecraft:coal": 3,
+   "minecraft:arrow": 2,
+   "minecraft:oak_boat": 1,
+   "minecraft:white_bed": 1,
+   "minecraft:iron_ingot": 2,
+   "minecraft:golden_boots": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 1119,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-143313-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 701,
+  "frozen_s": 579.5,
+  "oracle_calls": 4
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 3265,
+  "free_wall_s": 8.92,
+  "watchdog_freezes": 0,
+  "steps": 1509,
+  "step_wall_s": 389.38,
+  "barrier_wall_s": 27.13,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 27,
+  "steps": 33,
+  "verified": 1,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 21,
+   "action_failed": 5
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 1,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 33,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 28,
+    "outcomes": {
+     "ok": 28
+    },
+    "tokens_in": 110,
+    "cache_read": 2387289,
+    "cache_write": 128292,
+    "tokens_out": 22452,
+    "usd_billed": 0.0,
+    "usd_shadow": 1.9533,
+    "shadow_estimated": true,
+    "latency_p50_s": 7.76,
+    "latency_p90_s": 12.39
+   }
+  },
+  "calls_by_role": {
+   "direct2": 28
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 1.9533,
+  "think_wall_s": 245.8,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 27,
+  "prefix_sha": "7f61e03f733588b2",
+  "mode": "commander",
+  "landmarks": 4,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 23,
+     "trail": 90
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 5922,
+    "refused": 0,
+    "samples": 90,
+    "sightings": 7549,
+    "outcomes": 1,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-143313-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "gold_boots",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "iron_ore",
+     "iron_ore.cave_walls",
+     "iron_ore.cave_walls.s.staircase_to_y50"
+    ],
+    "done_milestones": [
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "gold_boots",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 1,
+    "ops_rejected": 0,
+    "stuck": 1,
+    "code_steers": 1,
+    "status_changes": 27,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 37,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 5,
+   "refreshed": 2,
+   "yields": 0,
+   "by_source": {
+    "safety_screen": 1,
+    "alarm": 1,
+    "stuck:L1": 1,
+    "supervisor.clock": 2
+   },
+   "by_severity": {
+    "warn": 5
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:ow.go_structureless",
+     "severity": "warn",
+     "what": "ow.go_structureless: No structure chosen after 2 minutes of travel: go structureless.",
+     "why": "a milestone deadline of the phase table expired (in guarded control its skill is forced only when it can run)",
+     "options": [
+      "its skill is offered as an option; take it, or keep your plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 125.7,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 27,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 1,
+    "sneak": 6,
+    "move": 8,
+    "hotbar": 6,
+    "scan": 3,
+    "look_at": 9,
+    "look": 12,
+    "retrace": 1,
+    "mine_target": 6,
+    "pillar": 3,
+    "pie_scan": 1,
+    "stairs": 2,
+    "tunnel": 3,
+    "bridge": 1
+   },
+   "results": {
+    "OK": 27,
+    "FAILED": 5
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 22,
+     "FAILED": 5
+    },
+    "skill": {
+     "OK": 1
+    },
+    "v2": {
+     "OK": 4
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 3,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 894,
+   "notes": "Nether, chapter end: at (-232.5,76,-24.7) in my own y76 tunnel heading north (cut from (-232,76,-15)). Stair/tunnel line: (-231,56,-4) stairs up south to (-230,61,2), west 2, stairs up north to (-232,76,-15), tunnel north; a 3-block netherrack bridge crosses a deep N-S crevice at z-22..-25 (11 deep, wart at y65). Route: north at y76 to z\u2248-96 (old path (-225,76,-96)), then west along z\u2248-100..-108 t",
+   "last_actions": [
+    "#24 look_at target=bearing:90; tunnel n=2; look_at target=bearing:180 -> OK [\"tunnel: 2 blocks west, now at -232.3 61.0 1.5, standing (6 s)\"] | moved 1.9b (dy +0.0) to -232.3 61.0 1.5; facing 0/30 -> 180/30; inventory netherrack +3; 6.1s IGT",
+    "#24 stairs dy=15 -> OK [\"stairs: +15 blocks (north), now at -232.5 76.0 -14.7, standing (45 s)\"] | moved 16.2b (dy +15.0) to -232.5 76.0 -14.7; inventory netherrack +19, stone_pickaxe -1; 44.8s IGT",
+    "#25 tunnel n=16 -> FAILED (motor.no_support) [\"tunnel n=16 -> motor.no_support (tunnel north: stopped after ~7 of 16 blocks, now at -232.5 76.0 -21.7: no floor under BlockPos(x=-233, y=76, z=-23) (a hole deeper than one block, or no block to fill it: look down at it))\"] | moved 7.0b (dy +0.0) to -232.5 76.0 -21.7; facing 180/30 -> 180/66; target netherrack -> nether_wart_block; inventory netherrack +14; 21.9s IGT",
+    "#26 hotbar slot=6; look dpitch=-40 dyaw=0; bridge n=8 -> FAILED (direct.bridge_blocked) [\"bridge n=8 -> direct.bridge_blocked (bridge 4/8: backing up stopped 0.3 block short of the edge (3 placed): a block at your feet or head height over the next cell (-233,76..77,-26, bearing 180) stops you. Turn that way and mine it (or tunnel), then bridge again); done before: hotbar slot=6, look dyaw=0 dpitch=-40\"] | moved 3.0b (dy +0.0) to -232.5 76.0 -24.7; facing 180/66 -> 0/80; target nether_wart_block -> netherrack; inventory netherrack -3; 5.7s IGT",
+    "#27 sneak on=False; look_at target=bearing:180; look dpitch=-60 dyaw=0 -> OK | did not move; facing 0/80 -> 180/20; 0.2s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 1.953,
+    "igt_s": 169.9,
+    "think_wall_s": 245.8,
+    "think_wall_s_per_decision": 9.1,
+    "usd_per_igt_min": 0.69,
+    "decisions_per_igt_min": 9.5,
+    "think_wall_s_per_igt_min": 86.8
+   }
+  },
+  "direct2": {
+   "turns": 28,
+   "step_turns": 27,
+   "summary_turns": 1,
+   "repair_turns": 1,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 153555,
+   "tokens": {
+    "input": 110,
+    "cache_read": 2387289,
+    "cache_write": 128292,
+    "output": 22452
+   },
+   "images": 54,
+   "reflects": {
+    "start": 1,
+    "stuck": 2,
+    "tree node iron_ore.cave_walls stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 3
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 7.83,
+   "latency_p90_s": 12.39,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 85260,
+    "cache_write": 4582,
+    "output": 802
+   },
+   "chapter_summaries": [
+    "SUB-GOAL: reach the Nether fortress (spawner est. ~(-336,60,-135)) for blaze rods (have 2 of 7); pearls later (have 1 of 12+). This is a restored save: two earlier timelines died near the bastion at (-218..-226, y46..76, z-26..-62) (piglins, a crossbow piglin in a 1-wide tunnel), and one died walkin"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 9.5,
+   "think_wall_s_per_igt_min": 86.8
+  },
+  "arbiter_tiers": {
+   "commander": 33
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261029-143313-direct2-i2/video.mp4",
+  "bytes": 8732986,
+  "fps_out": 4.0,
+  "frames": 601,
+  "duplicates": 22,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 3,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.9,
+    0.397
+   ],
+   [
+    654.6,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

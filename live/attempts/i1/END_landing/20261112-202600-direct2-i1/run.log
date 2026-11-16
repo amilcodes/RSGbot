@@ -1,0 +1,2 @@
+2026-11-12 20:26:02,909 WARNING rsg.vision: vision spotter unavailable (strategist.claude_code is not configured: run `claude auth login` (`claude auth status` printed no JSON (exit 1)); see docs/ENABLING.md): skills use their scripted finders
+2026-11-12 23:26:34,423 WARNING rsg.live.director: the stack did not stop within 20s; cancelling it

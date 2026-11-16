@@ -1,0 +1,90 @@
+{
+ "id": "FULL_rsg_nether_rods_pearls",
+ "title": "Continue a run in the Nether with the kit: 12 ender pearls from warped-forest endermen, 7 blaze rods from under the fortress",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first). You are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer the goal (keep it for bartering if a bastion comes up). IN THIS ORDER: (1) tools: two stone pickaxes and a spare (wood from warped or crimson stems with the axe, a crafting table, sticks; heads from blackstone or cobblestone); (2) food to heal with (see below); only then (3) pearls and (4) rods. Never go to the fortress without a pickaxe and food. PEARLS: hunt endermen in warped forests (blue-green fungus, many endermen) instead of mining. Boat-trap one: set your boat on flat ground where it walks, look at its head so it comes for you, keep the boat between you; seated in the boat it cannot teleport: hit it until it dies. Or fight one alone with the shield up. Never look at an enderman's head unless you want it to come, and never take on two. RODS: approach the fortress from UNDER it, never along its bridges, roofs or open corridors (skeletons and wither skeletons shoot and hit there, and arrows knock you off edges; a wither skeleton's hit gives the wither effect on every difficulty: health drains and does not regenerate for ~10 s; blaze fireballs set the ground on fire). Find the blaze spawner's bearing with pie_scan, tunnel to below the fortress at a safe height (well above the lava sea at Y 31), get under the spawner, and mine up toward it from below, so you reach the spawner room through its floor with netherrack around you. Blazes spawn within a few blocks of the spawner: from a pocket under or beside it, open one block, fight the blaze that comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace cooks with stems or planks as fuel), or go back through your portal for Overworld animals. In the Overworld (after a death, or for food): at night wall yourself in (shelter) and wait_ticks until day; never keep chopping or mining while a mob hits you (fight it or shelter first). If you die you respawn without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld 43 64..66 -13..-12; Nether -11 84..86 8..9\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#107 saw: I'm standing on the boat now (feet rose 0.6 to Y85.6), and it shows below me at px 640/620. There's lava ahead-left in the distance (about bearing -40, 2.7+ ... | why: The boat is right under me, well inside reach. Aim straight down at it and hit quickly to break it. The item should drop at my feet and be picked up. Next: E...\n#108 saw: The crosshair is right on the boat, which sits about 1 block in front of me. F3 still names only the nylium, so the hit skill refuses to click every time. | why: The hit skill only clicks when F3 names an entity, and for this boat it never does. Raw attack actions click no matter what F3 shows, and a boat breaks after...\n#109 saw: The boat broke (block-breaking sound), and the boat item lies on the ground about 1 block ahead. Lava is reported 3.3 blocks away at bearing -22, roughly the... | why: Raw attack clicks worked where the hit skill would not. Take one short step of 5 ticks (about 1 block, well short of the lava 3.3 blocks ahead) to pick up th...\n#110 saw: I have the boat back (hotbar 6). I ate one raw beef, so food went from 9 to 12, with 2 beef left. Health is 20. | why: Eat one more beef to bring food up to about 15, so I can sprint and heal during the hunt. Then scan 8 views at pitch 15 to find a calm enderman. The beef cou...\n#111 saw: Food 15, health 20, holding the boat. No enderman shows in any of the 8 scan views. W and NW are open, flat nylium; E and NE have lava pools. Earlier enderma... | why: Head west (bearing 110), away from the lava and toward where the enderman sounds came from. The ground there is open and flat, so sprint 60 ticks, then scan ...\n#112 saw: At -70.6,86,13.0. The sprint stopped at a narrow netherrack dip ahead (west). The scan shows no enderman in any view. The north views (N, NE) show a wide, fl... | why: Endermen spawn most on wide open nylium, and the N field is the biggest open area I can see. Sprint north (bearing -165) for about 3 s and scan again. The gr...\n\nPINNED NOTES: Portal Overworld 43,63..66,-13..-12 (enter from the west: pillar 1 dirt at 42,64,-12 and crouch-walk east). Nether portal at -11,84..86,9 (warped forest; exit west along z 7.7, back-move down the 1-block step at -22,84,7). Enderman area around -62..-72, z 7..20 (warped forest; boat trap works here). Lava pool near -65..-61,85,17..19 (SE of the trap site). Boat: break it with raw attack ticks=2 clicks (the hit skill won't click on boats). Kit: 2 stone picks (hotbar 3, 7), stone axe (5), boat (6), beef (8), cobble 19 (4), dirt 21 (1), logs 5 (2), planks 2 (9), sticks 4, wood pick, egg 3. Pearls 0 after 1 kill. A fortress is seen at about bearing 20-45 from here.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter 7 summary. Sub-goal: 12 ender pearls by boat-trapping endermen in the warped forest, then 7 blaze rods (fortress, approach from below, shelter by the spawner). GOAL order: tools are done, food next (have 3 raw beef in hotbar 8; food 9/20, health 20; eat with use ticks=35 before fights), pearls, then rods.\nWhat happened (IGT 233-271 s):\n- From the Nether portal (-11,84..86,9) I went west along z of about 7.7. Chopped the warped stem at -15,85,7 (no wood picked up). At -21.3,84,7.7 there's a 1-block step down that the forward-move check refuses (DROP AHEAD); what worked was facing east (bearing -90) and moving keys=back 12 ticks. Then a sprint west 100 ticks went 28 blocks to -50,84,7.7, and another to -62.6,85,7.7.\n- Around -62..-72, z 7..20 there are several endermen (warped forest, flat nylium). Boat trap WORKED: held the boat (hotbar 6), looked at the ground with the crosshair low (pitch about 35), walked to about 4 blocks, aimed at the ground just in front of its feet (look_at px), use ticks=1, and the enderman was seated in the boat. Hitting needs to be within 3 blocks: I stepped closer (to -64.1,85,12.1), then the axe (hotbar 5) with hit n=4 gap=25 at its torso killed it in about 6 hits. It took no damage on me. No pearl dropped (only XP).\n- The boat is still placed at about -64,84,14..15 (bearing about -20 from -64.1,85,12.1, about 3+ blocks away). Hits on it failed because it was beyond the 3-block entity reach. Last action: crouch forward 15 ticks toward it, then hit n=5 gap=4 to break it. If it broke, walk over it to pick up oak_boat (check the inventory).\n- Motor quirks: forward moves get refused for 'lava' at -63,86,12 (probably an orange warped fungus, but a lava hazard was also reported 1.3 blocks away at bearing -63, so keep away from the east side there; magma about 2 blocks at bearing -16). Back and sideways moves are unchecked. look_at bearing resets pitch to about 10-15; look dpitch is relative (don't overshoot to 86).\nNext: recover the boat; scan at pitch 15 for a calm enderman on flat ground (others were seen S and SE of -65,86,10); repeat the trap: boat on the ground about 1 block in front of its feet on my side, step to within 3 blocks, axe hits at its torso, walk onto the drop spot for the pearl, break the boat with quick hits (within 3 blocks) and walk over it. Eat raw beef when food gets low (9 now). After pearls (or if endermen run out), pie_scan to find the fortress for blaze rods. Avoid: looking at enderman heads; two endermen at once; walking east of the trap site (reported lava); chasing animals with fight."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE)."
+}

@@ -1,0 +1,693 @@
+{
+ "attempt_id": "20261030-124526-direct2-i1",
+ "segment": "END_one_cycle_continue",
+ "started": "2026-10-30T12:45:26",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 84,
+    "outcomes": {
+     "ok": 84
+    },
+    "latency_s": 653.5,
+    "tokens_in": 7524722,
+    "tokens_out": 58828
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/END_one_cycle_continue/20261030-124526-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/END_one_cycle_continue/20261030-124526-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 12921,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": true,
+      "health": 200.0,
+      "phase": "landing_approach",
+      "crystals": 10,
+      "seen_alive": true
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 12926,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": true,
+      "health": 200.0,
+      "phase": "landing_approach",
+      "crystals": 10,
+      "seen_alive": true
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 590.65,
+ "igt_budget_s": 1200.0,
+ "rta_s": 1963.48,
+ "pauses": {
+  "count": 1753,
+  "paused_s": 924.14,
+  "by_reason": {
+   "think_arbiter": 664.57,
+   "aim_check": 259.57
+  }
+ },
+ "agent_igt_estimate_s": 595.35,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "dragon",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "end.arrived",
+   "end.inside_ring",
+   "exit.eye_sank",
+   "exit.throw_1",
+   "exit.throw_2"
+  ]
+ },
+ "executive_steps": 93,
+ "decisions": 92,
+ "skills": {
+  "direct.scan": 3,
+  "direct.prims": 89
+ },
+ "skill_results": {
+  "direct.scan:succeeded:core.ok": 3,
+  "direct.prims:succeeded:core.ok": 76,
+  "direct.prims:failed:direct.damaged": 9,
+  "direct.prims:failed:direct.primitive_error": 2,
+  "direct.prims:failed:direct.pillar_missed": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 12272,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 799658.349,
+  "igt_ticks": 12926,
+  "paused": false,
+  "dimension": "minecraft:the_end",
+  "pos": [
+   21.299580784146844,
+   62.0,
+   15.624327268784658
+  ],
+  "yaw": 90.000732421875,
+  "pitch": 20.24998664855957,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 0,
+  "screen": null,
+  "inventory": {
+   "minecraft:stone_axe": 1,
+   "minecraft:white_bed": 7,
+   "minecraft:cobblestone": 126,
+   "minecraft:obsidian": 1,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:cooked_beef": 12,
+   "minecraft:arrow": 48,
+   "minecraft:bow": 1,
+   "minecraft:water_bucket": 1,
+   "minecraft:end_stone": 18,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": true,
+   "health": 200.0,
+   "phase": "landing_approach",
+   "crystals_alive": 10
+  }
+ },
+ "oracle_samples": 1917,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/END_one_cycle_continue/20261030-124526-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 1753,
+  "frozen_s": 926.38,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 11805,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 2205,
+  "step_wall_s": 552.42,
+  "barrier_wall_s": 24.94,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 84,
+  "steps": 92,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 71,
+   "action_failed": 12
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 92,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 84,
+    "outcomes": {
+     "ok": 84
+    },
+    "tokens_in": 328,
+    "cache_read": 7117244,
+    "cache_write": 407150,
+    "tokens_out": 58828,
+    "usd_billed": 0.0,
+    "usd_shadow": 5.8585,
+    "shadow_estimated": true,
+    "latency_p50_s": 7.08,
+    "latency_p90_s": 11.31
+   }
+  },
+  "calls_by_role": {
+   "direct2": 84
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 5.8585,
+  "think_wall_s": 664.2,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 84,
+  "prefix_sha": "0231cb452d1c6e74",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_end": {
+     "cells": 97,
+     "trail": 216
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 118s; 70 blocks walked within 15 blocks of (26, -0), 16 cells",
+     "center": [
+      26.1,
+      -0.1
+     ],
+     "radius": 15.5,
+     "cells": 16,
+     "path": 69.6,
+     "t": 555.6,
+     "dim": "the_end"
+    }
+   ],
+   "loop_replans": 1,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 12262,
+    "refused": 0,
+    "samples": 216,
+    "sightings": 1097,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/END_one_cycle_continue/20261030-124526-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "back_overworld",
+    "blaze_rods_7",
+    "eyes_12",
+    "in_the_end",
+    "on_island",
+    "pearls_12",
+    "portal_room",
+    "stronghold_estimate"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "dragon",
+     "dragon_killed"
+    ],
+    "done_milestones": [
+     "back_overworld",
+     "blaze_rods_7",
+     "eyes_12",
+     "in_the_end",
+     "on_island",
+     "pearls_12",
+     "portal_room",
+     "stronghold_estimate"
+    ],
+    "ops_accepted": 7,
+    "ops_rejected": 0,
+    "stuck": 3,
+    "code_steers": 3,
+    "status_changes": 29,
+    "longest_same_reason_streak": 2,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 104,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 22,
+   "refreshed": 60,
+   "yields": 0,
+   "by_source": {
+    "alarm": 8,
+    "safety_screen": 4,
+    "stuck:L1": 1,
+    "stuck:L4": 4,
+    "stuck:L5": 1,
+    "stuck:L5 watchdog": 3,
+    "stuck:L2 spatial": 1
+   },
+   "by_severity": {
+    "warn": 18,
+    "high": 4
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: health 20 -> 14 within 1 s; health 20 -> 14 within 1 s",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 379.2,
+     "count": 7,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=wait_perch ticks=400: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 170, targeting True",
+     "igt_s": 74.4,
+     "count": 28,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L5 watchdog",
+     "key": "stuck:L5",
+     "severity": "warn",
+     "what": "no milestone / exit-gate progress for 125s IGT (4x this attempt)",
+     "why": "the goal is not getting closer",
+     "options": [
+      "change the approach, place or target",
+      "check NEXT / TREE for the current milestone"
+     ],
+     "evidence": "last intents: P79: \"Escape east, heal, keep waiting on fresh ground. Go in only on a wait_perch perch report. If perches stay absent, shoot the low crystals with the bow from the ground.\" -> running; ",
+     "igt_s": 562.4,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "ANCHOR_STALL: 20s IGT within 1 b of 21,63,3 with no gain and no block broken",
+     "why": "layered stuck detection, layer L4",
+     "options": [
+      "leave this spot: walk somewhere new (a frontier, another tree / hillside)",
+      "if digging, check the tool and the block"
+     ],
+     "evidence": "seconds 20.0, anchor 21,63,3",
+     "igt_s": 510.3,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "safety_screen",
+     "key": "safety:safety.eat",
+     "severity": "warn",
+     "what": "safety rule safety.eat: hungry: would pick survival.eat",
+     "why": "the coded safety screen's rule holds on this view",
+     "options": [
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 416.0,
+     "count": 4,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L2 spatial",
+     "key": "stuck:L2",
+     "severity": "warn",
+     "what": "stuck: no progress for 118s; 70 blocks walked within 15 blocks of (26, -0), 16 cells",
+     "why": "the spatial memory sees the path circling or stuck in one area",
+     "options": [
+      "go somewhere new (MAP frontier)",
+      "change the target"
+     ],
+     "evidence": "",
+     "igt_s": 555.6,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.health_drop",
+     "severity": "warn",
+     "what": "alarm.health_drop, alarm.hit_taken: health 20 -> 14 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the cause (mob, fall, fire)",
+      "retreat",
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 379.1,
+     "count": 3,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 84,
+   "opus_reasons": {},
+   "actions": {
+    "scan": 3,
+    "look_at": 56,
+    "move": 30,
+    "look": 10,
+    "goto_cell": 20,
+    "bed_setup": 1,
+    "hotbar": 5,
+    "use": 8,
+    "wait_perch": 34,
+    "pillar": 1,
+    "sneak": 2,
+    "wait_ticks": 5
+   },
+   "results": {
+    "OK": 79,
+    "FAILED": 12
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 76,
+     "FAILED": 12
+    },
+    "skill": {},
+    "v2": {
+     "OK": 3
+    }
+   },
+   "refusals": {
+    "direct.damaged": 9
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 10,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 476,
+   "notes": "End: bed_setup DONE (obsidian column 5,62-63,1; shield 4,62,0). Pit stance 2,61,0. Beds hotbar 2,4,5,8; beef slot 9. bed_bomb n=3 slots=2,4,5,8. goto_cell max <16 blocks per hop. A dragon seen low at/near the fountain has 4 times been a swoop that then charged me: go in only on a wait_perch perch/long-roar report. Dodge to fresh ground (never to old landings). Inside a cloud: pillar n=2 to escape ",
+   "last_actions": [
+    "#80 wait_perch ticks=400 -> OK [\"wait_perch: no perch in 400 ticks after 400 ticks; heard Dragon growls (right), Dragon roars (right), Dragon flaps (right), Dragon flaps\"] | moved 17.8b (dy +0.0) to 21.2 63.0 3.3; health 12 -> 19; 19.7s IGT",
+    "#81 hotbar slot=9; use ticks=35; wait_perch ticks=300 -> OK [\"wait_perch: FIREBALL: 'Dragon shoots': sprint 8+ blocks sideways now, out of where it lands after 100 ticks; heard Dragon roars\"] | did not move; health 19 -> 20; 6.7s IGT",
+    "#82 look_at target=bearing:0; move keys=forward,sprint ticks=28; look_at target=bearing:90 -> OK | moved 7.8b (dy +0.0) to 21.2 63.0 11.0; 2.2s IGT",
+    "#83 look_at target=bearing:0; move keys=forward,sprint ticks=14; look_at target=bearing:90 -> OK | moved 4.0b (dy -0.5) to 21.2 62.5 15.0; 1.5s IGT",
+    "#83 wait_perch ticks=400 -> OK [\"wait_perch: no perch in 400 ticks after 400 ticks; heard Dragon flaps (left), Dragon roars (left), Dragon flaps (right), Dragon roars (right)\"] | moved 0.6b (dy -0.5) to 21.3 62.0 15.6; 20.0s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 5.859,
+    "igt_s": 590.6,
+    "think_wall_s": 664.2,
+    "think_wall_s_per_decision": 7.91,
+    "usd_per_igt_min": 0.595,
+    "decisions_per_igt_min": 8.5,
+    "think_wall_s_per_igt_min": 67.5
+   }
+  },
+  "direct2": {
+   "turns": 84,
+   "step_turns": 84,
+   "summary_turns": 3,
+   "repair_turns": 0,
+   "seed_turns": 3,
+   "chapters": 4,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 153469,
+   "tokens": {
+    "input": 328,
+    "cache_read": 7117244,
+    "cache_write": 407150,
+    "output": 58828
+   },
+   "images": 161,
+   "reflects": {
+    "start": 1,
+    "damaged": 11,
+    "stuck": 13,
+    "tree node dragon_killed stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 3
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 7.09,
+   "latency_p90_s": 11.31,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 84729,
+    "cache_write": 4847,
+    "output": 700
+   },
+   "chapter_summaries": [
+    "CHAPTER SUMMARY (End, dragon fight, IGT ~2:21).\nSub-goal: kill the dragon in one cycle with beds at its first perch on the fountain (bedrock pillar at x0 z0).\nDone so far:\n- Arrived at the buried platform 100,49,0 and stair-dug to the surface at ~73,60,10. Moved to z~13 and went west on the surface,",
+    "CHAPTER SUMMARY (End, dragon fight, IGT ~5:30). Sub-goal: kill the dragon in ONE CYCLE with beds at its first real perch on the fountain (bedrock pillar at x0 z0).\nSetup (done, verified earlier): bed_setup built an obsidian column at 5,62,1 + 5,63,1 and a shield at 4,62,0. The bed_bomb stance is the",
+    "CHAPTER SUMMARY (End, dragon fight, IGT ~8:55). Sub-goal: kill the dragon in ONE CYCLE with beds at a real perch on the fountain (bedrock pillar at x0 z0).\nSetup (done, verified): obsidian column at 5,62,1 + 5,63,1, shield obsidian at 4,62,0. The bed_bomb stance is the pit cell 2,61,0 (goto_cell x=2"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 8.5,
+   "think_wall_s_per_igt_min": 67.5
+  },
+  "arbiter_tiers": {
+   "commander": 92
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/END_one_cycle_continue/20261030-124526-direct2-i1/video.mp4",
+  "bytes": 93617268,
+  "fps_out": 4.0,
+  "frames": 5492,
+  "duplicates": 34,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 23,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    61.0,
+    2.785
+   ],
+   [
+    146.7,
+    2.619
+   ],
+   [
+    238.3,
+    2.465
+   ],
+   [
+    432.6,
+    2.689
+   ],
+   [
+    611.1,
+    2.986
+   ],
+   [
+    692.2,
+    2.79
+   ],
+   [
+    1121.5,
+    3.127
+   ],
+   [
+    1429.3,
+    2.877
+   ],
+   [
+    1512.4,
+    2.547
+   ],
+   [
+    1794.3,
+    2.791
+   ],
+   [
+    1956.7,
+    2.961
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

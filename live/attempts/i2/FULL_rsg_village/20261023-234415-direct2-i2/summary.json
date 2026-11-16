@@ -1,0 +1,742 @@
+{
+ "attempt_id": "20261023-234415-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-23T23:44:15",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 858,
+    "outcomes": {
+     "ok": 858
+    },
+    "latency_s": 13612.0,
+    "tokens_in": 82429151,
+    "tokens_out": 523456
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-234415-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-234415-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 191557,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 191557,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 3370.0,
+ "igt_budget_s": 21600.0,
+ "rta_s": 23687.03,
+ "pauses": {
+  "count": 10065,
+  "paused_s": 15849.07,
+  "by_reason": {
+   "think_arbiter": 13646.19,
+   "aim_check": 2202.88
+  }
+ },
+ "agent_igt_estimate_s": 3376.65,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 886,
+ "decisions": 886,
+ "skills": {
+  "commander.reread": 3,
+  "direct.scan": 90,
+  "direct.prims": 788,
+  "direct.block": 4
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 3,
+  "direct.scan:succeeded:core.ok": 89,
+  "direct.prims:succeeded:core.ok": 723,
+  "direct.prims:failed:direct.target_mismatch": 7,
+  "direct.prims:failed:motor.no_progress": 4,
+  "direct.prims:failed:direct.bridge_blocked": 3,
+  "direct.prims:failed:direct.damaged": 2,
+  "direct.prims:failed:motor.out_of_reach": 2,
+  "direct.block:succeeded:core.ok": 3,
+  "direct.prims:failed:direct.pillar_missed": 3,
+  "direct.prims:failed:motor.target_occluded": 3,
+  "direct.prims:failed:motor.hud_unreadable": 4,
+  "direct.prims:failed:core.timeout": 3,
+  "direct.prims:failed:motor.item_missing": 1,
+  "direct.prims:failed:motor.opening_found": 3,
+  "direct.scan:failed:direct.primitive_error": 1,
+  "direct.prims:failed:direct.primitive_error": 20,
+  "direct.prims:failed:motor.aim_not_converged": 3,
+  "direct.prims:failed:motor.screen_not_open": 1,
+  "direct.prims:failed:motor.break_timeout": 4,
+  "direct.prims:failed:motor.f3_unreadable": 1,
+  "direct.block:failed:direct.out_of_reach": 1,
+  "direct.prims:failed:direct.bridge_no_edge_target": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 139293,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 256110.272,
+  "igt_ticks": 191557,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -149.57460555353015,
+   70.0,
+   225.4840648304179
+  ],
+  "yaw": 179.69140625,
+  "pitch": 21.149930953979492,
+  "health": 20.0,
+  "food": 17,
+  "sneaking": true,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:furnace": 1,
+   "minecraft:purple_bed": 2,
+   "minecraft:cooked_porkchop": 2,
+   "minecraft:cobblestone": 18,
+   "minecraft:stone_axe": 1,
+   "minecraft:spruce_log": 8,
+   "minecraft:sweet_berries": 1,
+   "minecraft:crafting_table": 1,
+   "minecraft:egg": 2,
+   "minecraft:spruce_stairs": 2,
+   "minecraft:spruce_sapling": 1,
+   "minecraft:wheat_seeds": 8,
+   "minecraft:dirt": 142,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:mossy_cobblestone": 1,
+   "minecraft:cobblestone_stairs": 1,
+   "minecraft:wheat": 1,
+   "minecraft:diorite": 15,
+   "minecraft:sand": 1,
+   "minecraft:gravel": 6,
+   "minecraft:leather": 2,
+   "minecraft:andesite": 10,
+   "minecraft:rotten_flesh": 2,
+   "minecraft:flint": 2,
+   "minecraft:mutton": 2,
+   "minecraft:white_wool": 1,
+   "minecraft:granite": 6,
+   "minecraft:potato": 4,
+   "minecraft:pumpkin": 2
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 23258,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-234415-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 10065,
+  "frozen_s": 15860.98,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 67360,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 15999,
+  "step_wall_s": 4820.76,
+  "barrier_wall_s": 211.14,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 854,
+  "steps": 885,
+  "verified": 1,
+  "failed": 2,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 68,
+   "next": 782,
+   "loop_detected": 4
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 4,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 885,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6-sol": {
+    "provider": "codex",
+    "calls": 858,
+    "outcomes": {
+     "ok": 858
+    },
+    "tokens_in": 5122911,
+    "cache_read": 77306240,
+    "cache_write": 0,
+    "tokens_out": 523456,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 14.09,
+    "latency_p90_s": 23.05
+   }
+  },
+  "calls_by_role": {
+   "direct2": 858
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 13644.3,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 854,
+  "prefix_sha": "ad3c26f9f5076971",
+  "mode": "commander",
+  "landmarks": 13,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x2 (last: \"verify:fields_ok verify: fields_ok(inventory): FAILED (inventory unknown)\")"
+  ],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 364,
+     "trail": 1025
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 110s; 68 blocks walked within 15 blocks of (-128, 227), 16 cells",
+     "center": [
+      -128.0,
+      227.1
+     ],
+     "radius": 15.2,
+     "cells": 16,
+     "path": 67.6,
+     "t": 116.0,
+     "dim": "overworld"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 60s; 39 blocks walked within 9 blocks of (-89, 196), 11 cells",
+     "center": [
+      -88.6,
+      196.1
+     ],
+     "radius": 9.2,
+     "cells": 11,
+     "path": 39.4,
+     "t": 1008.2,
+     "dim": "overworld"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 105s; 67 blocks walked within 14 blocks of (40, 220), 19 cells",
+     "center": [
+      40.4,
+      219.6
+     ],
+     "radius": 13.9,
+     "cells": 19,
+     "path": 67.0,
+     "t": 1421.7,
+     "dim": "overworld"
+    }
+   ],
+   "loop_replans": 3,
+   "dead_end_rejections": 0,
+   "ascii_shown": 4,
+   "deaths": 0,
+   "stats": {
+    "observations": 139279,
+    "refused": 0,
+    "samples": 1025,
+    "sightings": 54819,
+    "outcomes": 7,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-234415-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "cobblestone_16",
+    "crafting_table",
+    "furnace",
+    "logs"
+   ],
+   "auto_landmarks": 11,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "wooden_pickaxe",
+     "wooden_pickaxe.s.open_table"
+    ],
+    "done_milestones": [
+     "cobblestone_16",
+     "crafting_table",
+     "furnace",
+     "logs"
+    ],
+    "ops_accepted": 11,
+    "ops_rejected": 0,
+    "stuck": 15,
+    "code_steers": 9,
+    "status_changes": 58,
+    "longest_same_reason_streak": 3,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 917,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 111,
+   "refreshed": 331,
+   "yields": 0,
+   "by_source": {
+    "safety_screen": 5,
+    "stuck:L1": 22,
+    "stuck:L5": 2,
+    "stuck:L2 spatial": 3,
+    "stuck:L4 supervisor.stall": 22,
+    "supervisor.clock": 26,
+    "stuck:L5 watchdog": 16,
+    "alarm": 11,
+    "stuck:L5 loop_breaker": 1,
+    "stuck:L4": 3
+   },
+   "by_severity": {
+    "warn": 103,
+    "info": 3,
+    "high": 5
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "safety_screen",
+     "key": "safety:safety.eat",
+     "severity": "warn",
+     "what": "safety rule safety.eat: hungry: would pick survival.eat",
+     "why": "the coded safety screen's rule holds on this view",
+     "options": [
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 3263.2,
+     "count": 18,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=attack ticks=220: nothing changed (position, facing, F3 target, inventory) for 8.6s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 171, targeting True",
+     "igt_s": 3271.7,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4 supervisor.stall",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "ANCHOR_STALL: 20s IGT within 1 b of -150,71,226 with no gain and no block broken",
+     "why": "layered stuck detection, layer L4",
+     "options": [
+      "leave this spot: walk somewhere new (a frontier, another tree / hillside)",
+      "if digging, check the tool and the block"
+     ],
+     "evidence": "seconds 20.1, anchor -150,71,226",
+     "igt_s": 3314.3,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L5 watchdog",
+     "key": "stuck:L5",
+     "severity": "warn",
+     "what": "6 decisions in a row changed nothing observable (position, facing, target, inventory, health)",
+     "why": "the current approach is not affecting the world",
+     "options": [
+      "change the approach: another target, action or place",
+      "scan, then pick a new target"
+     ],
+     "evidence": "last intents: P834: \"Remain sheltered until daylight, then check for nearby hostiles before opening.\" -> running; P835: \"Stay enclosed until daylight, then check outside before leaving.\" -> running; P",
+     "igt_s": 3263.2,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.route_change",
+     "severity": "warn",
+     "what": "core.route_change: stall level 3: no ledger progress for 3016 s in overworld_kit",
+     "why": "a milestone deadline of the phase table expired",
+     "options": [
+      "its recommended skill is offered; or keep the current plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 3314.3,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 855,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 3,
+    "scan": 90,
+    "look_at": 318,
+    "move": 364,
+    "mine_target": 76,
+    "look": 93,
+    "wait_ticks": 57,
+    "stairs": 22,
+    "hotbar": 48,
+    "bridge": 8,
+    "sneak": 54,
+    "inventory": 42,
+    "mine_at": 4,
+    "use": 38,
+    "click_slot": 41,
+    "pillar": 5,
+    "tunnel": 6,
+    "retrace": 10,
+    "shelter": 5,
+    "hit": 13,
+    "fight": 5,
+    "seal": 1,
+    "attack": 2,
+    "swap_hands": 1,
+    "drop": 1
+   },
+   "results": {
+    "FAILED": 69,
+    "OK": 816
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 723,
+     "FAILED": 65
+    },
+    "skill": {
+     "FAILED": 2,
+     "OK": 1
+    },
+    "v2": {
+     "OK": 92,
+     "FAILED": 2
+    }
+   },
+   "refusals": {
+    "direct.damaged": 2
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 83,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 204,
+   "notes": "Closed cobblestone shelter at -149.6,71,226.5; F3 confirms roof at -150,73,226, light 0. Day17992, health20, hunger17; zombie audible outside. Keep waiting until daylight. Cooked pork x2, cobblestone x18.",
+   "last_actions": [
+    "#850 look dpitch=10 dyaw=0 -> OK | did not move; facing -166/68 -> -166/78; target dirt -> grass_block; 0.0s IGT",
+    "#851 sneak on=True; mine_target expect=minecraft:grass_block -> OK | did not move; facing -166/78 -> -56/86; target grass_block -> dirt; 0.8s IGT",
+    "#852 wait_ticks ticks=10; look dyaw=-124 dpitch=-65 -> OK | did not move; facing -56/86 -> 180/21; 0.1s IGT",
+    "#853 move keys=forward ticks=15 -> OK | moved 1.0b (dy +0.0) to -149.6 70.0 225.5; target dirt -> grass_block; 1.0s IGT",
+    "#854 mine_target expect=minecraft:grass_block -> OK | did not move; target grass_block -> dirt; 1.6s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 3370.7,
+    "think_wall_s": 13644.3,
+    "think_wall_s_per_decision": 15.96,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 15.2,
+    "think_wall_s_per_igt_min": 242.9
+   }
+  },
+  "direct2": {
+   "turns": 858,
+   "step_turns": 854,
+   "summary_turns": 34,
+   "repair_turns": 4,
+   "seed_turns": 34,
+   "chapters": 35,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 157561,
+   "tokens": {
+    "input": 5122911,
+    "cache_read": 77306240,
+    "cache_write": 0,
+    "output": 523456
+   },
+   "images": 1695,
+   "reflects": {
+    "start": 1,
+    "stuck": 198,
+    "tree node logs stuck": 1,
+    "damaged": 2,
+    "loop": 15,
+    "tree node logs.s.mine stuck": 1,
+    "loop_detected": 4,
+    "tree node food stuck": 1,
+    "tree node flint stuck": 1,
+    "tree node flint.s.aim stuck": 1,
+    "tree node wooden_pickaxe stuck": 1,
+    "tree node wooden_pickaxe.s.place_table stuck": 1,
+    "tree node wooden_pickaxe.s.place_table.s.open_table stuck": 1,
+    "tree node wooden_pickaxe.s.open_table stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 89
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 14.09,
+   "latency_p90_s": 23.05,
+   "tokens_per_turn": {
+    "input": 5971,
+    "cache_read": 90101,
+    "cache_write": 0,
+    "output": 610
+   },
+   "chapter_summaries": [
+    "Sub-goal: obtain food from the taiga village, eat to hunger 18+, and recover from 18 to 20 health before taking more risks. Current position is -136.1, 72, 223.8, facing south; IGT 59 seconds in this segment, day time 6315 (day). A farmer\u2019s tiny wheat plot lies northeast, roughly around x -132, y72-",
+    "Chapter 2 continuation, steps 31\u201360. Goal is safe food collection, then iron and portal supplies. Current state before this answer: Overworld taiga at feet -125.7, 73, 217.5, facing east pitch 41, crouched. Health 18, hunger 15, no armor, daytime 6716; no hostile seen. This answer orders a short jum",
+    "Chapter 3, steps 61\u201388. Sub-goal: obtain food and recover health, then gather iron and portal supplies. Current position before this answer: Overworld taiga at -122.9, 71.0, 239.5, facing east yaw -83 pitch 15. Health 18, hunger 19, no armor, daytime 7163; no hostile seen. F3 targets a sweet berry b",
+    "Chapter 4, steps 89\u2013115. Sub-goal: obtain substantial food in the taiga village, then gather iron, flint, bucket, shield, and portal supplies. Current position before this answer: Overworld -144.8, 72.0, 230.0, facing southeast yaw -24.7 pitch -12.6; health 20, hunger 17, day time 7614. F3 targets t",
+    "Chapter 5, steps 116\u2013141. Goal remains safe food, then iron, flint, bucket, shield, and portal supplies. Current position before this answer: Overworld -136.8, 71, 217.3, facing east yaw -90, health 20, food 19, daytime 8019. The north/left side is a steep drop toward a river; do not step off it. Th",
+    "Chapter 6, steps 142\u2013167. Sub-goal: obtain flint from river gravel, then food and iron for the portal kit. Current position before this answer: Overworld river at -114.6, 62.6, 199.9, facing north-northeast yaw -158 pitch 35. Health 20, food 19, no armor. Day time 9402. F3 targets gravel at -113, 61",
+    "Chapter 7, steps 168\u2013197. Goal: safely obtain flint, then substantial food and iron for the portal kit. Current state before this answer: Overworld riverbank at -110.3, 64, 196.7, standing on a two-block spruce-log pillar above shallow water, facing south yaw 12.6 with pitch 90. Health 20, food 19, ",
+    "Chapter 8, steps 198\u2013222. Goal: get substantial food, then iron and flint for the Overworld portal kit. Current position before this answer: sheltered at -94.5,70,197.5 in taiga, facing east yaw -90 pitch 50. Day time 86 (new morning), health 20, food 19, zero deaths in this segment. F3 targets cobb",
+    "Chapter 9, steps 223\u2013244. Sub-goal remains substantial food, then iron and flint for bucket, shield, and portal kit. Current state before this answer: Overworld taiga at -85.7,70,193.7, facing south yaw 0 pitch 15; health 20, food 19, no armor, day time 500. A spruce trunk and grass rise stopped a s",
+    "Chapter 10, steps 245\u2013270. Sub-goal remains a dependable food reserve, then iron, flint, bucket, shield, and portal supplies. Current position before this answer: Overworld taiga at -88.5,73.0,209.1, facing south yaw 0 pitch 30. Health 20, hunger 19, no armor; day time 1456. This answer orders a 30-",
+    "Chapter 11, steps 271\u2013292. Sub-goal: build a dependable food reserve, then obtain iron, flint, bucket, shield, and portal supplies. Current position before this answer: Overworld plains at -22.7,72.0,247.2, facing southeast yaw -55 pitch 27. Health 20, hunger 17, no armor, day time 2415. F3 targets ",
+    "Chapter 12, steps 293\u2013314. Goal: survive, secure food, flint and iron for the Overworld portal kit. Current state before this answer: Overworld at 10.6,70.9,302.4, facing south yaw 0 pitch 71, IN THE AIR, falling toward a small pond. Health 20, hunger 16, no armor; day time 3746. F3 targeted water o",
+    "Chapter 13, steps 315\u2013339. Sub-goal: secure food, flint and iron for the Overworld portal kit. Current position before this answer: Overworld plains at 20.5,68,249.2, facing south yaw 24.8 pitch 36.9. Health 20, hunger 15, no armor; day time 4762. A furnace is placed and targeted at 19,68,251. Its U",
+    "Chapter 14, steps 340\u2013362. Sub-goal: obtain food, flint, and iron for the Overworld portal kit while staying safe. Current position before this answer: 28.6,68,288.5 in a short westward cut through dirt, facing west yaw 90 pitch 30. Health 20, hunger 20, day time 6485. F3 targets grass_block at 27,6",
+    "Chapter 15, steps 363\u2013387. Goal: obtain food, then iron and flint for the Overworld portal kit; preserve the zero-death run. Current position before this answer is -16.9,71.3,299.3 in plains, facing yaw 150 pitch -32, stone axe held in hotbar slot 5. Health and hunger are both 20, no armor; day time",
+    "Chapter 16, steps 388\u2013414. Sub-goal: secure food, then iron and flint for bucket, shield and Overworld portal; preserve health. Current position -4.3,72,280.0 in plains, facing east yaw -79 pitch 36, full health and hunger, day time 7818. A furnace is placed directly ahead at -3,72,280, and its UI i",
+    "Chapter 17, steps 415\u2013438. Sub-goal: get flint and iron for the Overworld portal kit, maintain food and a zero-death run. Current position before this answer: 27.9,79,215.8 on a rainy mountain gravel shelf, facing north yaw 180 pitch 45. Health 20, hunger 20, no armor; day time 8997. A short northwa",
+    "Chapter 18, steps 439\u2013461. Sub-goal: obtain iron and flint for the Overworld portal kit while preserving the run. Current position before the pending action: Overworld mountains at 21.5,62,218.5, facing west yaw 90.8 pitch 39.6. Health 20, hunger 20, no armor; day time 10565. F3 targets stone at 19,",
+    "Chapter 19, steps 462\u2013489. Sub-goal: survive dusk, place a bed, then change the stalled search for iron, flint and food. Current verified F3 at 40.1,77,215.2 in rainy Overworld mountains, facing north yaw 180, pitch 55 before this answer. Health 20, hunger 20, no armor; day time 11269. F3 targeted s",
+    "Chapter 20, steps 490\u2013514. Goal remains food, iron and flint for the Overworld portal kit, with zero deaths. Current verified position before the pending look: 35.2,80,185.3 in rainy mountains, facing east yaw -90 pitch 49. Health 20, hunger 20, no armor; day time 532. Several white sheep are visibl",
+    "Chapter 21, steps 515\u2013538. Goal: gather food, then find iron and flint for the Overworld portal kit while keeping the run safe. Current verified position before the pending fight is 65.7,80.2,168.3 in rainy mountains, facing yaw -57 pitch 32. Health 20, hunger 20, no armor, day time 1238. Three shee",
+    "Chapter 22, steps 539\u2013560. Goal: secure food, then iron and flint for the Overworld portal kit without dying. Current F3 position is 81.2,80,192.7 in rainy mountains, facing south yaw 0 pitch 10. Health and hunger are 20; day time 2673. A southward sprint-jump moved 16.5 blocks uphill from 81.2,75,1",
+    "Chapter 23, steps 561\u2013581. Goal remains iron and flint for the Overworld portal kit, with food and survival maintained. Current F3 before pending scan: 61.6,77,208.1 in rainy mountains, facing west yaw85 pitch20. Health 20, hunger 20, no armor; day time 3138. The last westward sprint crossed 11.1 bl",
+    "Chapter 24, steps 583\u2013605. Goal: safely obtain iron and flint for portal kit; replace the broken stone pickaxe and restore crafting. Current verified state before pending southwest move: Overworld mountains at 62.3,77,208.5, facing east yaw -88 pitch15, crouched, full health 20 and hunger 20, no arm",
+    "Chapter 25, steps 606\u2013627. Goal remains a safe Overworld portal kit: usable pickaxe, iron, flint and food. Current F3 before pending crouched edge check: -2.6,83,215.3 in rainy mountains, facing south yaw 0 pitch35; full health 20 and hunger 20, no armor, day time 5493. A standing south move stopped",
+    "Chapter 26, steps 628\u2013649. Goal remains food, a usable pickaxe, iron and flint for the Overworld portal kit, with no deaths. Current verified F3: 34.1,78,224 in rainy mountains, facing southeast yaw -45 pitch 30 before this answer; health 20, hunger 20, no armor, day time 5961. The pending action fa",
+    "Chapter 27, steps 650\u2013669. Goal remains food, usable pickaxe, iron and flint for the Overworld portal kit; zero deaths. Current verified F3 before pending scan: -1.2,68.1,256.6 in rainy plains, facing southwest yaw45 pitch10, full health 20 and hunger 20, no armor, day time 6499. The pending action ",
+    "Chapter 28, steps 670\u2013690. Goal remains safe food and an Overworld portal kit; no death or damage this chapter. Current F3 before pending crop aim: -122.7,73.3,217.6 in taiga, facing yaw105 pitch15, health 20, hunger 18, day time 7804. A village farm is immediately ahead-left in image 0: clearly ora",
+    "Chapter 29, steps 691\u2013718. Goal remains safe food and an Overworld portal kit; no death or health loss this chapter. Current verified F3: -126.9,73,218.7 in taiga village farm, facing east yaw -99.5 pitch15, health 20, hunger 18, day time 8730. The pending action retraces n=6 along known footing tow",
+    "Chapter 30, steps 719\u2013739. Goal remains a safe Overworld portal kit, with food and village loot as immediate priorities. Current F3 before pending leaf mine: -125.3,72.2,214.8 in taiga, facing west yaw90 pitch25; full health 20, food 18, no verified armor, day time 9125. F3 targets spruce leaves at ",
+    "Chapter 31, steps 740\u2013763. Goal remains food and a safe Overworld portal kit; no damage or death this chapter. Current verified F3 before pending move: -122.5,71.9,227.7 in taiga, facing west yaw90 pitch30, full health 20, day time 9622. Last verified hunger was 17; I ate one sweet berry during this",
+    "Chapter 32, steps 764\u2013786. Goal remains food and a safe Overworld portal kit; no health loss or death. Current verified F3 before pending move: -139.7,72.0,225.0 in taiga, facing north yaw180 pitch15, health20, hunger17, day time10028. Pending action faces northwest yaw135 and walks forward 20 ticks",
+    "Chapter 33, steps 787\u2013810. Goal remains food and an Overworld portal kit; no health loss or death this chapter. Current F3 before the pending action: -150.7,72.0,223.9, facing yaw64.3 pitch33.9, targeting a lit campfire at -154,71,225. Health20, hunger17, day time10333; enough daylight remains, but ",
+    "Chapter 34, steps 811\u2013835. Goal remains a safe Overworld portal kit; food and a usable pickaxe are immediate needs. No damage or death this chapter. Current F3: -149.6,71.0,226.5 in a closed cobblestone shelter, facing west yaw90 and looking up pitch -80. F3 confirms cobblestone roof at -150,73,226;"
+   ],
+   "model": "gpt-6-sol",
+   "effort": "xhigh",
+   "decisions_per_igt_min": 15.2,
+   "think_wall_s_per_igt_min": 242.9
+  },
+  "arbiter_tiers": {
+   "commander": 885
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-234415-direct2-i2/video.mp4",
+  "bytes": 122272922,
+  "fps_out": 4.0,
+  "frames": 5752,
+  "duplicates": 18,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 24,
+  "chunk_failures": [],
+  "stopped_early": "size cap 150 MB reached",
+  "fps_changes": [
+   [
+    60.4,
+    0.298
+   ],
+   [
+    856.0,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

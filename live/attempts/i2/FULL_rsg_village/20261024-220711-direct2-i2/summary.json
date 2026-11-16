@@ -1,0 +1,717 @@
+{
+ "attempt_id": "20261024-220711-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-24T22:07:11",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 1363,
+    "outcomes": {
+     "ok": 1362,
+     "timeout": 1
+    },
+    "latency_s": 11354.7,
+    "tokens_in": 130219432,
+    "tokens_out": 990306
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-220711-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-220711-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 186246,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 186246,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 6230.4,
+ "igt_budget_s": 21600.0,
+ "rta_s": 34569.36,
+ "pauses": {
+  "count": 23322,
+  "paused_s": 20646.47,
+  "by_reason": {
+   "think_arbiter": 13931.22,
+   "aim_check": 6715.25
+  }
+ },
+ "agent_igt_estimate_s": 6234.6,
+ "deaths": 4,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.iron_8",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 1922,
+ "decisions": 1916,
+ "skills": {
+  "commander.reread": 23,
+  "direct.scan": 85,
+  "direct.prims": 1667,
+  "direct.pie_scan": 34,
+  "direct.block": 56
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 23,
+  "direct.scan:succeeded:core.ok": 85,
+  "direct.prims:succeeded:core.ok": 1531,
+  "direct.prims:failed:direct.target_mismatch": 6,
+  "direct.pie_scan:succeeded:core.ok": 33,
+  "direct.prims:failed:direct.damaged": 26,
+  "direct.prims:failed:motor.below_lava_sea": 1,
+  "direct.prims:failed:motor.no_support": 23,
+  "direct.prims:failed:motor.item_missing": 6,
+  "direct.prims:failed:motor.lava_ahead": 8,
+  "direct.prims:failed:motor.f3_unreadable": 7,
+  "direct.prims:failed:direct.bridge_blocked": 4,
+  "direct.pie_scan:failed:direct.primitive_error": 1,
+  "direct.prims:failed:direct.no_target": 4,
+  "direct.prims:failed:direct.pillar_missed": 7,
+  "direct.block:succeeded:core.ok": 51,
+  "direct.prims:failed:motor.aim_not_converged": 4,
+  "direct.prims:failed:motor.out_of_reach": 4,
+  "direct.prims:failed:direct.bridge_no_edge_target": 1,
+  "direct.prims:unverified:core.evidence_missing": 1,
+  "direct.prims:cancelled:core.aborted": 4,
+  "direct.prims:failed:motor.break_timeout": 5,
+  "direct.block:failed:motor.target_occluded": 1,
+  "direct.prims:failed:motor.target_occluded": 2,
+  "direct.block:failed:direct.out_of_reach": 2,
+  "direct.block:failed:direct.too_many_blocks": 2,
+  "direct.prims:failed:motor.no_progress": 12,
+  "direct.prims:failed:direct.primitive_error": 4,
+  "direct.prims:failed:motor.opening_found": 2,
+  "direct.prims:failed:motor.cell_refilled": 1,
+  "direct.prims:failed:motor.hud_unreadable": 4
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 215072,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 347569.498,
+  "igt_ticks": 186246,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -105.30000001192093,
+   30.024424088213678,
+   162.5411778370878
+  ],
+  "yaw": -89.3997802734375,
+  "pitch": 90.0,
+  "health": 12.5,
+  "food": 17,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 33848,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-220711-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 23322,
+  "frozen_s": 20669.31,
+  "oracle_calls": 70
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 120167,
+  "free_wall_s": 312.37,
+  "watchdog_freezes": 0,
+  "steps": 50043,
+  "step_wall_s": 7408.86,
+  "barrier_wall_s": 450.86,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 1347,
+  "steps": 1872,
+  "verified": 22,
+  "failed": 1,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 1194,
+   "action_failed": 138,
+   "loop_detected": 4,
+   "yielded": 4,
+   "death": 3,
+   "respawn": 4,
+   "repair_failed": 19
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 15,
+  "invalid_programs": 19,
+  "coded_decisions": 0,
+  "commander_decisions": 1865,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 1363,
+    "outcomes": {
+     "ok": 1362,
+     "timeout": 1
+    },
+    "tokens_in": 5336,
+    "cache_read": 122844121,
+    "cache_write": 7369975,
+    "tokens_out": 990306,
+    "usd_billed": 0.0,
+    "usd_shadow": 103.3561,
+    "shadow_estimated": true,
+    "latency_p50_s": 6.95,
+    "latency_p90_s": 13.17
+   }
+  },
+  "calls_by_role": {
+   "direct2": 1363
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 103.3561,
+  "think_wall_s": 13926.4,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 1366,
+  "prefix_sha": "ca6673bf40a2467f",
+  "mode": "commander",
+  "landmarks": 32,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x1 (last: \"verify:fields_ok verify: fields_ok(f3): FAILED (f3 suspect)\")"
+  ],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 237,
+     "trail": 1257
+    },
+    "the_nether": {
+     "cells": 275,
+     "trail": 1392
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 4,
+   "deaths": 4,
+   "stats": {
+    "observations": 212635,
+    "refused": 0,
+    "samples": 2649,
+    "sightings": 266225,
+    "outcomes": 46,
+    "spots": 0,
+    "transits": 5
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-220711-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "iron_ore",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": 5415.9,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "stone_axe",
+     "stone_axe.g.gather_oak_log",
+     "stone_axe.g.gather_oak_log.s.open_table"
+    ],
+    "done_milestones": [
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "iron_ore",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 34,
+    "ops_rejected": 11,
+    "stuck": 42,
+    "code_steers": 40,
+    "status_changes": 443,
+    "longest_same_reason_streak": 4,
+    "deaths": 4,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 1992,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 183,
+   "refreshed": 662,
+   "yields": 0,
+   "by_source": {
+    "supervisor.clock": 30,
+    "alarm": 63,
+    "stuck:L1": 21,
+    "stuck:L5": 23,
+    "stuck:L4": 4,
+    "stuck:L4 supervisor.stall": 26,
+    "safety_screen": 8,
+    "stuck:L5 watchdog": 4,
+    "death": 2,
+    "stuck:L3 supervisor.loop": 2
+   },
+   "by_severity": {
+    "warn": 126,
+    "high": 23,
+    "info": 34
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L4 supervisor.stall",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "level 3: no ledger progress for 723s in overworld_kit",
+     "why": "the phase's stall window passed without ledger progress",
+     "options": [
+      "change the approach or the place"
+     ],
+     "evidence": "",
+     "igt_s": 6210.1,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.route_change",
+     "severity": "warn",
+     "what": "core.route_change: stall level 3: no ledger progress for 723 s in overworld_kit",
+     "why": "a milestone deadline of the phase table expired",
+     "options": [
+      "its recommended skill is offered; or keep the current plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 6210.1,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 1367,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 23,
+    "scan": 85,
+    "look_at": 554,
+    "look": 654,
+    "use": 125,
+    "hotbar": 193,
+    "move": 481,
+    "sneak": 71,
+    "retrace": 20,
+    "mine_target": 374,
+    "wait_ticks": 77,
+    "pie_scan": 34,
+    "stairs": 18,
+    "bridge": 28,
+    "tunnel": 85,
+    "inventory": 86,
+    "click_slot": 402,
+    "pillar": 85,
+    "drop": 2,
+    "fight": 4,
+    "shelter": 4,
+    "mine_at": 56,
+    "hit": 5,
+    "seal": 5,
+    "attack": 69,
+    "swap_hands": 3
+   },
+   "results": {
+    "OK": 1723,
+    "FAILED": 138,
+    "YIELDED": 4,
+    "DROPPED": 7
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 1532,
+     "FAILED": 131,
+     "YIELDED": 4,
+     "DROPPED": 7
+    },
+    "skill": {
+     "OK": 22,
+     "FAILED": 1
+    },
+    "v2": {
+     "OK": 169,
+     "FAILED": 6
+    }
+   },
+   "refusals": {
+    "direct.damaged": 26
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 111,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 4
+   },
+   "notes_chars": 889,
+   "notes": "RESPAWN at the yellow bed (foot -143,11,182) N of the OW portal (purple x-145..-144, z183, y12-14). Enter the portal by strafing (yaw 50, keys=right). The S side of the portal is a flooded cave with lava and a skeleton. Nether: a hostile piglin camps at -31..-33,44-45,8-10: never go without gold boots. Ravine x-122..-135, z155-175 floor y10-12 = water currents + lava. My hand-dug staircase climbs ",
+   "last_actions": [
+    "#1363 reread fields=inventory -> OK | did not move; 0.8s IGT",
+    "#1364 attack ticks=40; hotbar slot=1; pillar n=2 -> OK [\"attack: broke the block at -106,32,162 and stopped there (no lava behind it)\"] | moved 0.0b (dy +2.0) to -105.3 28.0 162.5; facing -89/-90 -> -89/90; 1.9s IGT",
+    "#1365 look dpitch=-90 dyaw=0; look dpitch=-90 dyaw=0; attack ticks=300 -> OK [\"attack: broke the block at -106,33,162 and stopped there (no lava behind it)\"] | did not move; facing -89/90 -> -89/-90; target dirt -> granite; 8.0s IGT",
+    "#1365 attack ticks=300 -> OK [\"attack: broke the block at -106,34,162 and stopped there (no lava behind it)\"] | did not move; 7.7s IGT",
+    "#1366 hotbar slot=1; pillar n=2 -> OK | moved 0.0b (dy +2.0) to -105.3 30.0 162.5; facing -89/-90 -> -89/90; target granite -> dirt; inventory dirt -1; 1.1s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 103.356,
+    "igt_s": 6230.1,
+    "think_wall_s": 13926.4,
+    "think_wall_s_per_decision": 10.19,
+    "usd_per_igt_min": 0.995,
+    "decisions_per_igt_min": 13.2,
+    "think_wall_s_per_igt_min": 134.1
+   }
+  },
+  "direct2": {
+   "turns": 1363,
+   "step_turns": 1348,
+   "summary_turns": 56,
+   "repair_turns": 15,
+   "seed_turns": 57,
+   "chapters": 58,
+   "restarts": 22,
+   "restart_reasons": {
+    "timeout": 1,
+    "open failed": 21
+   },
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 157279,
+   "tokens": {
+    "input": 5336,
+    "cache_read": 122844121,
+    "cache_write": 7369975,
+    "output": 990306
+   },
+   "images": 2602,
+   "reflects": {
+    "start": 1,
+    "periodic review": 25,
+    "stuck": 143,
+    "new dimension minecraft:the_nether": 4,
+    "damaged": 40,
+    "tree node food stuck": 1,
+    "tree node nether_secured stuck": 1,
+    "loop": 19,
+    "tree node structure_bearing.bastion_first stuck": 1,
+    "tree node structure_bearing.fortress_first stuck": 1,
+    "new dimension minecraft:overworld": 4,
+    "loop_detected": 4,
+    "death": 3,
+    "respawn": 4,
+    "tree node stone_axe.g.gather_oak_log stuck": 1,
+    "tree node stone_axe.g.gather_oak_log.s.place_table stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 85
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 6.95,
+   "latency_p90_s": 13.17,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 90128,
+    "cache_write": 5407,
+    "output": 727
+   },
+   "chapter_summaries": [
+    "CHAPTER SUMMARY (IGT ~19s of this attempt; world game time 52 min; night, tick ~17850). The run started mid-game: underground in a cave at Y12 in wooded_hills, near (-144,12,186). The kit was already on hand: iron_pickaxe (slot 3), stone_axe (2), flint_and_steel (5), cobblestone 64 in the hotbar (6)",
+    "CHAPTER SUMMARY (IGT ~48s of this attempt; world game time 52 min; night, tick ~18445; underground cave, wooded_hills, Y12). SUB-GOAL: finish and light the bucket-cast nether portal. Kit: iron_pickaxe (slot 3), stone_axe (2), flint_and_steel (5), cobblestone 64 in slot 6 (384 total), 2 empty buckets",
+    "CHAPTER SUMMARY (IGT ~71s of this attempt; world game time 52 min; night, tick ~18900; underground cave, wooded_hills, Y12). SUB-GOAL: finish and light the bucket-cast nether portal. Kit: iron_pickaxe (slot 3), stone_axe (2), water_bucket (4), flint_and_steel (5), cobblestone 64 (6; 384 total), lava",
+    "CHAPTER SUMMARY (IGT ~199s of this attempt; world game time 55 min). DONE this chapter: finished the bucket-cast portal (T1 cast with water at TL + lava; F3 confirmed obsidian), lit it with flint and steel, and entered the Nether. OVERWORLD PORTAL: -144.5,12,183 (frame z=183, x -146..-143, y11..15),",
+    "CHAPTER SUMMARY (IGT ~484s of this attempt; world game time 59 min). SUB-GOAL: find the chest structure (likely a bastion) in the Nether for gold/pearls; a fortress (spawner) not yet detected. OVERWORLD PORTAL -144.5,12,183 (underground cave, wooded_hills; stand spot -143.9,12,185.5). NETHER PORTAL ",
+    "CHAPTER SUMMARY (IGT ~708s of this attempt; world game time 63 min). SUB-GOAL: find a bastion (gold/pearls) or a fortress (blaze rods) in the Nether. OVERWORLD PORTAL -144.5,12,183 (underground cave, wooded_hills; stand spot -143.9,12,185.5). NETHER PORTAL -17.5,35,22.7 (magma floor: crouch there). ",
+    "CHAPTER SUMMARY (IGT ~905s of this attempt; world game time 66 min). CRISIS: the IRON PICKAXE BROKE (at 149,40,183, tunnelling). I have NO pickaxe. Wood on hand: 3 oak planks + 1 stick, one plank short of a crafting table. Cobblestone 331 (slot 6 holds 11; refill from the inventory), netherrack ~97 ",
+    "CHAPTER SUMMARY (IGT ~1064s of this attempt; world game time 69 min). CRISIS: NO PICKAXE (the iron one broke at 149,40,183). Wood on hand: 3 oak planks + 1 stick, one plank short of a crafting table. SUB-GOAL: go home to the Overworld (wooded_hills: plenty of trees) for logs, then craft a crafting t",
+    "CHAPTER SUMMARY (IGT ~1137s; world game time 70 min; Overworld night, tick ~16200). CRISIS: NO PICKAXE (the iron one broke in the Nether). Wood on hand: 3 oak planks + 1 stick (one plank short of a crafting table). SUB-GOAL: get from the underground portal cave (Y12) to the surface without a pickaxe",
+    "CHAPTER SUMMARY (IGT ~1152s; world game time 71 min; Overworld night, tick ~16500). CRISIS SOLVED: I had no pickaxe (the iron one broke in the Nether). Back in the Overworld, from the portal cave I walked east along the obsidian-floored trench (floor obsidian y10, walking surface y11) from -140,12,1",
+    "CHAPTER SUMMARY (IGT ~1184s; world game time 71 min; Overworld night, tick ~17150). SUB-GOAL: reach the surface (wooded_hills, height ~y89 here) from the underground portal area, punch trees for 6-8 logs, craft planks, sticks and spare stone pickaxes (cobble 320 on hand), get food by day, then go ba",
+    "CHAPTER SUMMARY (IGT ~1220s; world game time 72 min; Overworld night, tick ~17900). SUB-GOAL: reach the surface (wooded_hills, height ~y89 here) from the underground portal area by a 1x1 shaft straight up, then punch trees for 6-8 logs, craft planks, sticks, spare stone pickaxes (cobble 315), get fo",
+    "CHAPTER SUMMARY (IGT ~1258s; world game time 72 min; Overworld night, tick ~18640). SUB-GOAL: reach the surface (wooded_hills, height ~y89 here per F3 'CH S: 89') from the underground portal area by a 1x1 shaft straight up, then punch trees for 6-8 logs, craft planks, sticks, spare stone pickaxes (c",
+    "CHAPTER SUMMARY (IGT ~1292s; world game time 73 min; Overworld night, tick ~19320). SUB-GOAL: get out of the underground portal area to the surface (wooded_hills, surface ~y89), punch trees for 6-8 logs, craft planks, sticks (keep 4+), an IRON PICKAXE (iron now smelting), a spare stone pickaxe, a sh",
+    "CHAPTER SUMMARY (IGT ~1501s; world game time 76 min; Overworld dawn, tick ~23500). SUB-GOAL: get 6-8 oak logs at the surface, then craft planks, sticks (keep 4+), an IRON PICKAXE (3 iron + 2 sticks; 9 iron ingots on hand), a spare stone pickaxe, a shield (6 planks + 1 iron) and a boat (5 planks). Ge",
+    "CHAPTER SUMMARY (IGT ~1523s; world game time 77 min; Overworld dawn, tick ~23940). SUB-GOAL now: pick up the crafting table item (just broken, lying ~2 blocks NW of me at about -117,70,184; I'm at -115.4,70,185.6, crouched), free inventory slots (it's FULL: drop junk such as andesite, granite, sunfl",
+    "CHAPTER SUMMARY (IGT ~1585s; world game time 78 min; Overworld day, tick ~1170). SUB-GOAL: get back down to the Overworld portal (underground Y12), set the spawn with the bed, then go to the Nether for a bastion/fortress. THIS CHAPTER: on the surface (wooded_hills, terraced cliffs) I killed a zombie",
+    "CHAPTER SUMMARY (IGT ~1625s; world game time 78 min; Overworld day, tick ~1980). SUB-GOAL: finish going down the old shaft's cobble column at -129,y,185 to the crevice floor (~y12-16), walk west to the Overworld portal, set the spawn with the bed, eat, then go to the Nether for a bastion/fortress. T",
+    "CHAPTER SUMMARY (IGT ~1670s; world game time 79 min; Overworld day, tick ~2890). SUB-GOAL: reach the Overworld portal (-144.5,12,183; stand spot -143.9,12,185.5), place the yellow bed next to it and use it to set spawn, eat, then enter the Nether to find a bastion or fortress. THIS CHAPTER: finished",
+    "CHAPTER SUMMARY (IGT ~1695s; world game time 80 min; Overworld day, tick ~3380). SUB-GOAL: reach the Overworld portal (-144.5,12,183; stand spot -143.9,12,185.5), place the yellow bed beside it and use it to set spawn, eat to full, then enter the Nether for a fortress (the tree now prefers fortress_",
+    "CHAPTER SUMMARY (IGT ~1738s; world game time 80 min; Overworld day, tick ~4230). SUB-GOAL: walk into the Overworld nether portal (the purple plane at x-144/-145, z183, y12-14; its east obsidian column is at -143,y,183) and go to the Nether to find a fortress or bastion. THIS CHAPTER: finished the ha",
+    "CHAPTER SUMMARY (IGT ~1870s; world game time 82 min). SUB-GOAL: find a fortress or bastion in the Nether. THIS CHAPTER: got into the Overworld portal: the water current near it pushes south toward lava, and forward moves abort against it. What worked was back moves while facing away (face SE yaw -45",
+    "CHAPTER SUMMARY (IGT ~2030s; world game time 85 min). SUB-GOAL: find a fortress or bastion in the Nether (fortress_first preferred). Also food: hunt hoglins if a crimson forest opens up. THIS CHAPTER: in the tunnel at -29.6,43,-29.5 I placed the crafting table and crafted 2 stone pickaxes (hotbar 3 ",
+    "CHAPTER SUMMARY (IGT ~2352s; world game time 90 min). SUB-GOAL: find a fortress (preferred) or bastion in the Nether; food is low (bread 6, apples 3): hunt hoglins if a crimson forest floor opens up. THIS CHAPTER: tunnelled at y43 through netherrack in the crimson_forest biome, ~16 blocks per 33 s p",
+    "CHAPTER SUMMARY (IGT ~2723s; world game time 97 min). SUB-GOAL: find a fortress (preferred) or bastion in the Nether. Food: bread 6, apples 3 (hunt hoglins if a crimson-forest floor opens up). THIS CHAPTER: at -129.5,43,-95.5 crafted a new crafting table from 4 planks, placed it, made 4 sticks from ",
+    "CHAPTER SUMMARY (IGT ~3166s; world game time 104 min). SUB-GOAL: find and reach the Nether structure just detected (a fortress preferred: blaze rods; or a bastion), approaching a fortress from below. THIS CHAPTER: left the lava-ringed dead-end pocket near -137,43,-160 and walked back down my tunnel ",
+    "CHAPTER SUMMARY (IGT ~3353s; world game time 107 min; Overworld dusk, tick 12543). SUB-GOAL: get a bed in the village at spawn, sleep (skips the night, sets spawn), then rebuild the whole kit from nothing. WHAT HAPPENED: in the Nether I bridged with netherrack at y43 over a huge lava-lake cavern fro",
+    "CHAPTER SUMMARY (IGT ~3414s; world game time 108 min; Overworld NIGHT, tick ~13760). SUB-GOAL: rebuild the kit from nothing after dying in the Nether (all items lost over Nether lava; they can't be recovered, so ignore the death_recovery advisory). THIS CHAPTER: respawned at world spawn 218.5,67,-63",
+    "CHAPTER SUMMARY (IGT ~3445s; world game time 109 min; Overworld NIGHT, tick ~14380; monsters on the surface until ~22800). SUB-GOAL: rebuild the kit after the Nether death (all items lost over Nether lava; ignore the death_recovery advisory). Right now: spend the night underground getting stone tool",
+    "CHAPTER SUMMARY (IGT ~3475s; world game time 109 min; Overworld NIGHT, tick ~14980; monsters on the surface until ~22800). SUB-GOAL: rebuild the kit after the Nether death (all items lost over Nether lava; ignore any death_recovery advisory). Right now: finishing stone tools at the village table, th",
+    "CHAPTER SUMMARY (IGT ~3509s; world game time 110 min; Overworld NIGHT, tick ~15650; monsters on the surface until ~22800). SUB-GOAL: rebuild the kit after the Nether death (all items lost over Nether lava; ignore any death_recovery advisory). Right now: digging a staircase down by hand under the vil",
+    "CHAPTER SUMMARY (IGT ~3533s; world game time 110 min; Overworld NIGHT, tick ~16130; monsters on the surface until ~22800). SUB-GOAL: rebuild the kit after the Nether death (all items lost over Nether lava; ignore any death_recovery advisory). Right now: digging a staircase down by hand under the vil",
+    "CHAPTER SUMMARY (IGT ~3563s; world game time 111 min; Overworld NIGHT, tick ~16740; monsters on the surface until ~22800). SUB-GOAL: rebuild the kit after the Nether death (all items lost over Nether lava; ignore any death_recovery advisory). Right now: digging a staircase down by hand under the vil",
+    "CHAPTER SUMMARY (IGT ~3591s; world game time 111 min; Overworld NIGHT, tick ~17300; monsters on the surface until ~22800). SUB-GOAL: rebuild the kit after the Nether death (all items lost over Nether lava; ignore any death_recovery advisory). Right now: digging a staircase down by hand under the vil",
+    "CHAPTER SUMMARY (IGT ~3619s; world game time 112 min; Overworld NIGHT, tick ~17870; monsters on the surface until ~22800). SUB-GOAL: rebuild the kit after the Nether death (all items lost over Nether lava; ignore any death_recovery advisory). Right now: underground under the village, sealed in, with",
+    "CHAPTER SUMMARY (IGT ~3759s; world game time 114 min; Overworld NIGHT, tick ~20660; monsters on the surface until ~22800/23000). SUB-GOAL: rebuild the kit after the Nether death (all items lost over Nether lava; ignore any death_recovery advisory). THIS CHAPTER: in the iron vein at y36-38 (279-281, ",
+    "CHAPTER SUMMARY (IGT ~3884s; world game time 116 min; Overworld DAWN, tick ~23160, the day is starting). SUB-GOAL: rebuild the kit after the Nether death (all items lost over Nether lava; ignore any death_recovery advisory). Now: food (top tree priority, 0 food items), beds, flint, then a portal. TH",
+    "CHAPTER SUMMARY (IGT ~3924s; world game time 117 min; Overworld morning, tick ~23950, day 7 starting). SUB-GOAL: rebuild the kit after the Nether death (ignore any death_recovery advisory). Now: FOOD (top priority, no real food), beds, flint, then a portal.\n\nTHIS CHAPTER: dropped from the first hous",
+    "CHAPTER SUMMARY (IGT ~3957s; world game time 117 min; Overworld DAY, tick ~615, day 7, so ~11000 ticks of daylight left). SUB-GOAL: rebuild the kit after the Nether death (ignore any death_recovery advisory). FOOD IS NOW SOLVED: 11 bread + 2 hay bales (=18 wheat = 6 bread) in the inventory; I ate to",
+    "CHAPTER SUMMARY (IGT ~3986s; world game time 118 min; Overworld DAY, tick ~1200, day 7, so ~10800 ticks of daylight left). SUB-GOAL: rebuild the kit after the Nether death (ignore any death_recovery advisory). Food is solved: 11 bread + 2 hay bales, food 20, health 20. Now: BEDS and chest loot in th",
+    "CHAPTER SUMMARY (IGT ~4009s; world game time 118 min; Overworld DAY, tick ~1660, day 7, so ~10500 ticks of daylight left). SUB-GOAL: rebuild the kit after the Nether death (ignore any death_recovery advisory), then get back into the Nether. THIS CHAPTER: looted the chest in the big cobble house (doo",
+    "CHAPTER SUMMARY (IGT ~4058s; world game time 119 min; Overworld DAY, tick ~2635, day 7, so ~9500 ticks of daylight left). SUB-GOAL: rebuild after the Nether death, then get back to the Nether via the OLD LIT OVERWORLD PORTAL at x-144/-145, z183, y12-14 (underground; lava at -143,188). THIS CHAPTER: ",
+    "CHAPTER SUMMARY (IGT ~4156s; world game time 121 min; Overworld DAY, tick ~4590, day 7, so ~7500 ticks of daylight left). SUB-GOAL: rebuild after the Nether death, then re-enter the Nether via the OLD LIT OVERWORLD PORTAL at x-144/-145, z183, y12-14 (underground; lava at -143,188). THIS CHAPTER: tra",
+    "CHAPTER SUMMARY (IGT ~4267s; world game time 122 min; Overworld DAY, tick ~6800, day 7, so ~5700 ticks of daylight left; dusk at ~12000, beds work from ~12500). SUB-GOAL: rebuild after the Nether death, then re-enter the Nether via the OLD LIT OVERWORLD PORTAL at x-144/-145, z183, y12-14 (undergroun",
+    "CHAPTER SUMMARY (IGT ~4615s; world game time 128 min; Overworld NIGHT started, tick ~13775 of day 7; I'm underground in my own tunnel, so night doesn't matter). SUB-GOAL: reach the OLD LIT OVERWORLD PORTAL at x-144/-145, z183-184, y12-14 (underground; lava at -143,188) and re-enter the Nether. THIS ",
+    "CHAPTER SUMMARY (IGT ~4991s; world game time 134 min; Overworld NIGHT, tick ~21300 of day 7, dawn at ~23000-24000). SUB-GOAL: reach the OLD LIT OVERWORLD PORTAL at x-144/-145, z183-184, y12-14 (underground; lava at -143,188) and re-enter the Nether. THIS CHAPTER: tunnelled at y64 in 16-block legs: -",
+    "CHAPTER SUMMARY (IGT ~5032s; world game time 135 min; Overworld NIGHT, tick ~22120 of day 7, dawn ~23000-24000; I'm underground so night doesn't matter). SUB-GOAL: reach the OLD LIT OVERWORLD PORTAL at x-144/-145, z183-184, y12-14 (underground; lava at -143,188) and re-enter the Nether. THIS CHAPTER",
+    "CHAPTER SUMMARY (IGT ~5188s; world game time 138 min; Overworld DAY 8, tick ~1240, so ~11000 ticks of daylight left; I'm underground anyway). SUB-GOAL: reach the OLD LIT OVERWORLD PORTAL at x-143..-145, z183-184, y12-14 (underground; lava at -144,187 just south of it), set the respawn with a bed bes",
+    "CHAPTER SUMMARY (IGT ~5236s; world game time 139 min; Overworld DAY 8, tick ~2200, so ~10000 ticks of daylight left; I'm underground). SUB-GOAL: set the respawn with a bed beside the OLD LIT OVERWORLD PORTAL and re-enter the Nether. THIS CHAPTER: walking south along the flooded y11 corridor at x-141",
+    "CHAPTER SUMMARY (IGT ~5260s; world game time 139 min; Overworld DAY 8, tick ~2680; underground). SUB-GOAL: enter the OLD LIT OVERWORLD PORTAL and go back to the Nether. THIS CHAPTER: set the RESPAWN POINT: the yellow bed is placed at -143,11,182 (foot; head -142,11,182) right beside the portal. The ",
+    "CHAPTER SUMMARY (IGT ~5351s; world game time 140 min; Overworld DAY 8, tick ~4490). SUB-GOAL: CORPSE RUN. I died in the Nether and must get my items back before they despawn (5 min after the death at IGT ~5307, so by about IGT 5600; the timer only runs while that chunk is loaded, so it may last long",
+    "CHAPTER SUMMARY (IGT ~5416s; world game time 142 min; Overworld day 8 tick ~5800). STATUS: I just DIED A THIRD TIME (twice in the Nether to a piglin, once in the OW to a skeleton). Respawn at the yellow bed beside the OW portal with an EMPTY inventory. SUB-GOAL NOW: rebuild the kit in the Overworld.",
+    "CHAPTER SUMMARY (IGT ~5469s; world game time 142 min; Overworld day 8, tick ~6855). STATUS: after the 3rd death (piglin, Nether) I respawned at the yellow bed beside the OW portal (-142.5,11,181.5) with an EMPTY inventory. The corpse run is ABANDONED: the hostile piglin camps at Nether -31..-33,44-4",
+    "CHAPTER SUMMARY (IGT ~5514s; world game time 143 min; Overworld day 8, tick ~7755 (day, ~4500 ticks of daylight left; thunder heard)). STATUS: EMPTY inventory (barehanded) after the 3rd death. I'm TRAPPED ON THE RAVINE FLOOR. Health 13 (regenerating), food 17, crouched (SNEAK on). SUB-GOAL: climb ou",
+    "CHAPTER SUMMARY (IGT ~5796s; world game time 148 min; Overworld day 8, tick ~13400 = NIGHT; underground, so the night matters less). STATUS: EMPTY inventory (barehanded) after the 3rd death. Health 13, food 17 (no food items). SUB-GOAL: hand-dig a staircase up out of the ravine floor to my old stair",
+    "CHAPTER SUMMARY (IGT ~6005s; world game time 151 min; Overworld day 8, tick ~17600 = NIGHT; underground in my own hand-dug staircase, sealed except back W to the ravine). STATUS: EMPTY inventory (barehanded) after the 3rd death. Health 13, food 17, no food items. SUB-GOAL: hand-dig up out of the rav"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 13.2,
+   "think_wall_s_per_igt_min": 134.1
+  },
+  "arbiter_tiers": {
+   "commander": 1865
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-220711-direct2-i2/video.mp4",
+  "bytes": 130846129,
+  "fps_out": 4.0,
+  "frames": 6429,
+  "duplicates": 14,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 27,
+  "chunk_failures": [],
+  "stopped_early": "size cap 150 MB reached",
+  "fps_changes": [
+   [
+    60.5,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

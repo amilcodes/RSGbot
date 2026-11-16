@@ -1,0 +1,60 @@
+# END_landing attempt 20261116-043216-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.6s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   14.6s` **MILESTONE** ow.bucket (overworld_kit)
+- `   14.6s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   14.6s` **MILESTONE** ow.shield (overworld_kit)
+- `   14.6s` **MILESTONE** ow.bed (overworld_kit)
+- `   14.6s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   14.6s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   16.3s` SESSION chapter 1 opened in 1.1s
+- `   21.6s` COMMANDER.DIRECT2 [start] claude-opus-5-5 5.1s in 33.8k out 514, 1 img -> ok: Read F3, scan; get to surface; end_route to fountain; goto_cell 1,2; landing_setup; wait_perch; land | reread fields=f3 ; scan views=4 pitch=-10
+- `   21.6s` DECIDE #1 claude-opus-5-5 5.1s ~$0.071 ch1.1 saw "Just arrived in the End on the obsidian platform; end stone walls around, sky visible above-left. F3 unknown, dragon bar full. Health 20, food 20." why "No position yet: re-read F3 and scan around at no game time to see if the platform is buried or open, before choosing end_route or stairs up." -> reread fields=f3 | scan views=4 pitch=-10
+- `   21.6s` STEP #1 skill: reread fields=f3
+- `   21.6s` DIRECTIVE d-bbec77ab3580 from commander:direct2: accepted (ok)
+- `   21.7s` PICK [commander] commander.reread (ok, 2 ms)
+- `   21.7s` RUN commander.reread {"fields":["f3"]} (by arbiter)
+- `   22.2s` END commander.reread: succeeded core.ok (10 ticks)
+- `   22.3s` ACT #1 reread fields=f3 -> OK | did not move; 0.5s IGT
+- `   22.3s` STEP #1 v2: scan views=4 pitch=-10
+- `   22.3s` DIRECTIVE d-f38a0da356e3 from commander:direct2: accepted (ok)
+- `   22.3s` PICK [commander] direct.scan (ok, 1 ms)
+- `   22.3s` RUN direct.scan {"views":4,"pitch":-10.0} (by arbiter)
+- `   24.6s` END direct.scan: succeeded core.ok (3 ticks)
+- `   24.6s` ACT #1 scan views=4 pitch=-10 -> OK | did not move; 0.1s IGT
+- `   30.5s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 5.7s in 38.3k out 534, 2 img -> ok: end_route; then look at fountain, goto_cell 1,2, landing_setup, wait_perch loop, landing_strike. | hotbar slot=3 ; end_route 
+- `   30.5s` DECIDE #2 claude-opus-5-5 5.7s ~$0.053 ch1.2 saw "At 100.5 49 0.5 on the obsidian platform, open sky above, island's end stone rising west and north, void east. Full health." why "Platform is on the surface (sky visible), so end_route takes me south to z 12 then west to 22 east of the pillar in one action. Next frame should show me ~x ..." -> hotbar slot=3; end_route
+- `   30.6s` STEP #2 prims: hotbar slot=3; end_route
+- `   30.6s` DIRECTIVE d-8b4b7302abae from commander:direct2: accepted (ok)
+- `   30.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `   30.6s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"end_route"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `   40.3s` **MILESTONE** end.arrived (end_arrival)
+- `   76.7s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   76.7s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   91.0s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  120.1s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=3; end_route: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- `  307.6s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 61s in end_arrival
+- `  409.2s` ALARM alarm.health_drop -> pause: health 20 -> 14 within 1 s
+- `  409.2s` ALARM alarm.hit_taken -> pause: health 20 -> 14 within 1 s
+- `  409.2s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 14 within 1 s
+- `  411.1s` END direct.prims: failed direct.damaged (1566 ticks)
+- `  411.1s` ACT #2 hotbar slot=3; end_route -> FAILED (direct.damaged) ["end_route -> direct.damaged (stairs stopped: hit (lava or fire could not be ruled out: backed out 12 ticks the way you came) (health 20.0 -> 14.0)); done before: hotbar slot=3; DROP AHEAD: ground you can step onto runs about 1 block ... toward yaw 90; facing back (yaw -90), crouch on, standing at the edge; DROP AHEAD: ground you can step onto runs about 1 block ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 3 of 32 ticks; look at 
+- `  420.5s` COMMANDER.DIRECT2 [action_failed{hotbar slot=3; end_route -> FAILED (direct.damaged)}] claude-opus-5-5 9.4s in 42.5k out 824, 2 img -> ok: Exit cloud, check breath, wait for cloud to clear then end_route again avoiding this spot. | sneak on=false ; retrace n=8 ; breath_check 
+- `  420.6s` DECIDE #3 claude-opus-5-5 9.4s ~$0.058 ch1.3 saw "Purple dragon's breath cloud on the ground all around in front of me; health 20->16 (hit by fireball). Enderman ahead (calm, pumpkin worn). At 67.6 58.5 11.2." why "I'm likely in the cloud; get out fast along known ground: retrace 8 goes back over the path I walked (safe from edges). Then breath_check to see where purple..." -> sneak on=False; retrace n=8; breath_check
+- `  420.6s` STEP #3 prims: sneak on=False; retrace n=8; breath_check
+- `  420.6s` DIRECTIVE d-aa4588e8550e from commander:direct2: accepted (ok)
+- `  420.7s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 14 within 1 s; health 20 -> 14 within 1 s
+- `  420.7s` PICK [commander] direct.prims (ok, 119 ms)
+- `  420.7s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"retrace","n":8},{"do":"breath_check"}],"hazard_gate":true,"drop_limit":3... (by arbiter)
+- `  421.0s` **MILESTONE** exit.throw_1 (exit_locate)
+- `  429.1s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  429.1s` ADVISE [high] alarm: alarm.low_health: health 5 < 10
+- `  431.6s` **MILESTONE** exit.throw_2 (exit_locate)
+- `  436.9s` END direct.prims: cancelled core.preempted (43 ticks)
+- `  436.9s` STEP sneak on=False; retrace n=8; breath_check: core.preempted while hurt (health 10 -> 5); not re-issued
+- `  436.9s` ACT #3 sneak on=False; retrace n=8; breath_check -> YIELDED (damaged (health 10 -> 5); not re-issued) ["body lease revoked"] | moved 0.5b (dy -0.8) to 68.9 58.0 10.4; facing 54/30 -> 39/15; health 10 -> 5; 2.7s IGT

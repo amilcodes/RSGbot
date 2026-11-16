@@ -1,0 +1,66 @@
+# END_landing attempt 20261108-060202-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   15.7s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   15.7s` **MILESTONE** ow.bucket (overworld_kit)
+- `   15.7s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   15.7s` **MILESTONE** ow.shield (overworld_kit)
+- `   15.7s` **MILESTONE** ow.bed (overworld_kit)
+- `   15.7s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   15.7s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   15.7s` **MILESTONE** end.arrived (end_arrival)
+- `   17.7s` SESSION chapter 1 opened in 1.2s
+- `   25.4s` COMMANDER.DIRECT2 [start] claude-opus-5-5 7.5s in 33.9k out 724, 1 img -> ok: Stairs up south to surface, then head SW to z 12-15, then west along it to the fountain. | hotbar slot=7 ; look_at target=bearing:0 ; stairs dy=8
+- `   25.4s` DECIDE #1 claude-opus-5-5 7.5s ~$0.079 ch1.1 saw "On the obsidian platform at 100.5 49 0.5, enclosed in end stone (walls and ceiling visible), facing west. Full health/food. Enderman vwoops ahead." why "Platform is buried: per plan go straight up to surface via stairs, never tunnel. Face south (also gets me off the z=0 tower line toward z 12-15). Stairs dy=8..." -> hotbar slot=7; look_at target=bearing:0; stairs dy=8
+- `   25.4s` STEP #1 prims: hotbar slot=7; look_at target=bearing:0; stairs dy=8
+- `   25.4s` DIRECTIVE d-c8a005259e63 from commander:direct2: accepted (ok)
+- `   25.5s` PICK [commander] direct.prims (ok, 56 ms)
+- `   25.5s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"look_abs","yaw":0.0},{"do":"stairs","dy":8}],"hazard_gate":true,"drop_lim... (by arbiter)
+- `  130.2s` END direct.prims: succeeded core.ok (751 ticks)
+- `  130.2s` ACT #1 hotbar slot=7; look_at target=bearing:0; stairs dy=8 -> OK ["stairs: +8 blocks (south), now at 100.5 57.0 10.7, standing (37 s)"] | moved 10.2b (dy +8.0) to 100.5 57.0 10.7; facing 90/0 -> 0/30; 38.1s IGT
+- `  133.7s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 3.4s in 37.5k out 326, 2 img -> ok: Reach surface, then west along z 12-15 toward fountain. | stairs dy=6
+- `  133.7s` DECIDE #2 claude-opus-5-5 3.4s ~$0.042 ch1.2 saw "At 100.5 57 10.7, still inside end stone (all end stone around). Dragon roaring/flapping nearby by sound." why "Still underground; continue stairs south up. Next frame should show sky or higher Y." -> stairs dy=6
+- `  133.7s` STEP #2 prims: stairs dy=6
+- `  133.7s` DIRECTIVE d-55ec2ce249d6 from commander:direct2: accepted (ok)
+- `  133.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  133.7s` RUN direct.prims {"actions":[{"do":"stairs","dy":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  147.6s` ALARM alarm.health_drop -> pause: health 20 -> 14 within 1 s
+- `  147.6s` ALARM alarm.hit_taken -> pause: health 20 -> 14 within 1 s
+- `  147.6s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 14 within 1 s
+- `  148.5s` END direct.prims: failed direct.damaged (91 ticks)
+- `  148.5s` ACT #2 stairs dy=6 -> FAILED (direct.damaged) ["stairs dy=6 -> direct.damaged (stairs stopped: hit (lava or fire could not be ruled out: backed out 12 ticks the way you came) (health 20.0 -> 14.0))"] | moved 2.1b (dy +2.6) to 101.0 59.6 12.7; facing 0/30 -> 0/-61; target end_stone -> none; health 20 -> 14; 4.8s IGT
+- `  153.0s` COMMANDER.DIRECT2 [action_failed{stairs dy=6 -> FAILED (direct.damaged)}] claude-opus-5-5 4.5s in 40.8k out 444, 2 img -> ok: Get out of any cloud, then head west along z 12-15 in short moves, eat when safe. | breath_check 
+- `  153.0s` DECIDE #3 claude-opus-5-5 4.5s ~$0.043 ch1.3 saw "Surfaced (sky visible, purple specks); a dragon fireball exploded near me: health 20->14. Feet 101.0 59.6 12.7." why "Purple breath cloud likely near/at my feet. breath_check costs no time and tells which way is clear; then sprint out that way." -> breath_check
+- `  153.0s` STEP #3 prims: breath_check
+- `  153.0s` DIRECTIVE d-48d61cf7abf7 from commander:direct2: accepted (ok)
+- `  153.2s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 14 within 1 s; health 20 -> 14 within 1 s
+- `  153.2s` PICK [commander] direct.prims (ok, 149 ms)
+- `  153.2s` RUN direct.prims {"actions":[{"do":"breath_check"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"damage_stop"... (by arbiter)
+- `  153.5s` STUCK [L1 STEP_STALLED] direct actions=breath_check: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  153.5s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=breath_check: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  154.5s` END direct.prims: succeeded core.ok (6 ticks)
+- `  154.5s` ACT #3 breath_check -> OK ["breath_check: no breath around; clear: north, east, south, west (north 0.0%; east 0.0%; south 0.0%; west 0.0%; below 0.0% of each view purple)"] | did not move; 0.6s IGT
+- `  158.9s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 4.3s in 44.0k out 453, 1 img -> ok: West along z 12-15 in short moves; eat when health allows a pause. | look_at target=bearing:90 ; look dpitch=80 ; move keys=forward,sprint ticks=25
+- `  158.9s` DECIDE #4 claude-opus-5-5 4.3s ~$0.043 ch1.4 saw "No breath around; health 15, on surface at 101.3 60.2 12.0." why "Move away from where the shot landed: head west (toward fountain) along z~12 in a short sprint, looking down to see ground. Next frame shows end stone surfac..." -> look_at target=bearing:90; look dpitch=80 dyaw=0; move keys=forward,sprint ticks=25
+- `  158.9s` STEP #4 prims: look_at target=bearing:90; look dpitch=80 dyaw=0; move keys=forward,sprint ticks=25
+- `  158.9s` DIRECTIVE d-b04778b253dd from commander:direct2: accepted (ok)
+- `  158.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  159.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":80.0},{"do":"move","keys":["forward","sprin... (by arbiter)
+- `  162.8s` **MILESTONE** exit.throw_1 (exit_locate)
+- `  164.4s` END direct.prims: succeeded core.ok (9 ticks)
+- `  164.4s` ACT #4 look_at target=bearing:90; look dpitch=80 dyaw=0; move keys=forward,sprint ticks=25 -> OK ["BLOCKED: no progress after 4 of 25 ticks (a wall or a rise more than one block high ahead): go around, pillar or tunnel; health 15 -> 10 during the call (already being hurt when it was decided: not stopped)"] | moved 0.2b (dy -1.2) to 101.2 59.0 11.8; facing 0/-61 -> 90/15; target none -> end_stone; health 15 -> 10; 0.4s IGT
+- `  170.8s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-opus-5-5 6.4s in 47.6k out 581, 2 img -> ok: Escape cloud down stairs, eat to heal, then exit elsewhere once cloud is gone. | retrace n=4
+- `  170.8s` DECIDE #5 claude-opus-5-5 6.4s ~$0.049 ch1.5 saw "Standing in a purple breath cloud at 101.2 59 11.8, health 10, blocked west by a 1-block rise. Cloud covers ground all around ahead." why "Fastest way out of the flat disk: drop back down my own staircase 3-4 blocks (below the disk), no wall in the way. Next frame: lower Y, health stops dropping." -> retrace n=4
+- `  170.8s` STEP #5 prims: retrace n=4
+- `  170.8s` DIRECTIVE d-e076fb339c11 from commander:direct2: accepted (ok)
+- `  170.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  170.8s` RUN direct.prims {"actions":[{"do":"retrace","n":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"damage_stop... (by arbiter)
+- `  174.5s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  174.5s` ADVISE [high] alarm: alarm.low_health: health 5 < 10
+- `  176.8s` END direct.prims: cancelled core.preempted (35 ticks)
+- `  176.8s` STEP retrace n=4: core.preempted while hurt (health 10 -> 5); not re-issued
+- `  176.8s` ACT #5 retrace n=4 -> YIELDED (damaged (health 10 -> 5); not re-issued) ["body lease revoked"] | moved 0.5b (dy +0.0) to 101.0 59.0 12.3; facing 90/19 -> 160/15; health 10 -> 5; 1.6s IGT

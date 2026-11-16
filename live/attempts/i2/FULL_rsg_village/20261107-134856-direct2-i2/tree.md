@@ -1,0 +1,80 @@
+# Objective tree (IGT 184:07, decision 1943)
+
+active: run > nether_search > nether_secured
+
+- **run** (AND) Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spa: active
+  - **overworld_kit** (AND) Overworld and kit: pending
+    - **logs** (LEAF) 3+ logs: done; ledger ow.logs @6:34 #72; 1 ok / 0 failed
+    - **crafting_table** (LEAF) crafting table placed or held: done; inv crafting_table 1>=1 @165:33 #1657
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: done; inv pickaxes 2>=1 @165:33 #1657
+    - **cobblestone_3** (OR) first 3 cobblestone: done; inv cobblestone 22>=3 @165:33 #1657; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: done; milestone cobblestone_3 done
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: done; ledger ow.stone_pickaxe @29:16 #231
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: done; inv cobblestone 19>=14 @165:33 #1657
+    - **stone_axe** (LEAF) stone axe: done; inv stone_axe 1>=1 @165:33 #1657
+    - **iron_ore** (OR) 8 iron (ore or ingots): done; ledger ow.iron_8 @101:24 #997; route cave_walls by model (re-tooling first; I'll look for iron in cave walls afterwards)
+      - **iron_ore.cave_walls** (AND) cave and ravine walls below Y 63: done; milestone iron_ore done; 7 ok / 5 failed (no_support x2, damaged x2, lava_ahead x1); split code:strip_mine
+        - **iron_ore.cave_walls.s.staircase_to_y50** (LEAF) Staircase down (never straight down) to Y 40-50: mine_down t: done; milestone iron_ore done; 2 ok / 1 failed (death:fire x1)
+        - **iron_ore.cave_walls.s.tunnel** (LEAF) tunnel n=20 along one bearing at Y 40-50, watching both wall: done; milestone iron_ore done; 13 ok / 0 failed
+        - **iron_ore.cave_walls.s.turn_and_tunnel** (LEAF) Turn 90 degrees and tunnel another 20 blocks; clear each vei: done; milestone iron_ore done; 82 ok / 15 failed (primitive_error x9, no_support x2, damaged x1, timeout x1, opening_found x1, too_many_blocks x1)
+      - **iron_ore.strip_mine** (LEAF) staircase to Y 40-50 and strip-mine: pending; model chose cave_walls; 11 ok / 3 failed (out_of_reach x2, own_floor x1)
+    - **furnace** (LEAF) furnace placed: done; inv furnace 1>=1 @165:33 #1657; 46 ok / 4 failed (shelter_open x1, timeout x1, primitive_error x1, no_progress x1)
+    - **iron_ingots** (AND) 8 iron ingots: blocked; stuck: blocked x1; 28 ok / 2 failed (target_mismatch x2); late
+      - **iron_ingots.g.gather_oak_log** (LEAF) gather 2 oak_log (chop oak_log, ~2 sources): done; inv: the plan no longer needs it; 38 ok / 1 failed (damaged x1)
+      - **iron_ingots.g.craft_oak_planks** (LEAF) craft 8 oak_planks x2 from 2 oak_log [2x2 grid]: done; inv: the plan no longer needs it
+      - **iron_ingots.g.craft_stick** (LEAF) craft 4 stick x1 from 2 oak_planks [2x2 grid]: done; inv: the plan no longer needs it
+      - **iron_ingots.g.craft_wooden_pickaxe** (LEAF) craft 1 wooden_pickaxe x1 from 3 oak_planks, 2 stick [crafti: done; inv: the plan no longer needs it
+      - **iron_ingots.g.gather_cobblestone** (LEAF) gather 3 cobblestone (mine stone with wooden_pickaxe, ~3 sou: done; inv: the plan no longer needs it
+      - **iron_ingots.g.craft_stone_pickaxe** (LEAF) craft 1 stone_pickaxe x1 from 3 cobblestone, 2 stick [crafti: done; inv: the plan no longer needs it; 22 ok / 0 failed
+      - **iron_ingots.g.gather_coal** (LEAF) gather 1 coal (mine coal_ore with wooden_pickaxe, ~1 sources: done; inv: the plan no longer needs it
+      - **iron_ingots.g.gather_iron_ore** (LEAF) gather 8 iron_ore (mine iron_ore with stone_pickaxe, ~8 sour: done; inv: the plan no longer needs it; 49 ok / 6 failed (timeout x1, no_support x1, target_occluded x1, target_mismatch x1, too_many_blocks x1, own_floor x1)
+        - note: "Found iron at a lava/gravel pocket west of my y15 tunnel; working it carefully with cobble plugs."
+      - **iron_ingots.g.smelt_iron_ingot** (LEAF) smelt 8 iron_ingot x8 from 1 coal, 8 iron_ore, 3 oak_planks : blocked; stuck: blocked x1; 9 ok / 1 failed (primitive_error x1)
+    - **bucket** (LEAF) bucket: done; ledger ow.bucket @6:34 #72
+    - **flint** (LEAF) flint: done; implied by flint_and_steel @165:33
+    - **flint_and_steel** (LEAF) flint and steel: done; ledger ow.flint_and_steel @6:34 #72
+    - **iron_pickaxe** (LEAF) iron pickaxe: done; ledger ow.iron_pickaxe @101:24 #997
+    - **shield** (LEAF) shield: pending
+    - **boat** (LEAF) boat: done; ledger ow.boat @6:34 #72
+    - **food** (LEAF) food for an hour: blocked; stuck: primitive_error x32; 1074 ok / 134 failed (primitive_error x32, no_support x27, opening_found x15, damaged x10, target_mismatch x6, out_of_reach x5, death:mob x4, hud_unreadable x4, blocked x4, lava_ahead x4, no_progress x3, held_unknown x3, too_many_blocks x3, timeout x2, target_occluded x2, own_floor x2, bridge_blocked x2, pillar_missed x2, nothing_targeted x1, entity_in_way x1, shelter_open x1, death:lava x1); late
+      - note: "Food is held (bread 6, potato 3); in the Nether going for the fortress; food is not the blocker."
+      - note: "Food is held (bread 6, potato 3, food 17); the no_support stops were tunnel breakouts in the Nether, not food issues."
+      - note: "food held: bread 6, potato 3, food 17; nether rods/pearls are the real goal now"
+    - **bed** (LEAF) bed: pending
+    - **cobblestone_64** (LEAF) 64 cobblestone: done; ledger ow.cobblestone_64 @6:34 #72
+  - **portal** (AND) Portal: pending
+    - **water_bucket** (LEAF) water bucket: done; implied by portal_frame @165:33
+    - **lava_found** (OR) lava pool found: done; landmark lava (-172 51 5) @6:34 #72; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: done; milestone lava_found done
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: done; implied by portal_lit @165:33
+    - **portal_lit** (LEAF) portal lit: done; landmark nether_portal (-18 35 22) @6:34 #72
+    - **respawn_set** (LEAF) respawn set at the portal: done; implied by enter_nether @165:33
+    - **enter_nether** (LEAF) in the Nether: done; dim the_nether @0:05 #1
+  - **nether_search** (AND) Nether search: active
+    - **nether_secured** (LEAF) arrival secured: active; unblocked: situation changed; 158 ok / 21 failed (no_support x7, primitive_error x3, out_of_reach x3, bridge_blocked x3, no_target x1, too_many_blocks x1, cell_refilled x1, opening_found x1, blocked x1); late
+    - **gold_boots** (LEAF) gold boots on: pending; reopened: death
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: pending
+    - **pearls_12** (OR) 12 ender pearls: pending; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: pending
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: pending
+    - **blaze_rods_7** (LEAF) 7 blaze rods: pending
+  - **exit_locate** (AND) Exit and location: pending
+    - **eyes_12** (LEAF) 12+ eyes of ender: pending
+    - **back_overworld** (LEAF) back in the Overworld: pending
+    - **stronghold_estimate** (LEAF) stronghold located: pending
+  - **stronghold** (AND) Stronghold: pending
+    - **portal_room** (LEAF) portal room found: pending
+    - **in_the_end** (LEAF) in the End: pending
+  - **end_arrival** (AND) End arrival: pending
+    - **on_island** (LEAF) on the island inside the pillars: pending
+  - **dragon** (AND) Dragon: pending
+    - **dragon_killed** (LEAF) dragon killed: pending
+
+stats: ops_accepted 53, ops_rejected 18, stuck 71, code_steers 53, status_changes 729, longest_same_reason_streak 3, deaths 9, deadline_switches 0

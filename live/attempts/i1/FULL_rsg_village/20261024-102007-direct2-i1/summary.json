@@ -1,0 +1,602 @@
+{
+ "attempt_id": "20261024-102007-direct2-i1",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-24T10:20:07",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 320,
+    "outcomes": {
+     "ok": 320
+    },
+    "latency_s": 7875.6,
+    "tokens_in": 31030085,
+    "tokens_out": 144062
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-102007-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-102007-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 12165,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 12167,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 568.0,
+ "igt_budget_s": 21600.0,
+ "rta_s": 10768.87,
+ "pauses": {
+  "count": 4242,
+  "paused_s": 8789.56,
+  "by_reason": {
+   "think_arbiter": 7888.13,
+   "aim_check": 901.42
+  }
+ },
+ "agent_igt_estimate_s": 573.25,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.bucket",
+   "ow.logs"
+  ]
+ },
+ "executive_steps": 504,
+ "decisions": 504,
+ "skills": {
+  "direct.scan": 67,
+  "direct.prims": 385,
+  "direct.block": 41,
+  "commander.reread": 10
+ },
+ "skill_results": {
+  "direct.scan:succeeded:core.ok": 67,
+  "direct.prims:succeeded:core.ok": 371,
+  "direct.prims:failed:direct.target_mismatch": 1,
+  "direct.block:succeeded:core.ok": 33,
+  "commander.reread:succeeded:core.ok": 10,
+  "direct.block:failed:direct.nothing_targeted": 3,
+  "direct.prims:failed:motor.break_timeout": 1,
+  "direct.prims:unverified:core.evidence_missing": 4,
+  "direct.block:failed:direct.too_many_blocks": 2,
+  "direct.block:failed:direct.out_of_reach": 2,
+  "direct.prims:failed:motor.target_mismatch": 1,
+  "direct.prims:failed:direct.primitive_error": 1,
+  "direct.block:failed:motor.target_occluded": 1,
+  "direct.prims:failed:motor.no_progress": 1,
+  "direct.prims:failed:direct.pillar_missed": 2,
+  "direct.prims:failed:motor.hud_unreadable": 2
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 62925,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 281344.424,
+  "igt_ticks": 12167,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -39.275657470478514,
+   63.0,
+   72.30000001192093
+  ],
+  "yaw": -165.00390625,
+  "pitch": 10.050002098083496,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 0,
+  "screen": null,
+  "inventory": {
+   "minecraft:water_bucket": 1,
+   "minecraft:stone_pickaxe": 1,
+   "minecraft:torch": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:stick": 2,
+   "minecraft:stone_axe": 1,
+   "minecraft:white_bed": 2,
+   "minecraft:bread": 12,
+   "minecraft:cobblestone": 16,
+   "minecraft:wheat": 15,
+   "minecraft:mossy_cobblestone": 2,
+   "minecraft:cobblestone_stairs": 1,
+   "minecraft:oak_door": 2,
+   "minecraft:oak_planks": 7,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:oak_sapling": 1,
+   "minecraft:hay_block": 2,
+   "minecraft:white_terracotta": 2,
+   "minecraft:yellow_bed": 1,
+   "minecraft:dirt": 2,
+   "minecraft:crafting_table": 1,
+   "minecraft:furnace": 1,
+   "minecraft:wheat_seeds": 1,
+   "minecraft:andesite": 3,
+   "minecraft:iron_ingot": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 10574,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-102007-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 4242,
+  "frozen_s": 8796.39,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 11357,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 5056,
+  "step_wall_s": 997.48,
+  "barrier_wall_s": 80.62,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 318,
+  "steps": 503,
+  "verified": 10,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 300,
+   "action_failed": 17
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 2,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 503,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 320,
+    "outcomes": {
+     "ok": 320
+    },
+    "tokens_in": 2166725,
+    "cache_read": 28863360,
+    "cache_write": 0,
+    "tokens_out": 144062,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 20.99,
+    "latency_p90_s": 36.31
+   }
+  },
+  "calls_by_role": {
+   "direct2": 320
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 7886.4,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 318,
+  "prefix_sha": "2007152cdfa7595b",
+  "mode": "commander",
+  "landmarks": 13,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 154,
+     "trail": 425
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 62909,
+    "refused": 0,
+    "samples": 425,
+    "sightings": 20238,
+    "outcomes": 2,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-102007-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.167
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "crafting_table",
+    "furnace",
+    "logs",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 11,
+   "retired_landmarks": 1,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "flint"
+    ],
+    "done_milestones": [
+     "bed",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "crafting_table",
+     "furnace",
+     "logs",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 11,
+    "ops_rejected": 2,
+    "stuck": 10,
+    "code_steers": 3,
+    "status_changes": 51,
+    "longest_same_reason_streak": 2,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 528,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 18,
+   "refreshed": 15,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 4,
+    "stuck:L4": 1,
+    "stuck:L5": 8,
+    "alarm": 4,
+    "safety_screen": 1
+   },
+   "by_severity": {
+    "warn": 9,
+    "info": 7,
+    "high": 2
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=wait_ticks ticks=10; use ticks=1; wait_ticks : nothing changed (position, facing, F3 target, inventory) for 8.6s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 171, targeting True",
+     "igt_s": 539.9,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 318,
+   "opus_reasons": {},
+   "actions": {
+    "scan": 67,
+    "look_at": 161,
+    "move": 157,
+    "mine_target": 30,
+    "mine_at": 41,
+    "look": 42,
+    "reread": 10,
+    "sneak": 64,
+    "hotbar": 49,
+    "use": 30,
+    "attack": 2,
+    "inventory": 39,
+    "click_slot": 124,
+    "wait_ticks": 37,
+    "retrace": 3,
+    "tunnel": 1,
+    "swap_hands": 3,
+    "stairs": 1,
+    "pillar": 2
+   },
+   "results": {
+    "OK": 485,
+    "FAILED": 17
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 375,
+     "FAILED": 9
+    },
+    "skill": {
+     "OK": 10
+    },
+    "v2": {
+     "OK": 100,
+     "FAILED": 8
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 30,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 574,
+   "notes": "Slept successfully STEP309: Sweet Dreams advancement and visible F3 Day1, despite packet dusk counter continuing unchanged after reread. Shield restored offhand STEP310; hotbar7 empty, sticks2 hotbar5, axe6 selected. Bed at(-81,64,89), current feet(-81.5,64,89.5); recovering now. Bed mainhand use fails hud_unreadable; placing from OFFHAND with readable axe mainhand succeeded. Need >=2 more iron fo",
+   "last_actions": [
+    "#313 look_at target=bearing:-165 -> OK | did not move; facing -75/35 -> -165/35; target tall_seagrass -> sand; 0.1s IGT",
+    "#314 look dpitch=-60 dyaw=0; move keys=jump ticks=30 -> OK | moved 0.3b (dy +1.5) to -43.9 62.6 89.7; facing -165/35 -> -165/-25; target sand -> none; 1.1s IGT",
+    "#315 move keys=forward,jump ticks=60 -> OK [\"DROP AHEAD: the ground falls away right in front of you, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 0 of 60 ticks; look at it before moving on\"] | did not move; facing -165/-25 -> -165/10; target none -> dirt; 0.5s IGT",
+    "#316 look_at target=bearing:-75; move keys=left,jump ticks=80; look_at target=bearing:-165 -> OK | moved 8.9b (dy -0.2) to -41.6 62.6 81.1; 4.2s IGT",
+    "#317 look_at target=bearing:-75; move keys=left,jump ticks=80; look_at target=bearing:-165 -> OK | moved 9.1b (dy +0.7) to -39.3 63.3 72.3; target dirt -> grass_block; 3.8s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 568.5,
+    "think_wall_s": 7886.4,
+    "think_wall_s_per_decision": 24.8,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 33.6,
+    "think_wall_s_per_igt_min": 832.3
+   }
+  },
+  "direct2": {
+   "turns": 320,
+   "step_turns": 318,
+   "summary_turns": 14,
+   "repair_turns": 2,
+   "seed_turns": 14,
+   "chapters": 15,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 158902,
+   "tokens": {
+    "input": 2166725,
+    "cache_read": 28863360,
+    "cache_write": 0,
+    "output": 144062
+   },
+   "images": 640,
+   "reflects": {
+    "start": 1,
+    "stuck": 34,
+    "tree node logs stuck": 1,
+    "tree node food stuck": 1,
+    "periodic review": 5,
+    "loop": 8,
+    "tree node stone_pickaxe.g.gather_cobblestone stuck": 1,
+    "tree node stone_pickaxe.g.gather_cobblestone.s.open_table stuck": 1,
+    "tree node stone_pickaxe.g.gather_cobblestone.s.fill_grid stuck": 1,
+    "tree node flint stuck": 1,
+    "tree node flint.s.mine stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 67
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 21.0,
+   "latency_p90_s": 36.31,
+   "tokens_per_turn": {
+    "input": 6771,
+    "cache_read": 90198,
+    "cache_write": 0,
+    "output": 450
+   },
+   "chapter_summaries": [
+    "Fresh run, IGT 96s before this answer. Full health 20 and hunger 20; no armor or tools. Day time 3673, rain, Overworld plains. Spawn (90,72,198). User's run-specific GOAL says village first: beds (2-3), bread/hay, chest loot; never hit villagers/golems. Then tools, iron kit, portal, gold boots, safe",
+    "Continuing fresh run, IGT117s, full health20/hunger20, no armor, day4086 rain, Overworld plains village. Spawn(90,72,198). Run-specific priority: village beds2-3, bread/hay/chests, never hit villagers/golems; then tools, iron kit, portal, gold boots. Maintain10+ bread/cooked food before travel or fi",
+    "Chapter 3 ends at STEP78, IGT140s, daytime4543, rain, full health20/hunger20, no armor. Still village-first: obtain2-3 beds and chest loot, never hit villagers/golems; food13bread already meets10 minimum. No iron, bucket, shield, furnace or bed yet, but WHITE BED NOW VISIBLE in new house.\nCrafted a ",
+    "Chapter 4 ends at STEP102 before the submitted approach actions. IGT175s, daytime5237, rain/day, health20 hunger20, armor0. Run priority remains village first: 2-3 beds, bread/hay/chest loot, never hit villagers or golems, then iron kit and portal. Food13bread meets minimum10. No iron, bucket, shiel",
+    "Chapter 5 ends at STEP123, IGT213s (3:33), daytime6004, rain/day, full health20 and food20, armor0. Village-first requirement: collect2-3 beds, food, inspect chests; never hit villagers/golems. We now have TWO BEDS VERIFIED in actual GUI, bread13, stone pick and axe, table, and4logs. No iron, shield",
+    "Chapter 6 ends at STEP145, IGT247s (4:07), daytime6680, rain/day, full health20/hunger20, armor0. Village-first collection is sufficient: THREE BEDS GUI VERIFIED, bread13, wheat15+hay2. No iron, furnace, shield, bucket, flint/steel, boat, gold boots or portal yet. Immediate subgoal: TWO MORE COLLECT",
+    "Chapter7 ends STEP166, IGT264s (4:24), daytime7034, rain/day, health20 hunger20 armor0. Village-first collection complete enough: THREE beds, bread13, wheat15+hay2. We crafted a FURNACE this chapter and converted all4logs to16planks (17 total). No iron, bucket, shield, flint/steel, boat, portal or g",
+    "Chapter8 ends STEP185, IGT299s (4:59), daytime7730 rain/day, full health20/hunger20, armor0. We FOUND IRON and safely reached it. CURRENT feet(-11.7,60.0,229.8), yaw-3.2 pitch47.3, standing (SNEAK OFF), stonepick hotbar2 selected. F3 targeted iron_ore(-12,59,232). LATEST SUBMITTED ACTIONS: mine_targ",
+    "Chapter9 ends STEP206, IGT360s (6:00), daytime8940 rain/day, health20 hunger20, no armor. MAIN PROGRESS: finished the iron vein, collected ALL SIX ore, loaded furnace with4planks, gathered blocks during smelting, returned safely and collected FOUR IRON INGOTS. Two ore remain smelting. No shield/buck",
+    "Chapter10 ends STEP226, IGT386s (6:26), daytime9474 rain/day, health20 hunger20 armor0. MAIN PROGRESS: crafted SHIELD and equipped it OFFHAND, crafted BUCKET (hotbar1), finished smelting all6iron, recovered TABLE and FURNACE. Actual GUI STEP219 verified TWO spare iron ingots (player slot35), table s",
+    "Chapter11 ends STEP242, IGT451s (7:31), daytime10762 rain/day, health20 hunger20 armor0. No new iron/resources collected this chapter; ate ONE bread, now12 visually confirmed. Escaped old cave safely and traveled around mountain to a NEW WATER LEAD. Immediate subgoal: safely descend to water, fill b",
+    "Chapter12 ends STEP262, IGT468s (7:48), daytime11098, rain/day, health20 food20 armor0. MAIN PROGRESS: safely descended mountain shoulder and acquired WATER BUCKET, verified by EFFECTS water_bucket+1, hotbar icon/name and Bucket fills sound. Immediate subgoal FLINT: inspect nearby riverbed for grave",
+    "Chapter13 ends STEP282, IGT500s (8:20), daytime11754 rain/day, health20 food20 armor0. MAIN PROGRESS: found gravel at a new river section, mined and GUI-VERIFIED ONE GRAVEL, moved it to hotbar4, placed it on dry bank, broke it once more. NO FLINT yet. Immediate task: collect visible gravel drop from",
+    "Chapter14 ends STEP302, IGT530s (8:50), daytime12340 dusk/rain, health20 hunger20 armor0. MAIN PROGRESS: collected FLINT and crafted FLINT AND STEEL, GUI-verified hotbar4. ONE spare iron ingot remains in player slot35 (GUI295). No ironpick, secondbucket, armor, boat or portal yet. Immediate priority"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 33.6,
+   "think_wall_s_per_igt_min": 832.3
+  },
+  "arbiter_tiers": {
+   "commander": 503
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-102007-direct2-i1/video.mp4",
+  "bytes": 51655147,
+  "fps_out": 4.0,
+  "frames": 2919,
+  "duplicates": 12,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 13,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.8,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

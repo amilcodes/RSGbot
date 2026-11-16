@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Front shows a wooden village house with a peaked roof on the left horizon. Left shows another clear roofed village house on the right horizon. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#347 saw: Flint obtained and collected: slot5 visibly holds one flint, confirmed by EFFECTS. Health and hunger remain full on the dry station. | why: Stop recycling now. Combine the flint with the directly verified reserved iron ingot in the player crafting grid. Next frame should show iron in grid slot1 a...\n#348 saw: Inventory shows the single iron ingot in crafting slot1 and flint visibly on the cursor. Slot5 is empty, ready for the finished tool. | why: Place flint in the grid, take the resulting flint and steel, and store it in slot5. The suspect flint count reflects the cursor transfer; the visible item co...\n#349 saw: Flint and steel is crafted and visibly stored in hotbar5. The crafting grid and cursor were cleared. We remain healthy on the dry river station. | why: The flint task is complete; stop working this bank. Select the axe and survey all directions to choose a safe climb out and a route toward exposed stone, cav...\n#350 saw: The scan shows daylight, shallow river, and grass terraces. No iron, cave, lava, or hostile is visible. The southwest bank offers a lower grass step than the... | why: Climb southwest via the visible grass terrace rather than crossing the river or pushing into the taller wall. A short forward jump should put us onto the ban...\n#351 saw: The jump entered shallow water rather than reaching the bank. Feet are at Y62.3 beside a two-block rise; F3 targets the upper grass block at (342,63,-87). He... | why: Do not repeat the jump against the tall bank. Remove only the targeted upper grass block, leaving the lower dirt as a potential one-block step. Inspect the o...\n\nPINNED NOTES: Flintsteel CRAFTED step349 hotbar5; actual iron now0 (aggregate iron4 false). Feet344.4,63,-88.7 on drycobble, sneakON. Issued axe2+scan8pitch15; choose bankexit/resources next. Supports343/344,62,-89 left behind; no moregravelneeded. Sleep completed Day1; packetnight stale. Main33planks12,34sticks3,18table,19whitebed,17sparepick,15furnace,16apples3,14dirt14,11coal2. Hotbar1torch3,2axe,3yellowbed,4waterbucket,5flintsteel,6cobble11,7boat,8bread21,9usedpick; shieldoffhand. Need six new iron for ironpick+secondbucket, coverblocks and lava. No lava/portal yet. Do not recraft completed tools for staleTREE.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter15 ends IGT619s (10:19), health20 hunger20 armor0, no damage/combat. Still NO FLINT VERIFIED, flintsteel, ironpick, secondbucket, armor or portal. Most work corrected unreliable gravel collection on uneven riverbank. Now finally on DRY cobblestone footing, setting up a level recycling station. Sleep already completed in chapter14: Sweet Dreams, Day1 and morning sun; packet daytime never reset and falsely reports night. Do not wait/sleep again for this stale counter. Stale bed-stop stall advisories likewise irrelevant.\nCURRENT before pending actions: feet(343.815,63,-88.632), yaw0 south, pitch-16.7, SNEAK ON, gravel hotbar5 held, one actual gravel visible. Supporting COBBLESTONE at(344,62,-89), topY63; body overlaps its western edge despite feet blockX343. CURRENT ISSUED actions NOT YET OBSERVED: move LEFT10 crouched (east, expected centerX344.4), look bearing90 west, look dpitch81.7 (expected pitch65). Expect centering onto dry cobble, possible gravel pickup, then target western riverbed. NEXT verify F3 target: ideally gravel(343,61,-89), one west of our new centered footing. Select cobble6 and USE ONCE on that riverbed TOP to place cobble(343,62,-89), making another dry support topY63 adjacent west. Then select gravel5, aim/verify new cobble's TOP and use1 to place gravel(343,63,-89), mine_target expectgravel, wait12 for pickup. Keep original supports intact. Player should be on344.5,63,-88.6, so drops at343.5 nearby and same feet level. Check flint after cycles; once obtained stop and craft flintsteel with actual ONE reserved iron. Current approach aims to avoid wasting more turns chasing drops.\nACTUAL inventory unchanged except cobble13->12 placed once, and gravel fluctuating: last known hotbar1torches3,2stoneaxe,3yellowbed,4WATERBUCKET,5GRAVEL1 before pending pickup,6COBBLE12,7oakboat,8bread21,9usedstonepick. Shield offhand. Main last GUI verified this chapter same as seed: player9seeds3,10wheat6,11coal2,12sunflower,13goldnuggets2,14dirt14,15furnace,16apples3,17newsparestonepick,18craftingtable,19whitebed; bottom32IRON1,33PLANKS12,34STICKS3,35woodpick. Grid/cursor empty. Aggregate retains phantom iron4 coal3 cobble3 strippedlogs3 bread7 plus ghostgravel2; trust directGUI/hotbar. TREE finally advanced12/19 toflint atstep330, but completed tools/boat/food may remain stale; do NOT recraft them.\nTHIS CHAPTER: At(342.2,64,-93), inventory confirmed noflint/noheldgravel. Lookedbacksouth, saw graydrop innotch; crouchsouth20 movedto(342.2,64,-91.8) butcollectednothing. Changedfreshbankgravel, look-60pitch55 verifiedgravel(343,62,-92), top63onebelow. Forwardeast6 refusedDROP0ticks. Facedsouth, uncrouchedLEFT6 movedX343.1stillY64 (bodyoverlapsgrassX342); LEFT3thenwait10 movedX344.2,Y63 and picked1gravel. Inertia carried0.5b duringwait! Be cautious with short standing moves near edges.\nFromoutergravelledge(344.2,63,-91.8), aimedpixel730310 verifiedgravel(343,62,-91). Usedheldgravel, minednewblock,wait12: noautomaticpickup. Crouchforward12to(343.9,63,-91.1)alsocollectednothing. Freshmine_atpixel550300 maxblocks1 broke naturalgravel(343,62,-89), revealedgravel(343,61,-89), shallowwaterY62. DID NOT mineunderlyingfloor. To collect enteredinlet: faceeast-90, uncrouchRIGHT10 (south)wait8 ->(343.7,62,-88.8), collected2gravel, headabovewater/noairbubbles. This worked, unlike waitingaboveheight.\nShallowrecycling: broke seagrass(344,62,-89), movedBACK2east-facing toX343.3(westbankcollisionlimit), lookpitch70 initiallytargetedOWNfloor(343,61,-89); corrected55targetedadjacentgravel(344,61,-89). Used/min"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

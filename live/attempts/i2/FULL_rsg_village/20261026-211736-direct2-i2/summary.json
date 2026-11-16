@@ -1,0 +1,716 @@
+{
+ "attempt_id": "20261026-211736-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-26T21:17:36",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 666,
+    "outcomes": {
+     "ok": 666
+    },
+    "latency_s": 13706.4,
+    "tokens_in": 66475555,
+    "tokens_out": 299981
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261026-211736-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261026-211736-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 287283,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 287283,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 1627.7,
+ "igt_budget_s": 21600.0,
+ "rta_s": 18777.27,
+ "pauses": {
+  "count": 4396,
+  "paused_s": 15024.5,
+  "by_reason": {
+   "think_arbiter": 13732.61,
+   "aim_check": 1291.89
+  }
+ },
+ "agent_igt_estimate_s": 1633.05,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.flint_and_steel",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 1007,
+ "decisions": 1006,
+ "skills": {
+  "commander.reread": 22,
+  "direct.scan": 108,
+  "direct.pie_scan": 1,
+  "direct.prims": 793,
+  "direct.block": 82
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 22,
+  "direct.scan:succeeded:core.ok": 108,
+  "direct.pie_scan:failed:direct.primitive_error": 1,
+  "direct.prims:failed:motor.fortress_ahead": 2,
+  "direct.prims:succeeded:core.ok": 773,
+  "direct.prims:failed:motor.no_progress": 1,
+  "direct.block:succeeded:core.ok": 79,
+  "direct.prims:failed:direct.bridge_blocked": 7,
+  "direct.prims:failed:motor.item_missing": 2,
+  "direct.block:failed:direct.too_many_blocks": 1,
+  "direct.prims:failed:direct.bridge_no_edge_target": 1,
+  "direct.prims:failed:direct.damaged": 3,
+  "direct.block:failed:direct.out_of_reach": 1,
+  "direct.prims:failed:motor.f3_unreadable": 1,
+  "direct.prims:failed:direct.primitive_error": 2,
+  "direct.prims:failed:direct.pillar_missed": 1,
+  "direct.block:failed:motor.break_timeout": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 115480,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 501601.695,
+  "igt_ticks": 287283,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -114.4760650966125,
+   56.0,
+   -55.59523600785627
+  ],
+  "yaw": -0.015625,
+  "pitch": 39.14983367919922,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": true,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 42,
+  "screen": null,
+  "inventory": {
+   "minecraft:stone_axe": 1,
+   "minecraft:bread": 1,
+   "minecraft:gold_nugget": 2,
+   "minecraft:furnace": 1,
+   "minecraft:netherrack": 431,
+   "minecraft:nether_bricks": 12,
+   "minecraft:oak_boat": 1,
+   "minecraft:dirt": 72,
+   "minecraft:quartz": 22,
+   "minecraft:stone_sword": 1,
+   "minecraft:potato": 3,
+   "minecraft:oak_door": 1,
+   "minecraft:crafting_table": 1,
+   "minecraft:gold_ingot": 1,
+   "minecraft:oak_planks": 1,
+   "minecraft:gravel": 17,
+   "minecraft:iron_ingot": 1,
+   "minecraft:stick": 5,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:bucket": 1,
+   "minecraft:rotten_flesh": 1,
+   "minecraft:white_bed": 1,
+   "minecraft:oak_sapling": 1,
+   "minecraft:nether_brick_fence": 4,
+   "minecraft:coal": 9,
+   "minecraft:golden_boots": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 18507,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261026-211736-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 4396,
+  "frozen_s": 15032.64,
+  "oracle_calls": 4
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 32403,
+  "free_wall_s": 9.54,
+  "watchdog_freezes": 0,
+  "steps": 12172,
+  "step_wall_s": 2301.11,
+  "barrier_wall_s": 97.78,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 661,
+  "steps": 1006,
+  "verified": 22,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 24,
+   "next": 636,
+   "loop_detected": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 5,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 1006,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 666,
+    "outcomes": {
+     "ok": 666
+    },
+    "tokens_in": 4376355,
+    "cache_read": 62099200,
+    "cache_write": 0,
+    "tokens_out": 299981,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 16.72,
+    "latency_p90_s": 32.59
+   }
+  },
+  "calls_by_role": {
+   "direct2": 666
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 13730.5,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 661,
+  "prefix_sha": "faca099f34d8b24d",
+  "mode": "commander",
+  "landmarks": 1,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 127,
+     "trail": 617
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 1,
+   "deaths": 0,
+   "stats": {
+    "observations": 115443,
+    "refused": 0,
+    "samples": 617,
+    "sightings": 183791,
+    "outcomes": 1,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261026-211736-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "furnace",
+    "gold_boots",
+    "iron_ingots",
+    "iron_ore",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 1,
+   "retired_landmarks": 1,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "food"
+    ],
+    "done_milestones": [
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "furnace",
+     "gold_boots",
+     "iron_ingots",
+     "iron_ore",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 2,
+    "ops_rejected": 0,
+    "stuck": 9,
+    "code_steers": 9,
+    "status_changes": 79,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 1028,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 55,
+   "refreshed": 151,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 3,
+    "supervisor.clock": 13,
+    "alarm": 17,
+    "stuck:L5": 5,
+    "safety_screen": 2,
+    "stuck:L4 supervisor.stall": 10,
+    "stuck:L5 watchdog": 5
+   },
+   "by_severity": {
+    "warn": 46,
+    "high": 4,
+    "info": 5
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: subtitle subtitles.entity.hoglin.step (right)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 1342.3,
+     "count": 29,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.hoglin_steps",
+     "severity": "warn",
+     "what": "alarm.hostile.hoglin_steps: subtitle subtitles.entity.hoglin.step (right)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 1343.1,
+     "count": 15,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.hoglin_growls",
+     "severity": "warn",
+     "what": "alarm.hostile.hoglin_growls: subtitle subtitles.entity.hoglin.ambient (right)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 1340.8,
+     "count": 12,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 662,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 22,
+    "scan": 108,
+    "pie_scan": 1,
+    "look_at": 229,
+    "tunnel": 4,
+    "sneak": 65,
+    "look": 393,
+    "mine_target": 258,
+    "move": 233,
+    "stairs": 4,
+    "mine_at": 82,
+    "hotbar": 172,
+    "bridge": 34,
+    "inventory": 12,
+    "click_slot": 28,
+    "use": 37,
+    "attack": 8,
+    "wait_ticks": 38,
+    "retrace": 2,
+    "shelter": 2,
+    "swap_hands": 2,
+    "pillar": 2
+   },
+   "results": {
+    "OK": 982,
+    "FAILED": 24
+   },
+   "results_by_kind": {
+    "prims": {
+     "FAILED": 20,
+     "OK": 773
+    },
+    "skill": {
+     "OK": 22
+    },
+    "v2": {
+     "OK": 187,
+     "FAILED": 4
+    }
+   },
+   "refusals": {
+    "direct.damaged": 3
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 56,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 1540,
+   "notes": "Step642 BEFORE queue: SOUTH22/32 entered x=-115,z=-83..-62,feet56/head57. Raw-114.477,56,-61.595 crouched S0pitch10 axe1 shieldoffhand. F3verified cell23head-115,57,-61; queue hand2/minehead/look+29.1 ONLY. Expect foot-115,56,-61 pitch39.1; verify next frame. Current natural floor-115,55,-62 intact. SOUTH cells1..9 z=-83..-75 natural floors55; cells10..13 z=-74..-71 FOUR placed/verified rack floor",
+   "last_actions": [
+    "#657 look_at target=bearing:0; hotbar slot=2 -> OK | did not move; 0.4s IGT",
+    "#658 hotbar slot=2; mine_target expect=minecraft:netherrack; look dpitch=29.1 dyaw=0 -> OK | did not move; facing 0/10 -> 0/39; 1.9s IGT",
+    "#659 mine_target expect=minecraft:netherrack; look dpitch=10.7 dyaw=0 -> OK | did not move; facing 0/39 -> 0/50; 2.5s IGT",
+    "#660 hotbar slot=1; move keys=forward ticks=15; look dpitch=-39.8 dyaw=0 -> OK | moved 1.0b (dy +0.0) to -114.5 56.0 -55.6; facing 0/50 -> 0/10; 0.8s IGT",
+    "#661 hotbar slot=2; mine_target expect=minecraft:netherrack; look dpitch=29.1 dyaw=0 -> OK | did not move; facing 0/10 -> 0/39; 2.8s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 1627.8,
+    "think_wall_s": 13730.5,
+    "think_wall_s_per_decision": 20.74,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 24.4,
+    "think_wall_s_per_igt_min": 506.1
+   }
+  },
+  "direct2": {
+   "turns": 666,
+   "step_turns": 661,
+   "summary_turns": 28,
+   "repair_turns": 5,
+   "seed_turns": 28,
+   "chapters": 29,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 158091,
+   "tokens": {
+    "input": 4376355,
+    "cache_read": 62099200,
+    "cache_write": 0,
+    "output": 299981
+   },
+   "images": 1309,
+   "reflects": {
+    "start": 1,
+    "stuck": 103,
+    "periodic review": 10,
+    "tree node food stuck": 1,
+    "tree node cobblestone_64 stuck": 1,
+    "damaged": 7,
+    "tree node nether_secured stuck": 1,
+    "loop": 3,
+    "loop_detected": 1,
+    "tree node structure_bearing.bastion_first stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 108
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 16.72,
+   "latency_p90_s": 32.59,
+   "tokens_per_turn": {
+    "input": 6571,
+    "cache_read": 93242,
+    "cache_write": 0,
+    "output": 450
+   },
+   "chapter_summaries": [
+    "Chapter progress: safely changed from exposed Y56 bridge-edge excavation to an enclosed Y51 approach beneath fortress masonry. No damage; HP20 food20 throughout. No rods or pearls acquired. Possible spawner was seen WEST from the upper approach in an older chapter, but coordinates remain UNCONFIRMED",
+    "Chapter 2 progress: extended the protected Y51 westward approach, bridged beneath the fortress to a solid pillar, entered it, and climbed an enclosed staircase to Y53. NO damage: HP20 food20 throughout. NO rods or pearls. Spawner position still UNCONFIRMED; an older sighting was west from the upper ",
+    "Chapter 3: successfully recovered from the broken iron pickaxe by crafting a WOODEN PICKAXE, recovering the table, and moving out toward a visible gray outcrop to seek BLACKSTONE for a stone pickaxe. No damage: HP20 food20 throughout. No rods or pearls; fortress spawner still unconfirmed. CURRENT st",
+    "Chapter4: reached northern terrain and CONFIRMED BLACKSTONE, mined3 but collected NONE; suffered a fire emergency, then enclosed and recovered. CURRENT step97 BEFORE QUEUED ACTIONS: feet -424.540,53,-185.556, block -425,53,-186; SNEAK ON; yaw0 SOUTH pitch-88.8; bread3 selected. Closed shelter center",
+    "Chapter5: health recovered fully and furnace recovered, but NO stone pickaxe, blackstone pickup, rods or pearls. Changed plan: return safely to Overworld for FOOD, WOOD and IRON instead of continuing exposed blackstone collection. Bread now3 and potatoes3 raw; food replenishment is urgent before any",
+    "Chapter6: safely retreated from the fire shelter through the northern bridge and protected eastern cut to the foot of the original westward ascent. NO damage: HP20 food20 throughout. NO rods, pearls, blackstone pickup or stonepick. Current task remains return to Overworld for FOOD, WOOD and IRON; br",
+    "Chapter7 progress: safely climbed the existing western staircase from the lower Y51 pocket to Y56, found the eastern upper exit obstructed, then changed approach into a narrow NORTHERN DESCENDING RECESS beneath the fortress deck. NO DAMAGE: health20 food20 throughout. NO rods, pearls, blackstone or ",
+    "Chapter8: safely finished descending the northern recess to Y54, then cut a protected EASTERN return passage seven cells through fortress masonry and turned NORTH toward the return bridge. NO DAMAGE: HP20 food20 throughout. No rods, pearls, blackstone or replacement pickaxe. Objective remains RETURN",
+    "Chapter9 established a SAFE CONNECTION back onto the original return bridge and traveled south nearly to its landing, but a blaze hit caused a fire emergency. CURRENT step204 BEFORE QUEUED ACTIONS: feet -410.407,53,-130.616 (block -411,53,-131), SNEAK ON, yaw90 WEST pitch66, axe1, shield offhand rai",
+    "Chapter10: fully recovered HP15->20 using one bread and westward shield, then safely LEFT the old return bridge and traveled about62 blocks EAST toward the portal. No new damage this chapter, no rods/pearls/blackstone/replacement pick. Objective remains RETURN TO OVERWORLD urgently for FOOD, WOOD an",
+    "Chapter11: kept HP20 throughout, ate one bread (now bread1, food20), but the ONLY wooden pickaxe BROKE. No rods, pearls, blackstone or replacement pick. Objective remains RETURN TO OVERWORLD urgently for FOOD, WOOD and IRON. Do not resume fortress fighting or pearl hunting. We finally bypassed the c",
+    "Chapter12: continued the SAFE RETURN toward the Overworld by extending an elevated bridge EAST over the lava sea. HP20 food20 throughout; no damage, burning, combat, food consumed, rods, pearls or replacement pickaxe. Objective remains RETURN TO OVERWORLD urgently for FOOD, WOOD and IRON. Only bread",
+    "Chapter13 continued the safe EASTERN return over the lava sea and reached a netherrack overhang. A ghast shot was shield-blocked, but ignited our cell and destroyed a nearby western section of bridge. Lost only1HP from burning, extinguished fire, recovered to HP20 food20. No rods, pearls, replacemen",
+    "Chapter14 made safe progress through the netherrack overhang: advanced about8 blocks EAST at feetY52, then turned SOUTH toward the portal and cleared the first southern cell. HP20 food20 throughout, NO damage, fresh ghast shot, combat, food consumed, rods, pearls or replacement pickaxe. Objective re",
+    "Chapter15 continued the SAFE RETURN toward the Overworld by hand-cutting netherrack. Advanced about8 blocks SOUTH, then about5 blocks EAST at feetY52. HP20 food20 throughout: NO damage, burning, combat, food consumed, fresh ghast shots, rods, pearls, replacement pickaxe or supplies gained. Objective",
+    "Chapter16 changed the prolonged level hand-cut into a SAFE EASTERN ASCENT to seek open crimson terrain and stems for a replacement pickaxe. Gained FOUR levels, feetY52->56, while advancing about6 blocks east. HP20 food20 throughout; NO damage, burning, combat, food consumed, new supplies, rods, pear",
+    "Chapter17 continued the SAFE EASTERN ASCENT seeking exposed crimson terrain and stems for a replacement pickaxe. Completed SIX additional rises (fifth through tenth), feetY56->62 and about6 blocks east. HP20 food20 throughout; NO damage, burning, combat, food consumed, supplies gained, rods, pearls ",
+    "Chapter18 completed the bounded EASTERN ASCENT and then CHANGED to a level SOUTHERN probe. HP20 food20 throughout; no damage, burning, combat, food consumed, new supplies, rods, pearls or replacement pickaxe. Main objective remains RETURN OVERWORLD for FOOD, WOOD and IRON. Bread1 and rawpotato3 only",
+    "Chapter19 finished the bounded SOUTHERN probe at eight cells, then changed to a level EASTERN return cut at feetY64. NINE eastern cells entered. HP20 food20 throughout; NO damage, burning, combat, food consumed, supplies gained, rods, pearls or replacement pickaxe. Main objective remains RETURN OVER",
+    "Chapter20 completed the bounded SIXTEEN-CELL EASTERN level probe at feetY64, then CHANGED APPROACH to a SOUTHERN DESCENT toward the portal's southern/lower position. ONE descending step completed. HP20 food20 throughout; NO damage, burning, combat, food consumed, new supplies, rods, pearls or replac",
+    "Chapter21 continued the bounded SOUTHERN DESCENT toward the Nether portal, completing FIVE additional drops from feetY63 toY58. SIX of EIGHT total planned drops are now complete. HP20 food20 throughout; NO damage, burning, combat, food consumed, supplies gained, rods, pearls or replacement pickaxe. ",
+    "Chapter22 completed the bounded SOUTHERN DESCENT, ending at feetY56, then CHANGED to a level EASTERN return cut. SIX eastern cells entered; seventh cleared and support verified, with its entry queued below. HP20 food20 throughout. NO damage, burning, combat, food consumed, supplies gained, rods, pea",
+    "Chapter23 continued the bounded LEVEL EASTERN RETURN CUT at feetY56. Entered TWELVE more cells, seventh through eighteenth, advancing from x-140.739 to-128.675 at z=-83.491. HP20 food20 throughout; NO damage, burning, combat, food consumed, supplies gained, rods, pearls or replacement pickaxe. Main ",
+    "Chapter24 continued the bounded LEVEL EASTERN RETURN CUT at feetY56. Entered SIX more cells,19..24, advancing from x-128.675 to-122.545 at z=-83.492. Cell25 is now fully cleared with verified support, and its entry is queued below. No damage, burning, combat, food consumed, supplies gained, replacem",
+    "Chapter25 completed preparation of the bounded32-cell LEVEL EASTERN RETURN CUT at feetY56. Entered cells25..31; final cell32 is fully cleared with verified support and entry+scan QUEUED below. HP20 food20 throughout, no damage/burning/combat/food consumed, no supplies gained, pickaxe/rods/pearls sti",
+    "Chapter26 COMPLETED the bounded32-cell EASTERN level return cut at feetY56, then CHANGED to a bounded SOUTHERN level return leg. SEVEN southern cells entered; eighth head removed and feet excavation+floor inspection QUEUED below. HP20 food20 throughout; no damage, burning, combat, food consumed, sup",
+    "Chapter27 advanced the bounded SOUTHERN return leg from7 to14 entered cells at feetY56. Cleared/entered cells8..14, z=-76..-70 at x=-115. Encountered a LOWER CAVITY beneath cells10..13 and CHANGED from walking to four SINGLE-BLOCK checked bridges, preserving levelY56. All succeeded. HP20 food20 thro",
+    "Chapter28 advanced the bounded SOUTHERN return leg from14 to22 entered cells at feetY56. Cleared/entered cells15..22, z=-69..-62 at x=-115, all with individually F3-verified NATURAL supportsY55. No new cavity or bridge needed. HP20 food20 throughout; NO damage, burning, combat, food consumed, new su"
+   ],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 24.4,
+   "think_wall_s_per_igt_min": 506.1
+  },
+  "arbiter_tiers": {
+   "commander": 1006
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261026-211736-direct2-i2/video.mp4",
+  "bytes": 63460811,
+  "fps_out": 4.0,
+  "frames": 9318,
+  "duplicates": 6,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 39,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.4,
+    1.019
+   ],
+   [
+    293.8,
+    0.968
+   ],
+   [
+    542.1,
+    0.638
+   ],
+   [
+    1293.6,
+    0.574
+   ],
+   [
+    2548.6,
+    0.544
+   ],
+   [
+    2989.7,
+    0.495
+   ],
+   [
+    7841.6,
+    0.46
+   ],
+   [
+    8885.5,
+    0.433
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

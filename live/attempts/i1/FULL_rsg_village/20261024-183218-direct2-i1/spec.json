@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90): Front shows distant village houses with peaked roofs. Right shows wooden village houses with roofs at the far left, beside the trees. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#425 saw: The bucket refill succeeded: hotbar1 now holds water_bucket. Health20, food20, bread13. The scan shows a lower stone route north; the creeper remains on the ... | why: Leave the pool by the visible northern route instead of climbing toward the creeper or returning west. Walk a checked stretch toward the low gap. Expect nort...\n#426 saw: Northward travel gained9.4 blocks and descended safely toY76. Shallow flowing water leads onto visible stone, with a grassy gap beyond. Health and hunger rem... | why: Continue through the lower gap while the route is visible and clear of mobs. Ready the axe, travel north, then inspect the new surroundings. Expect further n...\n#427 saw: Travel gained5.9 blocks north, then stopped against the stone bank. Feet remainY75.1 beside the water; stone ahead is atY75. Health and hunger are full. | why: The obstruction is the one-block bank, rather than a closed route. Use an explicit forward jump to climb out of the water, checking before another long trave...\n\nPINNED NOTES: STEP425 feet(-98.9,78,318.7), HP20 food20 bread13. Waterbucket1 REFILLED from source(-98,75,320). Ironpick2 dirt4slot3 flintsteel4 stonepick5 axe6 bed7 cobble61slot9; shieldoffhand/noarmor. No confirmedlava. Route: lower northern stone gap; avoid creeper on higher eastern slope. Stairs aim failed398/402; shelter unreliable. Boat left(-249.6,62,290.3); table likely recovered357 unverified. Old falling/skeleton alarms stale.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter21 ends STEP415, IGT1572s/world36min/day7993. MAIN GOAL still find VISIBLE LAVA or ruined portal; NONE confirmed. Changed from slow snowy ridge scouting to descent into an exposed stone basin. CURRENT PRIORITY: inspect threats, recover health, REFILL EMPTY BUCKET from visible natural basin pool. HP16 food20 bread14, shieldoffhand/noarmor. CURRENT feet(-112.7,80,315.5), grounded on confirmed grass(-113,79,315), EAST yaw-90.1 pitch83.7, CROUCHED, EMPTYBUCKET1 held. Queued NOW hotbar6 AXE, look dpitch-55 to raise view, scan8pitch15. NEXT inspect panorama before moving/waiting exposed. Creeper was visibly on basin's right/eastern-view stone slope from above atSTEP412/413; its current proximity unknown. No fresh shots/hisses this chapter. Old hostile/hunger alerts are stale, but fresh FALL/healthdrop alarms at415 are real. Natural blue pool visible below/ahead during descent; no exact F3 coordinates yet. Do not assume flowing waterfall can refill bucket: need source in natural pool. Recover toward20HP before exploration/fights; full hunger currently supports regeneration, bread14 available when hunger drops.\nDESCENT AND DAMAGE: STEP409 east tunnel reached real cliff at(-112.6,96,315.5), missing floor ahead; no further outward walking. STEP410 crouched and targeted own support dirt(-113,95,315). STEP411 use1 poured water, confirmed EMPTYbucket and flowingwater at(-112,96,315); wait40 current pushed east0.9 to(-111.7,96,315.5), crouch held lip. F3 grass landing(-112,78,315). STEP412 wait30 madeNO descent, so STEP413 releasedcrouch+wait20: pushed east0.9 to(-110.8,95.6,315.5), partially outsidewater. STEP414 facedE and back12 correctedwest0.4 to(-111.2,94.8,315.5), waterblue/air10 confirmed. STEP415 sneaktrue+back40 OVERCORRECTEDWEST1.5, left water and fell14.8Y onto dry grassCURRENTY80, HP20->16. This was fall damage (Something trips/Player hurts); no attacker established. DO NOT repeat 'hugwall back40': column was around X-112, while currentX-112.7 is west outside it. No longer falling or submerged: confirmedground atY79, feet80. Waterfall remains beside us, source high above; originalpour near(-113,96,315), trackedflow(-112,96,315). We can refill naturalpool rather than returnupstream.\nRIDGE/EXCAVATION THIS CHAPTER: STEP394 crouchforwardjump40 made2.3east/+1Y to(-116.4,97,310.6), safe. Scan395 showed mountains/snow/spruce all directions, steepN/NE valley, no lava/structure. SE seemedbroad, so STEP396 crouchjump60 gained3.4SE/+1.8 to(-113.9,98.8,313), revealing basin. STEP397 lookdown/wait8 safelylandedY98. Southstairs-6 STEP398 FAILED aim_not_converged, no descent, onlycentered(-113.5,98,313.5). Manualsnow clearing399 initially0ticks leftcap; mine_atgrass400 actuallybroke snow(-114,98,314) andgrass(-114,97,314), revealingDIRT(-114,96,314). STEP401 standforward5/crouch/wait8 successfullysteppedto(-113.5,97,314.6). STEP402 stairs-8 AGAINFAILEDaim, no descent. Do NOT retryunchanged. Manualmine_at403 removedgrass(-114,97,315), mine_target404 removeddirt(-114,96,315), revealedverifiedfloorDIRT(-114,95,315). STEP405 forward5 stoppedDROPafter3ticks, endedhangingat(-113.5,97,315.3) becausecrouchheldlip. STEP406 facedE+uncrouchedRIGHT3 movedsouthslightly, startedfall to96.8. STEP407 wait8 settledY96 then E tunnel8 FAILEDsnowocclusion(-112,97,315), noadvance. STEP408 mine_targetsnow+wait2 actuallyclearedcap. STEP409 E tunnel8 then advanced0.9 and STOPPEDNOFLOOR, openingcliffandwaterdescentasabove. Manualsteps were safe but veryslow; motor routines have snow/aim issues. Currentterrain is loweropenbasin, stop diggingblind or climbingoldridge; scan then followpracticalterrain towardfreshviews/caveopenings.\nKIT unchanged: hotbar1 EMPTYBUCKET (mustrefill);2workingIRONPICK;3DIRT4;4FLINTSTEEL;5newSTONEPICK fromchapter18, working;6STONEAXE;7YELLOWBED fromearlier verifiedframe;8BREAD14;9COBBLE61. Shieldoffhand/noarmor. Main sparesticks4, birchlogs2, furnace, twowhitebeds, extrastackscobble/dirt, apples4, emerald6, leftoverwheat9. Table probablycarried fromSTEP357 but notGUIverified. No spareiron/secondbucket. Boat remainsLEFTPLACED(-249.6,62,290.3). Existing kit adequate forportal search; do not recraftoldwoodpick/flint duebogusTREE. TREE reverted3/19/woodpick after taggingunrelatedstairsfailuresasfoodstuck; notefood14bread/fullhungeracceptedSTEP403 but statusesstillwrong. No need chasebo"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

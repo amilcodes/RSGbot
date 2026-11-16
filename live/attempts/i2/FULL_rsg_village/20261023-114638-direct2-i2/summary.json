@@ -1,0 +1,676 @@
+{
+ "attempt_id": "20261023-114638-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-23T11:46:38",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 521,
+    "outcomes": {
+     "ok": 521
+    },
+    "latency_s": 4157.2,
+    "tokens_in": 48950296,
+    "tokens_out": 356318
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-114638-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-114638-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 65684,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 65689,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 2382.8,
+ "igt_budget_s": 21600.0,
+ "rta_s": 14220.97,
+ "pauses": {
+  "count": 6472,
+  "paused_s": 6357.04,
+  "by_reason": {
+   "think_arbiter": 4212.62,
+   "aim_check": 2144.41
+  }
+ },
+ "agent_igt_estimate_s": 2390.6,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.iron_8",
+   "ow.logs",
+   "ow.stone_pickaxe"
+  ]
+ },
+ "executive_steps": 655,
+ "decisions": 654,
+ "skills": {
+  "direct.prims": 559,
+  "direct.scan": 42,
+  "direct.block": 29,
+  "commander.reread": 23
+ },
+ "skill_results": {
+  "direct.prims:failed:direct.damaged": 8,
+  "direct.prims:succeeded:core.ok": 494,
+  "direct.prims:cancelled:core.aborted": 1,
+  "direct.scan:succeeded:core.ok": 42,
+  "direct.prims:failed:motor.break_timeout": 2,
+  "direct.block:succeeded:core.ok": 19,
+  "direct.block:failed:direct.out_of_reach": 4,
+  "direct.block:failed:motor.break_timeout": 1,
+  "direct.prims:failed:direct.pillar_missed": 9,
+  "commander.reread:succeeded:core.ok": 23,
+  "direct.block:failed:direct.too_many_blocks": 5,
+  "direct.prims:failed:direct.target_mismatch": 6,
+  "direct.prims:failed:motor.opening_found": 5,
+  "direct.prims:failed:motor.no_progress": 4,
+  "direct.prims:failed:motor.no_support": 7,
+  "direct.prims:failed:direct.bridge_blocked": 3,
+  "direct.prims:failed:motor.item_missing": 1,
+  "direct.prims:failed:core.timeout": 3,
+  "direct.prims:failed:motor.out_of_reach": 5,
+  "direct.prims:failed:direct.no_target": 1,
+  "direct.prims:failed:motor.hud_unreadable": 6,
+  "direct.prims:unverified:core.evidence_missing": 1,
+  "direct.prims:failed:direct.bridge_dropped": 1,
+  "direct.prims:failed:direct.primitive_error": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 74518,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 203587.422,
+  "igt_ticks": 65689,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -125.46237847785069,
+   76.6537296175886,
+   221.53853018312813
+  ],
+  "yaw": -179.9951171875,
+  "pitch": 89.99992370605469,
+  "health": 18.200014114379883,
+  "food": 17,
+  "sneaking": false,
+  "on_ground": false,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:bucket": 1,
+   "minecraft:furnace": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:cobblestone": 137,
+   "minecraft:iron_ingot": 2,
+   "minecraft:stone_axe": 1,
+   "minecraft:stone_pickaxe": 1,
+   "minecraft:sweet_berries": 2,
+   "minecraft:spruce_fence": 3,
+   "minecraft:purple_carpet": 1,
+   "minecraft:white_carpet": 1,
+   "minecraft:torch": 1,
+   "minecraft:gray_wool": 1,
+   "minecraft:dirt": 21,
+   "minecraft:diorite": 23,
+   "minecraft:granite": 13,
+   "minecraft:bone_meal": 3,
+   "minecraft:white_wool": 1,
+   "minecraft:andesite": 4,
+   "minecraft:spruce_planks": 2,
+   "minecraft:spruce_log": 4,
+   "minecraft:crafting_table": 1,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:gravel": 1,
+   "minecraft:mossy_cobblestone": 1,
+   "minecraft:spruce_sapling": 1,
+   "minecraft:feather": 1,
+   "minecraft:wheat_seeds": 8,
+   "minecraft:wheat": 2,
+   "minecraft:spruce_trapdoor": 1,
+   "minecraft:stick": 4
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 13960,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-114638-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 6472,
+  "frozen_s": 6365.84,
+  "oracle_calls": 1
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 47613,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 13355,
+  "step_wall_s": 4833.98,
+  "barrier_wall_s": 185.24,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 514,
+  "steps": 654,
+  "verified": 23,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 72,
+   "next": 439,
+   "yielded": 1,
+   "respawn": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 7,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 653,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 521,
+    "outcomes": {
+     "ok": 521
+    },
+    "tokens_in": 2046,
+    "cache_read": 46262733,
+    "cache_write": 2685517,
+    "tokens_out": 356318,
+    "usd_billed": 0.0,
+    "usd_shadow": 37.8712,
+    "shadow_estimated": true,
+    "latency_p50_s": 6.88,
+    "latency_p90_s": 11.94
+   }
+  },
+  "calls_by_role": {
+   "direct2": 521
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 37.8712,
+  "think_wall_s": 4210.7,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 514,
+  "prefix_sha": "91cdb1baa24ee153",
+  "mode": "commander",
+  "landmarks": 16,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 135,
+     "trail": 578
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 1,
+   "stats": {
+    "observations": 74399,
+    "refused": 0,
+    "samples": 578,
+    "sightings": 36680,
+    "outcomes": 11,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-114638-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "cobblestone_16",
+    "cobblestone_3",
+    "crafting_table",
+    "flint",
+    "furnace",
+    "iron_ore",
+    "logs",
+    "stone_pickaxe",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 10,
+   "retired_landmarks": 4,
+   "last_death_igt_s": 16.15,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "iron_ingots"
+    ],
+    "done_milestones": [
+     "cobblestone_16",
+     "cobblestone_3",
+     "crafting_table",
+     "flint",
+     "furnace",
+     "iron_ore",
+     "logs",
+     "stone_pickaxe",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 14,
+    "ops_rejected": 2,
+    "stuck": 19,
+    "code_steers": 7,
+    "status_changes": 101,
+    "longest_same_reason_streak": 2,
+    "deaths": 1,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 699,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 93,
+   "refreshed": 615,
+   "yields": 0,
+   "by_source": {
+    "alarm": 28,
+    "safety_screen": 6,
+    "supervisor.clock": 15,
+    "death": 1,
+    "stuck:L1": 12,
+    "stuck:L4": 8,
+    "stuck:L5": 10,
+    "stuck:L4 supervisor.stall": 8,
+    "stuck:L5 watchdog": 5
+   },
+   "by_severity": {
+    "warn": 70,
+    "high": 12,
+    "info": 11
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=wait_ticks ticks=800: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 10, targeting False",
+     "igt_s": 2289.9,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "level 3: no ledger progress for 602s in overworld_kit",
+     "why": "the objective's target L31 furnace is 2 b away",
+     "options": [
+      "stay; change the approach at it (another side, what the last failure names)"
+     ],
+     "evidence": "seconds 20.1, anchor -125,80,222",
+     "igt_s": 2309.5,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.route_change",
+     "severity": "warn",
+     "what": "core.route_change: stall level 3: no ledger progress for 602 s in overworld_kit",
+     "why": "a milestone deadline of the phase table expired",
+     "options": [
+      "its recommended skill is offered; or keep the current plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 2334.4,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 514,
+   "opus_reasons": {},
+   "actions": {
+    "look_at": 241,
+    "move": 192,
+    "look": 124,
+    "mine_target": 78,
+    "wait_ticks": 30,
+    "scan": 42,
+    "attack": 7,
+    "inventory": 41,
+    "click_slot": 162,
+    "hotbar": 87,
+    "use": 68,
+    "mine_at": 29,
+    "retrace": 6,
+    "fight": 9,
+    "hit": 13,
+    "pillar": 17,
+    "reread": 23,
+    "stairs": 13,
+    "tunnel": 13,
+    "sneak": 8,
+    "bridge": 8,
+    "shelter": 9
+   },
+   "results": {
+    "FAILED": 72,
+    "OK": 579,
+    "YIELDED": 1,
+    "DROPPED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "FAILED": 62,
+     "OK": 495,
+     "YIELDED": 1,
+     "DROPPED": 1
+    },
+    "skill": {
+     "OK": 23
+    },
+    "v2": {
+     "OK": 61,
+     "FAILED": 10
+    }
+   },
+   "refusals": {
+    "direct.damaged": 8
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 45,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 1
+   },
+   "notes_chars": 849,
+   "notes": "SHELTER (night cell) on a cobblestone pillar at -126 80 221 above the second village farm (floor y79, 8 high: come down block by block). A dark-night 8-way scan from y81 (day time 21700) showed NO lava glow anywhere. The map's 'lava' at -197 201 was FALSE. DIED 3 times: drowned; cave spider twice in the mineshaft at -226 32 145-150; never go below y40 around x-210..-226 z120-150. SECOND VILLAGE fa",
+   "last_actions": [
+    "#510 wait_ticks ticks=800 -> OK | did not move; 39.9s IGT",
+    "#511 sneak on=False; inventory action=open -> OK | did not move; 0.3s IGT",
+    "#512 click_slot slot=17 shift=True button=left; inventory action=close -> OK | did not move; 0.1s IGT",
+    "#513 hotbar slot=1; look dpitch=90 dyaw=0; mine_target expect=minecraft:cobblestone -> OK | moved 0.0b (dy -0.8) to -125.5 79.2 221.5; facing 180/0 -> 180/90; target none -> cobblestone_stairs; 0.8s IGT",
+    "#513 look dpitch=90 dyaw=0 -> OK | did not move; 0.3s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 37.871,
+    "igt_s": 2383.3,
+    "think_wall_s": 4210.7,
+    "think_wall_s_per_decision": 8.19,
+    "usd_per_igt_min": 0.953,
+    "decisions_per_igt_min": 12.9,
+    "think_wall_s_per_igt_min": 106.0
+   }
+  },
+  "direct2": {
+   "turns": 521,
+   "step_turns": 514,
+   "summary_turns": 20,
+   "repair_turns": 7,
+   "seed_turns": 20,
+   "chapters": 21,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 155479,
+   "tokens": {
+    "input": 2046,
+    "cache_read": 46262733,
+    "cache_write": 2685517,
+    "output": 356318
+   },
+   "images": 988,
+   "reflects": {
+    "start": 1,
+    "damaged": 17,
+    "respawn": 1,
+    "stuck": 55,
+    "loop": 8,
+    "tree node wooden_pickaxe.g.craft_spruce_planks stuck": 1,
+    "periodic review": 6,
+    "tree node cobblestone_16 stuck": 1,
+    "tree node cobblestone_16.s.step_down stuck": 1,
+    "tree node stone_axe.g.gather_cobblestone stuck": 1,
+    "tree node stone_axe.g.gather_cobblestone.s.place_table stuck": 1,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "tree node iron_ore.strip_mine stuck": 1,
+    "tree node stone_axe.g.craft_spruce_planks stuck": 1,
+    "tree node iron_ingots stuck": 1,
+    "tree node iron_ingots.s.open_furnace stuck": 1,
+    "tree node iron_ingots.s.load stuck": 1,
+    "tree node food stuck": 1,
+    "tree node stone_axe.g.craft_spruce_planks.s.open_table stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 42
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 6.88,
+   "latency_p90_s": 11.94,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 88796,
+    "cache_write": 5155,
+    "output": 684
+   },
+   "chapter_summaries": [
+    "CHAPTER SUMMARY (IGT ~1:21).\nState: health 20, food 20, at -199.6 63 197.3 (taiga, village edge south of the river). Inventory: wooden_pickaxe (hotbar 9, held), spruce_log 1 (slot 1), spruce_planks 3 (slot 2), stick 2 (slot 3). Crafting table PLACED at -200 63 199 (one attempt to break it with 60 ti",
+    "CHAPTER SUMMARY (IGT ~2:45). State: health 3, food 17 (too low to regenerate, and I have NO food items). At -209.6 62.9 198.3 on the south river bank (biome river) on the west edge of the village; pillaring up 3 blocks (2 dirt + 1 cobblestone) to get out of zombie reach. Inventory: spruce_log 1 (slo",
+    "CHAPTER SUMMARY (IGT ~4:12). State: health 8, food 16 with the HUNGER effect from rotten flesh (it drains food). NO food items. At -200.8 63 220.5, the south end of the spruce village. Inventory: spruce_log 1 (hotbar 1), spruce_planks 3 (2), stick 2 (3), crafting_table (4), stone_axe (7, held), ston",
+    "CHAPTER SUMMARY (IGT ~4:51). State: health 12 and regenerating, food 19. NO food items left (I ate 3 mutton). At -204.8 64 208.6 in the north-west corner of the village sheep pen, facing the river. Inventory: hotbar 1 spruce_log 1, 2 spruce_planks 5, 3 stick 2, 4 crafting_table, 5 empty, 6 white_woo",
+    "CHAPTER SUMMARY (IGT ~6:43). State: health 15, food 16 (no regeneration under 18), NO food items. Underground at -200.6 48 168.5 at the bottom of my own staircase, in the dark, facing north to tunnel. Inventory (verified by opening the screen; the code's INVENTORY reader misses some items): hotbar 1",
+    "CHAPTER SUMMARY (IGT ~8:28). State: health 15, food 16 (no regeneration; NO food items). At -215.5 55 174.5 at the west end of my strip tunnel at y55, facing north, about to tunnel north 14. Inventory: hotbar 1 spruce_log 1, 2 spruce_planks 5, 3 stick 2, 4 crafting_table, 5 cobblestone 64 (more may ",
+    "CHAPTER SUMMARY (IGT ~10:33). State: health 15, food 16 (no regeneration; NO food items). Underground at -213.8 56 144.3 (a small ore cut just east of my y55 strip tunnel), the furnace screen open. Day time ~12650 (dusk), so I'm staying underground. Inventory: hotbar 1-2 empty, 3 stone_pickaxe, 4 st",
+    "CHAPTER SUMMARY (IGT ~20:17). State: health 9, food 15, NO food items (no regeneration until food 18+). It's morning (day time ~333). At -215.5 55 146.2 in my y55 strip tunnel, heading south to leave. Inventory: hotbar 1 furnace, 2 bucket (empty), 3 empty (a stone pickaxe broke), 4 stick 2, 5 cobble",
+    "CHAPTER SUMMARY (IGT ~21:51). State: health 9, food 15, NO food items (no regeneration until food 18+). Day time ~2215 (morning; the sky renders dark/night-like but F3 day time is right: the moon sits low in the west in the morning). Position: -245.2 62.7 208.6, in the river water beside a plank doc",
+    "CHAPTER SUMMARY (IGT ~22:12). State: health 8, food 14, eating SWEET BERRIES (4 in hotbar slot 3; the code's inventory reader saw them). Day time ~2620 (morning; the sky renders dark but F3 day time is right). Position: -221.6 63.0 238.9 on grass at the south edge of the spruce village, by a pond; s",
+    "CHAPTER SUMMARY (IGT ~22:34). EMERGENCY at the end: health 1, food 17. A zombie was attacking me at -222.2 65 245.7 (next to my crafting table); it stood about 2 blocks north, beside the furnace. My last answer: one axe hit for knockback, select cobblestone (hotbar 5), pillar n=3 to get out of reach",
+    "CHAPTER SUMMARY (IGT ~24:19). State: health 6, food 17 (no regeneration until 18+), NO food items. Day time ~5184 (daytime). Position: -231.4 63 237.4 inside my emergency cobblestone shelter on the beach beside a village house (south side of a house at about -232 64 235). I just broke the shelter's ",
+    "CHAPTER SUMMARY (IGT ~24:58). State: health 7, food 19 (regenerating now). Day time ~5965 (day). Position: -224.5 64.5 244.0 on the grass bank at the south edge of the spruce village (taiga_hills), beside the pond/beach. Inventory: hotbar 1 IRON PICKAXE (new), 2 bucket (empty), 3 bone_meal 3, 4 stic",
+    "CHAPTER SUMMARY (IGT ~25:17). State: health 9-10, food 17, day time ~6340 (day). Position: -232.3 62.0 223.0, standing in 1-deep water at the shore of the river inlet on the west side of the spruce village, beside a house. Inventory: hotbar 1 IRON PICKAXE, 2 bucket (empty), 3 bone_meal 3, 4 stick 4,",
+    "CHAPTER SUMMARY (IGT ~25:46). State: health 12, food 16, day time ~6912 (day; dusk ~12000, night 13000+). Position: on top of my own cobblestone pillar at -235 67 225.5 (beach on the west side of the spruce village; the pillar stands on sand at -236 64 225; the blocks at 64-66 still need mining to g",
+    "CHAPTER SUMMARY (IGT ~26:42). State: health 11, food 15 (no regeneration until 18+). Day time ~8030 (day; dusk ~12000, mobs from ~13000). Position: -192.3 65.4 206.3 at the EAST edge of the spruce village (taiga), blocked by a cobblestone wall to the east; my last action: strafe north 3 blocks, then",
+    "CHAPTER SUMMARY (IGT ~27:38). State: health 11, food 17 (no regeneration until 18+). Day time ~9160 (day; dusk ~12000, mobs from ~13000). Position: -131.2 68.2 205.1 on terraced taiga hillside, stepping down SE into a gully. Inventory (hotbar): 1 IRON PICKAXE, 2 bucket (empty), 3 bone meal 3 (reads ",
+    "CHAPTER SUMMARY (IGT ~28:21). State: health 10, food 17 (no regeneration until 18+). Day time ~10015 (day; dusk ~12000, mobs from ~13000: about 100 s of game time of daylight left before dusk). Position: -115.5 72.2 214.4 on top of the SECOND VILLAGE plateau (taiga, flat, y 70-72). Inventory (hotbar",
+    "CHAPTER SUMMARY (IGT ~28:40). State: health 10, food 16 (no regeneration until 18+). Day time ~10395 (dusk ~12000, mobs from ~13000). Position: -125.0 73.0 221.0 at the farm of the SECOND VILLAGE (taiga plateau, y 70-74, around -125..-105 210-225). Inventory (verified on the screen): hotbar 1 IRON P",
+    "CHAPTER SUMMARY (IGT ~32:01). State: health 19, food 17, day time ~14420 (NIGHT; monsters until ~22800). Position: -125.5 80.0 221.5, inside my cobblestone night cell on top of a pillar above the SECOND VILLAGE farm (taiga). The cell: floor of 5 blocks at y79 (-127..-125 z221, -126 z220, -126 z222),"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 12.9,
+   "think_wall_s_per_igt_min": 106.0
+  },
+  "arbiter_tiers": {
+   "commander": 653
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261023-114638-direct2-i2/video.mp4",
+  "bytes": 78194400,
+  "fps_out": 4.0,
+  "frames": 3781,
+  "duplicates": 10,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 16,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.7,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

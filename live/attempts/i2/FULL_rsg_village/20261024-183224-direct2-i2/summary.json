@@ -1,0 +1,519 @@
+{
+ "attempt_id": "20261024-183224-direct2-i2",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-24T18:32:24",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 15,
+    "outcomes": {
+     "ok": 15
+    },
+    "latency_s": 273.7,
+    "tokens_in": 962797,
+    "tokens_out": 5316
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-183224-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-183224-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 49121,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 49125,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 119.1,
+ "igt_budget_s": 21600.0,
+ "rta_s": 664.54,
+ "pauses": {
+  "count": 481,
+  "paused_s": 425.94,
+  "by_reason": {
+   "think_arbiter": 274.26,
+   "aim_check": 151.68
+  }
+ },
+ "agent_igt_estimate_s": 123.6,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 23,
+ "decisions": 23,
+ "skills": {
+  "commander.reread": 1,
+  "direct.prims": 20,
+  "direct.scan": 1
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 1,
+  "direct.prims:succeeded:core.ok": 15,
+  "direct.scan:succeeded:core.ok": 1,
+  "direct.prims:failed:motor.no_progress": 4
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 3939,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 300777.359,
+  "igt_ticks": 49125,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -79.51749741052849,
+   37.0,
+   181.50072538135564
+  ],
+  "yaw": 89.9013671875,
+  "pitch": 30.000003814697266,
+  "health": 20.0,
+  "food": 19,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 0,
+  "screen": null,
+  "inventory": {
+   "minecraft:white_bed": 1,
+   "minecraft:stone_axe": 1,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:water_bucket": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:cobblestone": 277,
+   "minecraft:yellow_bed": 1,
+   "minecraft:bread": 18,
+   "minecraft:stone_pickaxe": 2,
+   "minecraft:wheat_seeds": 3,
+   "minecraft:wheat": 6,
+   "minecraft:bucket": 1,
+   "minecraft:dirt": 98,
+   "minecraft:gold_nugget": 2,
+   "minecraft:emerald": 1,
+   "minecraft:apple": 3,
+   "minecraft:crafting_table": 1,
+   "minecraft:sunflower": 1,
+   "minecraft:gravel": 1,
+   "minecraft:sand": 2,
+   "minecraft:granite": 9,
+   "minecraft:diorite": 2,
+   "minecraft:furnace": 1,
+   "minecraft:coal": 9,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:andesite": 3,
+   "minecraft:iron_ore": 6,
+   "minecraft:oak_planks": 3,
+   "minecraft:stick": 3,
+   "minecraft:iron_leggings": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 649,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-183224-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 481,
+  "frozen_s": 426.63,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 2380,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 1311,
+  "step_wall_s": 132.56,
+  "barrier_wall_s": 10.1,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 15,
+  "steps": 22,
+  "verified": 0,
+  "failed": 1,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 5,
+   "next": 9
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 22,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 15,
+    "outcomes": {
+     "ok": 15
+    },
+    "tokens_in": 77805,
+    "cache_read": 884992,
+    "cache_write": 0,
+    "tokens_out": 5316,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 16.71,
+    "latency_p90_s": 27.86
+   }
+  },
+  "calls_by_role": {
+   "direct2": 15
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 274.1,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 15,
+  "prefix_sha": "ca6673bf40a2467f",
+  "mode": "commander",
+  "landmarks": 2,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x1 (last: \"verify:fields_ok verify: fields_ok(inventory): FAILED (inventory unknown)\")"
+  ],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 8,
+     "trail": 44
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 3934,
+    "refused": 0,
+    "samples": 44,
+    "sightings": 2430,
+    "outcomes": 4,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-183224-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [],
+   "auto_landmarks": 1,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "logs"
+    ],
+    "done_milestones": [],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 3,
+    "longest_same_reason_streak": 2,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 23,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 1,
+   "refreshed": 0,
+   "yields": 0,
+   "by_source": {
+    "stuck:L5": 1
+   },
+   "by_severity": {
+    "warn": 1
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": []
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 15,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 1,
+    "mine_target": 4,
+    "scan": 1,
+    "inventory": 4,
+    "click_slot": 6,
+    "hotbar": 4,
+    "look_at": 2,
+    "stairs": 6,
+    "look": 7,
+    "move": 3,
+    "wait_ticks": 4
+   },
+   "results": {
+    "FAILED": 5,
+    "OK": 16
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 15,
+     "FAILED": 4
+    },
+    "skill": {
+     "FAILED": 1
+    },
+    "v2": {
+     "OK": 1
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 2,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 419,
+   "notes": "No lava or cave visible in restart scan. Switch from prolonged unsuccessful surface search to checked staircase descent toward Y11, west from (-49.5,66,181.3). Kit visible: shield offhand, iron leggings, axe, iron pick, water bucket, flintsteel, beds, bread, table, furnace, empty bucket and spare picks. Inventory reread failed; counts remain unverified. Avoid old exhausted mine (24,70,264). No act",
+   "last_actions": [
+    "#12 hotbar slot=3; mine_target expect=minecraft:iron_ore; look dpitch=45 dyaw=0 -> OK | did not move; facing 90/30 -> 90/75; target iron_ore -> stone; 1.3s IGT",
+    "#13 move keys=forward ticks=6; wait_ticks ticks=6; look dpitch=-45 dyaw=0 -> OK [\"DROP AHEAD: the ground falls away right in front of you, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 3 of 6 ticks; look at it before moving on\"] | moved 0.7b (dy -1.0) to -72.4 44.0 181.5; facing 90/75 -> 90/30; 1.0s IGT",
+    "#13 stairs dy=-12 -> FAILED (motor.no_progress) [\"stairs dy=-12 -> motor.no_progress (stairs west: stopped at -5 of -12 blocks, now at -77.7 39.0 181.5 (22 s): feet in BlockPos(x=-78, y=39, z=181), wanted BlockPos(x=-79, y=38, z=181))\"] | moved 5.3b (dy -5.0) to -77.7 39.0 181.5; 22.2s IGT",
+    "#14 hotbar slot=3; mine_target expect=minecraft:stone; look dpitch=45 dyaw=0 -> OK | did not move; facing 90/30 -> 90/75; 0.9s IGT",
+    "#15 move keys=forward ticks=6; wait_ticks ticks=6; look dpitch=-45 dyaw=0 -> OK [\"DROP AHEAD: the ground falls away right in front of you, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 3 of 6 ticks; look at it before moving on\"] | moved 0.7b (dy -1.0) to -78.4 38.0 181.5; facing 90/75 -> 90/30; 0.8s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 119.1,
+    "think_wall_s": 274.1,
+    "think_wall_s_per_decision": 18.28,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 7.6,
+    "think_wall_s_per_igt_min": 138.1
+   }
+  },
+  "direct2": {
+   "turns": 15,
+   "step_turns": 15,
+   "summary_turns": 0,
+   "repair_turns": 0,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 94375,
+   "tokens": {
+    "input": 77805,
+    "cache_read": 884992,
+    "cache_write": 0,
+    "output": 5316
+   },
+   "images": 24,
+   "reflects": {
+    "start": 1,
+    "loop": 1,
+    "stuck": 2
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 1
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 16.71,
+   "latency_p90_s": 27.86,
+   "tokens_per_turn": {
+    "input": 5187,
+    "cache_read": 58999,
+    "cache_write": 0,
+    "output": 354
+   },
+   "chapter_summaries": [],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 7.6,
+   "think_wall_s_per_igt_min": 138.1
+  },
+  "arbiter_tiers": {
+   "commander": 22
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/FULL_rsg_village/20261024-183224-direct2-i2/video.mp4",
+  "bytes": 3300592,
+  "fps_out": 4.0,
+  "frames": 393,
+  "duplicates": 20,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 2,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.5,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

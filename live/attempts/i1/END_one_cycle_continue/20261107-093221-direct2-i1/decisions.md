@@ -1,0 +1,40 @@
+# END_one_cycle_continue attempt 20261107-093221-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice, continued in place (a restart on new code): kill the dragon in one cycle; IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `    7.7s` **MILESTONE** exit.throw_1 (exit_locate)
+- `    7.7s` **MILESTONE** end.arrived (end_arrival)
+- `    7.7s` **MILESTONE** end.inside_ring (end_arrival)
+- `    8.8s` SESSION chapter 1 opened in 0.7s
+- `   17.2s` COMMANDER.DIRECT2 [start] claude-opus-5-5 8.2s in 33.0k out 785, 1 img -> ok: Check fountain clear -> goto_cell 4,2 -> bed_setup -> back to ~27 east watch spot, wait_perch. | look_at target=bearing:90 ; look dpitch=-10 ; reread fields=inventory
+- `   17.2s` DECIDE #1 claude-opus-5-5 8.2s ~$0.078 ch1.1 saw "At x26.4 y60 z0.6 on end stone, already 26 east of the pillar on its E-W line. Large magenta cloud/particles on the ground to the south (ahead). Dragon flaps..." why "Before walking to the fountain I must see where the dragon is and whether purple lies on the way. Look west toward the pillar (yaw 90, slightly down) and rer..." -> look_at target=bearing:90; look dpitch=-10 dyaw=0 | reread fields=inventory
+- `   17.2s` STEP #1 prims: look_at target=bearing:90; look dpitch=-10 dyaw=0
+- `   17.2s` DIRECTIVE d-059fc45a382c from commander:direct2: accepted (ok)
+- `   17.3s` PICK [commander] direct.prims (ok, 37 ms)
+- `   17.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-10.0}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- `   22.0s` END direct.prims: succeeded core.ok (8 ticks)
+- `   22.0s` ACT #1 look_at target=bearing:90; look dpitch=-10 dyaw=0 -> OK | did not move; facing 0/18 -> 90/8; 0.8s IGT
+- `   22.0s` STEP #1 skill: reread fields=inventory
+- `   22.0s` DIRECTIVE d-56cb4238a6bd from commander:direct2: accepted (ok)
+- `   22.0s` PICK [commander] commander.reread (ok, 2 ms)
+- `   22.0s` RUN commander.reread {"fields":["inventory"]} (by arbiter)
+- `   24.7s` END commander.reread: succeeded core.ok (2 ticks)
+- `   24.7s` ACT #1 reread fields=inventory -> OK | did not move; 0.1s IGT
+- `   33.6s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 8.9s in 36.5k out 839, 2 img -> ok: Move in to ~12 east, check fountain and dragon, then goto_cell 4,2, bed_setup. | goto_cell x=12 z=-2 ; look_at target=bearing:90
+- `   33.6s` DECIDE #2 claude-opus-5-5 8.9s ~$0.051 ch1.2 saw "Facing west at the fountain area: dark, dragon not seen in view, endermen far right. Purple patch on the ground to the south-west (left). Reread shows obsidi..." why "Approach the fountain staying a bit north of the purple patch: goto_cell 12,-2 (14 blocks). Next frame should show me ~12 east of the pillar with the fountai..." -> goto_cell x=12 z=-2; look_at target=bearing:90
+- `   33.6s` STEP #2 prims: goto_cell x=12 z=-2; look_at target=bearing:90
+- `   33.7s` DIRECTIVE d-a0a74c13143a from commander:direct2: accepted (ok)
+- `   33.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `   33.7s` RUN direct.prims {"actions":[{"do":"goto_cell","x":12,"z":-2},{"do":"look_abs","yaw":90.0}],"hazard_gate":true,"drop_limit":3,"chunk_t... (by arbiter)
+- `   33.7s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   33.7s` **MILESTONE** ow.bucket (overworld_kit)
+- `   33.7s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   33.7s` **MILESTONE** ow.bed (overworld_kit)
+- `   33.7s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   33.7s` **MILESTONE** exit.throw_2 (exit_locate)
+- `   43.3s` **MILESTONE** exit.eye_sank (exit_locate)
+- `   54.1s` END direct.prims: succeeded core.ok (111 ticks)
+- `   54.1s` ACT #2 goto_cell x=12 z=-2; look_at target=bearing:90 -> OK ["a one-block step ahead: jumped onto it; goto_cell: in the cell 12,-2 at 12.45 61.0 -1.50"] | moved 14.1b (dy +1.0) to 12.4 61.0 -1.5; facing 90/8 -> 90/10; 5.3s IGT

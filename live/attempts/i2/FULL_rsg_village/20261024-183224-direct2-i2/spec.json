@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Front shows a wooden village house with a peaked roof on the left horizon. Left shows another clear roofed village house on the right horizon. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#463 saw: The staircase moved us north 2.8 blocks and down two to (-42.5,70,212.8), without damage, before stopping. Low leaves block straight north; a grassy corridor... | why: The descent made useful progress despite its final alignment failure; repeating it is unnecessary. Follow the visible northwest corridor around the leaves on...\n#464 saw: Northwest travel covered 10.2 blocks and descended four blocks safely to (-47.7,66,204.0). Two oak trunks narrow the route; grass continues through the gap a... | why: The lower route is producing real travel, so continue through the visible gap rather than survey the same area again. Angle northward around the nearer trunk...\n#465 saw: We passed the trunks, moving 5.9 blocks to (-49.3,67.2,198.3) without damage. Low oak leaves now obstruct the northern corridor; the player is still settling... | why: Weaving between trees keeps ending at low canopy. Settle first, then cut a short straight passage north using the checked tunnel action, which stops at unsaf...\n\nPINNED NOTES: NO confirmed lava/portal. Kit complete despite stale TREE; wooden_pickaxe.s.open_table abandoned successfully452. Current BEFOREpending455: feet-40.8,72,220.3 yaw90 pitch15.5 sneakOFF; issued forward40+wait8, verify result. Forest canopy pocket: cleared oak_leaves-42,73,220 and own ceiling-41,73,220; latest jump gained1Y but only0.1b west. Ordinary forward next may complete step. Grass-43,71,220 top72 was verified before rise. Low ceilings can prevent jump initiation: clear BOTH current and destination headroom. Avoid repeating unchanged blocked moves. Hotbar1whitebed,2axe,3ironpick,4waterbucket,5flintsteel,6cobble63,7yellowbed,8bread18,9wornstonepick. HP20 food19 armor5 shieldoffhand; no active bedspawn. Main table18,emptybucket11,coal9main26,planks3main33,sticks3main34 lastGUI409. Two oaklogs broken-40,71/72,221; pickupUNVERIFIED. Dirt-40,70,221 accidentally broken, shallowhole. Daylight Day3; packetclock unreliable. Exhausted mine entrance24,70,264, do not return. Current search route WEST; lakeS/E forestN/W. Old spider hiss near19,70,231 not seen in scans/no damage, now distant.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter22 ends step455, IGT1606s/world38min BEFORE pending actions. STILL NO CONFIRMED VISIBLE LAVA OR PORTAL. Iron kit complete despite stale TREE woodenpick3/19. Current subgoal: continue fresh WEST surface exploration for visible lava/ruined portal/open ravine after abandoning exhausted mine. No health loss or combat this chapter; HP20 throughout, food20->19, armor5 and shield offhand. Both beds carried, no active bed checkpoint. Sleep414 already confirmed Day3; current frames daylight. Packet clock never reset reliably; don't sleep from it alone.\nCURRENT BEFORE PENDING: feet(-40.8,72,220.3), Overworld forest, yaw89.9 WEST pitch15.5, sneakOFF, axe2 held. In a low-canopy pocket at a one-block grass rise. Issued NOW: move FORWARD40 ordinary walk, then WAIT8. Expect westward travel from newly gainedY72, but VERIFY actual F3/footing/health and any guard stop. Do not assume completed. Latest jump455 gained1Y but only0.1b west before no-progress stop after3ticks. Previous F3 verified grass_block(-43,71,220), TOP72, beyond current position. The raised position may let ordinary walking complete the step without another ceiling collision. If still blocked, inspect/clear actual next headroom or use a short sideways move ONLY over verified footing; don't repeat unchanged forward jumps.\nCANOPY LESSON: At feet(-40.7,71,220.3), west move451 stopped0b/3ticks. Removed OAK_LEAVES(-42,73,220)452 using mine_at current px640/80, opening forward gap. Jump453 still0b: own ceiling remained. Look dpitch=-90 from15.3 ->-74.7 then mine_at crosshair454 removed OWN OAK_LEAVES(-41,73,220). Restored original camera with look_at currentframepx640/360 (absolute original angles despite earlier mining). Jump455 then gainedY72. Clear BOTH own and destination overhead blocks for jumping; low ceilings prevent jump initiation. mine_at autoaim can drastically change yaw/pitch; after overhead mining it changed yaw90->-45 and pitch-78. Always restore/re-read. look dpitch must be [-90,90]; attempted +/-105 rejected before execution. #leaves is NOT a supported group (repair rejection); use exact verified leaf id or omit expect for visibly targeted leaf. #logs works.\nTRAVEL THIS CHAPTER: Started19.6,68,258.3 facing158 against two-block dirtbank. Prior sideways jumps failed. Mined verified upper GRASS_BLOCK19,69,257 step436, leaving DIRT19,68,257 top69. North forwardjump12 step437 gainedY69 but only0.1b/earlystop. Another forwardjump30 step438 succeeded439 to19.6,70,251.9, N6.2. Thus a move that gainsheight then earlystops may need a subsequent normal forward continuation, rather than assuming no progress. North sprint80 ->19.7,70,231.3 step440, N20.6. Spider hiss right, no visible attacker in scan441, HPunchanged; ignored stale escalating alarm after free scan and traveled away. No mob/lava/structure in scans.\nChanged to WEST90 sprint100442 ->-7.2,69.2,231.3, W26.8; lakeS/left, forestN/right, steppedshoreahead. Wait8+forward30 ->-12.4,67,231.3, W5.1/-2Y, stoppedDROP443. Crouch/lookdown verified GRASS_BLOCK-14,66,231 TOP67 LEVEL ahead444. Uncrouched, face110 WNW, walk60 ->-24.3,69,227445 W12.6/+2Y along grass/sand contour, no damage. Sprint100 same110 ->-38.7,70,222.3 step446, WNW15.1/+1Y, stopped against oak. Current lakeS/E, forestN/W. Fresh west remains chosen direction; avoid returning to old mine or local scan loops. Dense forest slows visibility; once clear seek better terrain/high ground, but don't fall off canopy or sprint-jump blind depressions.\nTREE: Successfully abandoned stale wooden_pickaxe.s.open_table via tree op452, confirmed453. Parentwoodenpickstillstale; no need startercrafting. Normal movement still counts as tries; ignore th"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

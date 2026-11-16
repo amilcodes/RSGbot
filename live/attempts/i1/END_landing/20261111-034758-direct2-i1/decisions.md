@@ -1,0 +1,377 @@
+# END_landing attempt 20261111-034758-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down); IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.1s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   14.1s` **MILESTONE** ow.bucket (overworld_kit)
+- `   14.1s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   14.1s` **MILESTONE** ow.shield (overworld_kit)
+- `   14.1s` **MILESTONE** ow.bed (overworld_kit)
+- `   14.1s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   14.1s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   14.1s` **MILESTONE** end.arrived (end_arrival)
+- `   15.3s` SESSION chapter 1 opened in 0.7s
+- `   21.9s` COMMANDER.DIRECT2 [start] claude-opus-5-5 6.5s in 33.7k out 602, 1 img -> ok: Scan, then get to the surface (stairs up, south side), go SW to z 12-15, then west to the fountain. | scan views=8 pitch=-10
+- `   22.0s` DECIDE #1 claude-opus-5-5 6.5s ~$0.073 ch1.1 saw "On the obsidian platform at 100.5 49 0.5, end stone wall west at 97 50 0 and end stone overhead: the platform looks partly buried. Full health/food. Dragon b..." why "Before digging, look all round (free) to see where open sky/surface is and whether the platform is buried; then stairs up toward south-west off the z 0 tower..." -> scan views=8 pitch=-10
+- `   22.0s` STEP #1 v2: scan views=8 pitch=-10
+- `   22.0s` DIRECTIVE d-1e601bdeed18 from commander:direct2: accepted (ok)
+- `   22.0s` PICK [commander] direct.scan (ok, 1 ms)
+- `   22.0s` RUN direct.scan {"views":8,"pitch":-10.0} (by arbiter)
+- `   24.2s` END direct.scan: succeeded core.ok (12 ticks)
+- `   24.2s` ACT #1 scan views=8 pitch=-10 -> OK | did not move; 0.6s IGT
+- `   30.7s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 6.4s in 39.8k out 574, 3 img -> ok: Stairs up south to the surface, then walk SW to z 12-15, then west along it to the fountain. | hotbar slot=7 ; look_at target=bearing:0 ; stairs dy=6
+- `   30.7s` DECIDE #2 claude-opus-5-5 6.4s ~$0.067 ch1.2 saw "Platform is half-buried: end stone walls/overhang west and south, open sky and void to N and E. Surface is above the end stone to the W/S." why "Need the surface and to get off the z 0 line southward. A staircase up facing south does both: climbs out and moves toward z 12. Pickaxe selected first. Next..." -> hotbar slot=7; look_at target=bearing:0; stairs dy=6
+- `   30.7s` STEP #2 prims: hotbar slot=7; look_at target=bearing:0; stairs dy=6
+- `   30.7s` DIRECTIVE d-b52d3872851f from commander:direct2: accepted (ok)
+- `   30.7s` PICK [commander] direct.prims (ok, 50 ms)
+- `   30.7s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"look_abs","yaw":0.0},{"do":"stairs","dy":6}],"hazard_gate":true,"drop_lim... (by arbiter)
+- `  111.0s` END direct.prims: failed motor.no_support (412 ticks)
+- `  111.0s` MAP blocked noted near (100, 18) from motor.no_support
+- `  111.0s` ACT #2 hotbar slot=7; look_at target=bearing:0; stairs dy=6 -> FAILED (motor.no_support) ["stairs dy=6 -> motor.no_support (stairs south: stopped at +3 of +6 blocks, now at 100.5 52.0 17.6 (21 s): no step and no floor at BlockPos(x=100, y=52, z=18)); done before: hotbar slot=7, look_abs yaw=0"] | moved 17.1b (dy +3.0) to 100.5 52.0 17.6; facing 90/0 -> 0/61; 20.6s IGT
+- `  117.2s` COMMANDER.DIRECT2 [action_failed{hotbar slot=7; look_at target=bearing:0; stairs dy=6 -> FAILED (motor.no_support)}] claude-opus-5-5 6.1s in 43.5k out 556, 2 img -> ok: Walk west along z ~15 to about x 25, check fountain and dragon, then goto_cell 1,2. | look_at target=bearing:95 ; look dpitch=-41 ; move keys=forward,sprint ticks=80
+- `  117.2s` DECIDE #3 claude-opus-5-5 6.1s ~$0.049 ch1.3 saw "On the surface at 100.5 52 17.6, open end stone around, ground dips ahead south. Dragon roared behind-right earlier." why "Off the z 0 tower line at z 17.6. Head west toward the fountain on the surface; walk in moderate chunks and look each time. Next frame: x lower (~80)." -> look_at target=bearing:95; look dpitch=-41 dyaw=0; move keys=forward,sprint ticks=80
+- `  117.2s` STEP #3 prims: look_at target=bearing:95; look dpitch=-41 dyaw=0; move keys=forward,sprint ticks=80
+- `  117.2s` DIRECTIVE d-d16ff25ccddf from commander:direct2: accepted (ok)
+- `  117.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  117.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":95.0},{"do":"look","dyaw":0.0,"dpitch":-41.0},{"do":"move","keys":["forward","spri... (by arbiter)
+- `  129.8s` END direct.prims: succeeded core.ok (55 ticks)
+- `  129.8s` ACT #3 look_at target=bearing:95; look dpitch=-41 dyaw=0; move keys=forward,sprint ticks=80 -> OK ["a one-block step ahead: jumped onto it; BLOCKED: no progress after 22 of 80 ticks (a wall or a rise more than one block high ahead): go around, pillar or tunnel"] | moved 5.2b (dy +1.0) to 95.3 53.0 17.3; facing 0/61 -> 95/20; 2.8s IGT
+- `  133.4s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 3.6s in 46.8k out 373, 2 img -> ok: Get over the rise, continue west along z ~17. | stairs dy=4
+- `  133.4s` DECIDE #4 claude-opus-5-5 3.6s ~$0.042 ch1.4 saw "At 95.3 53 17.3, an end stone rise 2+ blocks high blocks the way west (block at 94 54 17)." why "Climb over it with a staircase west; it stops when it reaches open ground. Next frame: higher Y, x ~92." -> stairs dy=4
+- `  133.4s` STEP #4 prims: stairs dy=4
+- `  133.4s` DIRECTIVE d-4ce27baf7444 from commander:direct2: accepted (ok)
+- `  133.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `  133.4s` RUN direct.prims {"actions":[{"do":"stairs","dy":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  164.9s` END direct.prims: succeeded core.ok (175 ticks)
+- `  164.9s` ACT #4 stairs dy=4 -> OK ["stairs: +4 blocks (west), now at 91.2 57.0 17.5, standing (9 s)"] | moved 4.1b (dy +4.0) to 91.2 57.0 17.5; facing 95/20 -> -89/30; 9.0s IGT
+- `  169.2s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-opus-5-5 4.2s in 49.9k out 404, 2 img -> ok: West along z ~15-17 to x ~25, then check fountain. | look_at target=bearing:93 ; look dpitch=-15 ; move keys=forward,sprint,jump ticks=80
+- `  169.2s` DECIDE #5 claude-opus-5-5 4.2s ~$0.042 ch1.5 saw "On top at 91.2 57 17.5, facing back east over the lower ground; west unseen." why "Face west (slightly north toward z 15) with level-ish view and sprint ~20 blocks; ground-check stops at drops. Next frame: x ~70." -> look_at target=bearing:93; look dpitch=-15 dyaw=0; move keys=forward,sprint,jump ticks=80
+- `  169.2s` STEP #5 prims: look_at target=bearing:93; look dpitch=-15 dyaw=0; move keys=forward,sprint,jump ticks=80
+- `  169.2s` DIRECTIVE d-8e1b3b59bfcb from commander:direct2: accepted (ok)
+- `  169.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  169.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":93.0},{"do":"look","dyaw":0.0,"dpitch":-15.0},{"do":"move","keys":["forward","spri... (by arbiter)
+- `  210.8s` END direct.prims: succeeded core.ok (212 ticks)
+- `  210.8s` ACT #5 look_at target=bearing:93; look dpitch=-15 dyaw=0; move keys=forward,sprint,jump ticks=80 -> OK ["a one-block step ahead: jumped onto it"] | moved 28.7b (dy +4.2) to 62.5 61.2 15.9; facing -89/30 -> 93/22; 10.8s IGT
+- `  215.7s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-opus-5-5 4.9s in 53.0k out 446, 2 img -> ok: Reach ~x 30, check dragon/fountain, then goto_cell 1,2 and landing_setup. | look dpitch=-10 ; move keys=forward,sprint,jump ticks=80
+- `  215.7s` DECIDE #6 claude-opus-5-5 4.9s ~$0.044 ch1.6 saw "At 62.5 61.2 15.9 on open end stone, endermen ahead (left and right), their purple particles; dragon flapping to the left." why "Pumpkin worn, endermen calm. Continue west ~25 blocks to x ~35, then look at the fountain. Next frame x ~37." -> look dpitch=-10 dyaw=0; move keys=forward,sprint,jump ticks=80
+- `  215.7s` STEP #6 prims: look dpitch=-10 dyaw=0; move keys=forward,sprint,jump ticks=80
+- `  215.7s` DIRECTIVE d-e32cc0620ed6 from commander:direct2: accepted (ok)
+- `  215.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  215.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-10.0},{"do":"move","keys":["forward","sprint","jump"],"ticks":80}],"haz... (by arbiter)
+- `  239.3s` **MILESTONE** end.inside_ring (end_arrival)
+- `  239.3s` **PHASE** end_arrival -> dragon: exit gate met: On the island, inside the pillar ring
+- `  239.3s` END direct.prims: cancelled core.aborted (144 ticks)
+- `  239.3s` ACT #6 look dpitch=-10 dyaw=0; move keys=forward,sprint,jump ticks=80 -> YIELDED (phase_change) ["abort condition commander.interrupt {'step': 'c550ae6910'}"] | moved 25.6b (dy +1.5) to 36.8 62.8 14.2; 7.3s IGT
+- `  244.3s` COMMANDER.DIRECT2 [phase_change{end_arrival -> dragon}] claude-opus-5-5 5.0s in 56.1k out 519, 2 img -> ok: Check fountain; if clear walk in, goto_cell 1,2, landing_setup. | look_at target=bearing:111 ; look dpitch=-5
+- `  244.3s` DECIDE #7 claude-opus-5-5 5.0s ~$0.046 ch1.7 saw "At 36.8 62.8 14.2, ~39 blocks from the pillar; obsidian tower to the left; dragon heard flapping left/behind." why "Before entering 20 blocks, look at the fountain (bearing ~111) to check dragon and purple. Next frame shows the fountain area." -> look_at target=bearing:111; look dpitch=-5 dyaw=0
+- `  244.3s` STEP #7 prims: look_at target=bearing:111; look dpitch=-5 dyaw=0
+- `  244.3s` DIRECTIVE d-6318a46b0540 from commander:direct2: accepted (ok)
+- `  244.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  244.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":111.0},{"do":"look","dyaw":0.0,"dpitch":-5.0}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- `  246.3s` END direct.prims: succeeded core.ok (4 ticks)
+- `  246.3s` ACT #7 look_at target=bearing:111; look dpitch=-5 dyaw=0 -> OK | moved 0.4b (dy -0.1) to 35.6 63.2 14.1; facing 93/16 -> 111/10; 0.5s IGT
+- `  251.0s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-opus-5-5 4.7s in 59.1k out 492, 2 img -> ok: goto_cell 1,2, then landing_setup, sneak, wait_perch. | move keys=forward,sprint ticks=70
+- `  251.0s` DECIDE #8 claude-opus-5-5 4.7s ~$0.045 ch1.8 saw "Looking toward the fountain: open end stone, towers in the distance, no dragon and no purple in view." why "Clear: walk in toward the pillar ~20 blocks, then goto_cell 1,2 (within 16). Next frame: x ~15, z ~6." -> move keys=forward,sprint ticks=70
+- `  251.0s` STEP #8 prims: move keys=forward,sprint ticks=70
+- `  251.0s` DIRECTIVE d-bd20fe495f47 from commander:direct2: accepted (ok)
+- `  251.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `  251.0s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","sprint"],"ticks":70}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"... (by arbiter)
+- `  275.4s` END direct.prims: succeeded core.ok (119 ticks)
+- `  275.4s` ACT #8 move keys=forward,sprint ticks=70 -> OK ["a one-block step ahead: jumped onto it"] | moved 22.1b (dy +0.1) to 14.9 63.2 6.5; target end_stone -> bedrock; 5.9s IGT
+- `  279.5s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] claude-opus-5-5 4.1s in 62.2k out 424, 2 img -> ok: Cell 1,2, landing_setup, sneak on, wait_perch ticks=60 loop; landing_strike on LANDING. | goto_cell x=1 z=2 ; landing_setup 
+- `  279.5s` DECIDE #9 claude-opus-5-5 4.1s ~$0.045 ch1.9 saw "At 14.9 63.2 6.5; crosshair on bedrock at 3 62 1 (fountain ring, ground y ~62). No dragon or purple seen." why "Go into the landing_setup cell (1,2) in the pit and build the wall with 2 obsidian. Next: F3 x 1.2-1.8 z 2.2-2.8 one lower, then obsidian count 2." -> goto_cell x=1 z=2; landing_setup
+- `  279.5s` STEP #9 prims: goto_cell x=1 z=2; landing_setup
+- `  279.5s` DIRECTIVE d-359eb20f84ea from commander:direct2: accepted (ok)
+- `  279.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  279.5s` RUN direct.prims {"actions":[{"do":"goto_cell","x":1,"z":2},{"do":"landing_setup"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,... (by arbiter)
+- `  298.5s` END direct.prims: failed direct.primitive_error (106 ticks)
+- `  298.5s` ACT #9 goto_cell x=1 z=2; landing_setup -> FAILED (direct.primitive_error) ["goto_cell -> direct.primitive_error (goto_cell: no progress toward 1,2 (a drop, a wall or a hole on the way: see the notes); now at 3.3 63.2 2.7); a one-block step ahead: jumped onto it; BLOCKED: no progress after 3 of 7 ticks (a wall or a rise more than one block high ahead): go around, pillar or tunnel"] | moved 12.2b (dy -0.2) to 3.3 63.0 2.8; facing 111/10 -> 100/49; 5.3s IGT
+- `  306.3s` COMMANDER.DIRECT2 [action_failed{goto_cell x=1 z=2; landing_setup -> FAILED (direct.primitive_error)}] claude-opus-5-5 7.7s in 65.6k out 738, 2 img -> ok: Get into cell 1,2 (manually if needed), landing_setup. | look_at target=bearing:84 ; look dpitch=40
+- `  306.3s` DECIDE #10 claude-opus-5-5 7.7s ~$0.054 ch1.10 saw "At 3.3 63.2 2.7 on the bedrock by the fountain, the pillar with torches just ahead-right. goto_cell stopped ~1.8 blocks short of cell 1,2." why "Unclear what blocks it; look down west toward cell 1,2 to see the pit floor/step. Next frame shows the pit layout." -> look_at target=bearing:84; look dpitch=40 dyaw=0
+- `  306.3s` STEP #10 prims: look_at target=bearing:84; look dpitch=40 dyaw=0
+- `  306.3s` DIRECTIVE d-32ac4f1356a3 from commander:direct2: accepted (ok)
+- `  306.3s` PICK [commander] direct.prims (ok, 7 ms)
+- `  306.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":84.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_limit":3,"c... (by arbiter)
+- `  308.4s` END direct.prims: succeeded core.ok (0 ticks)
+- `  308.4s` ACT #10 look_at target=bearing:84; look dpitch=40 dyaw=0 -> OK | did not move; facing 100/10 -> 84/50; target none -> bedrock; 0.0s IGT
+- `  314.8s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-opus-5-5 6.4s in 68.8k out 600, 2 img -> ok: In cell 1,2 → landing_setup. | move keys=forward,jump ticks=8 ; goto_cell x=1 z=2
+- `  314.9s` DECIDE #11 claude-opus-5-5 6.4s ~$0.051 ch1.11 saw "Pit floor bedrock at 0 61 2 is visible ahead-down; I stand at y 63.3 on the ring east of the pit." why "Step/jump west into the pit, then goto_cell to centre. Next frame: x ~1.5, y ~62." -> move keys=forward,jump ticks=8; goto_cell x=1 z=2
+- `  314.9s` STEP #11 prims: move keys=forward,jump ticks=8; goto_cell x=1 z=2
+- `  314.9s` DIRECTIVE d-34f4e08bed4e from commander:direct2: accepted (ok)
+- `  314.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  314.9s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","jump"],"ticks":8},{"do":"goto_cell","x":1,"z":2}],"hazard_gate":true,"dro... (by arbiter)
+- `  321.6s` END direct.prims: succeeded core.ok (34 ticks)
+- `  321.6s` ACT #11 move keys=forward,jump ticks=8; goto_cell x=1 z=2 -> OK ["DROP AHEAD: ground you can step onto runs about 1 block ahead, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 5 of 8 ticks; look at it before moving on; goto_cell: in the cell 1,2 at 1.61 62.0 2.56"] | moved 1.6b (dy -1.3) to 1.6 62.0 2.6; facing 84/50 -> 116/73; 1.9s IGT
+- `  326.1s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] claude-opus-5-5 4.5s in 72.1k out 467, 2 img -> ok: landing_setup, sneak, wait_perch 60 loop; landing_strike on LANDING. | landing_setup  ; sneak on=true ; wait_perch ticks=60
+- `  326.1s` DECIDE #12 claude-opus-5-5 4.5s ~$0.050 ch1.12 saw "In cell 1,2 at 1.6 62.0 2.6 on the pit floor (bedrock 1 61 2). Dragon flapping behind-right." why "Run landing_setup now (2 obsidian wall north of me), then sneak on and wait_perch. Next: obsidian 4->2, then wait result." -> landing_setup; sneak on=True; wait_perch ticks=60
+- `  326.1s` STEP #12 prims: landing_setup; sneak on=True; wait_perch ticks=60
+- `  326.1s` DIRECTIVE d-495772c42ef6 from commander:direct2: accepted (ok)
+- `  326.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  326.2s` RUN direct.prims {"actions":[{"do":"landing_setup"},{"do":"sneak","on":true},{"do":"wait_perch","ticks":60}],"hazard_gate":true,"drop_... (by arbiter)
+- `  334.6s` END direct.prims: succeeded core.ok (71 ticks)
+- `  334.6s` ACT #12 landing_setup; sneak on=True; wait_perch ticks=60 -> OK ["landing_setup: ready (obsidian 1,62,1, obsidian 1,63,1): the wall at 1,62-63,1; the strike's stance: pit cell 1,62,2; wait_perch: no perch in 60 ticks after 60 ticks; heard Dragon flaps (left), Dragon roars (left) [flap ages by poll: 1.48,2.27,0.25,1.00,1.82,2.65]"] | did not move; facing 116/73 -> 174/-20; target bedrock -> obsidian; inventory obsidian -2; 3.5s IGT
+- `  338.9s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] claude-opus-5-5 4.2s in 75.8k out 432, 2 img -> ok: wait_perch 60 loop; landing_strike on LANDING. | wait_perch ticks=60
+- `  338.9s` DECIDE #13 claude-opus-5-5 4.2s ~$0.052 ch1.13 saw "Wall built at 1,62-63,1 (obsidian 4->2, used by landing_setup, so the TRUST flag is explained). Crouched in cell 1,2, health 20." why "Now wait in the cell for a LANDING; on LANDING run landing_strike immediately. Dodge on shots." -> wait_perch ticks=60
+- `  338.9s` STEP #13 prims: wait_perch ticks=60
+- `  338.9s` DIRECTIVE d-a377de9ee48b from commander:direct2: accepted (ok)
+- `  338.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  338.9s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  343.9s` END direct.prims: succeeded core.ok (61 ticks)
+- `  343.9s` ACT #13 wait_perch ticks=60 -> OK ["wait_perch: no perch in 60 ticks after 60 ticks; heard Dragon flaps (left) [flap ages by poll: 0.37,1.08,1.88,0.43,1.27,2.02]"] | did not move; 2.8s IGT
+- `  346.7s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] claude-opus-5-5 2.8s in 78.7k out 296, 1 img -> ok: wait_perch loop; landing_strike on LANDING. | wait_perch ticks=60
+- `  346.7s` DECIDE #14 claude-opus-5-5 2.8s ~$0.045 ch1.14 saw "Still in cell 1,2 behind the wall, health 20; dragon flapping (slow beat, circling)." why "Keep waiting for a LANDING report; act on it with landing_strike at once." -> wait_perch ticks=60
+- `  346.7s` STEP #14 prims: wait_perch ticks=60
+- `  346.7s` DIRECTIVE d-e97e303f55b3 from commander:direct2: accepted (ok)
+- `  346.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  346.7s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  351.8s` END direct.prims: succeeded core.ok (57 ticks)
+- `  351.8s` ACT #14 wait_perch ticks=60 -> OK ["wait_perch: no perch in 60 ticks after 60 ticks; heard Dragon flaps (left), Dragon flaps [flap ages by poll: -,0.52,1.35,2.03,0.48,1.30]"] | did not move; 2.8s IGT
+- `  354.6s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] claude-opus-5-5 2.8s in 81.5k out 278, 1 img -> ok: wait_perch loop; landing_strike on LANDING. | wait_perch ticks=60
+- `  354.6s` DECIDE #15 claude-opus-5-5 2.8s ~$0.044 ch1.15 saw "No change: in the cell, full health, dragon circling." why "Continue waiting; longer wait still returns at once on landing/shot/hit." -> wait_perch ticks=60
+- `  354.6s` STEP #15 prims: wait_perch ticks=60
+- `  354.6s` DIRECTIVE d-5958a8882a68 from commander:direct2: accepted (ok)
+- `  354.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  354.6s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  359.8s` END direct.prims: succeeded core.ok (59 ticks)
+- `  359.8s` ACT #15 wait_perch ticks=60 -> OK ["wait_perch: no perch in 60 ticks after 60 ticks; heard Dragon roars (left), Dragon flaps (left) [flap ages by poll: -,0.38,1.17,1.97,0.55,1.30]"] | did not move; 2.8s IGT
+- `  359.8s` STUCK [L5 NO_EFFECT_DECISIONS] 3 decisions in a row changed nothing observable
+- `  359.8s` ADVISE [warn] stuck:L5: NO_EFFECT_DECISIONS: 3 decisions in a row changed nothing observable
+- `  364.0s` COMMANDER.DIRECT2 [next{actions of decision #15 done}] claude-opus-5-5 4.2s in 84.5k out 405, 1 img -> ok: wait_perch loop; landing_strike on LANDING. | wait_perch ticks=200
+- `  364.0s` DECIDE #16 claude-opus-5-5 4.2s ~$0.048 ch1.16 saw "Waiting in the strike cell; dragon still circling, nothing else changed." why "The stuck advisory is dismissed: waiting for a landing is the plan (perches take minutes with 10 crystals). wait_perch returns at once on landing/shot/hit, s..." -> wait_perch ticks=200
+- `  364.0s` STEP #16 prims: wait_perch ticks=200
+- `  364.0s` DIRECTIVE d-f4d6efd75139 from commander:direct2: accepted (ok)
+- `  364.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `  364.0s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":200}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  370.9s` END direct.prims: succeeded core.ok (88 ticks)
+- `  371.0s` ACT #16 wait_perch ticks=200 -> OK ["wait_perch: LANDING: 'Dragon flaps' every 21-21 ticks (a dragon slowing down over the fountain beats faster; in flight every 30-55): it is coming down onto the fountain and sits in about 10-15 seconds, its head reaching the pillar's top in the last 2: get to your stance NOW after 90 ticks; heard Dragon flaps (right), Dragon flaps (left), Dragon roars (left) [flap ages by poll: -,-,0.52,1.32,0.27,0.95,0.40,1.08,0.28]"] | did not move; 4.3s IGT
+- `  374.7s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] claude-opus-5-5 3.7s in 87.6k out 359, 1 img -> ok: landing_strike; then continue strikes or wait for next landing. | landing_strike ticks=400 slots=2,4,5,8
+- `  374.7s` DECIDE #17 claude-opus-5-5 3.7s ~$0.049 ch1.17 saw "wait_perch reports LANDING (flaps every 21 ticks). I'm in the strike cell 1,2 behind the wall, health 20." why "This is the moment: landing_strike from the cell, beds in hotbar 2,4,5,8 and inventory. Next frame: dragon health bar dropping." -> landing_strike ticks=400 slots=2,4,5,8
+- `  374.7s` STEP #17 prims: landing_strike ticks=400 slots=2,4,5,8
+- `  374.7s` DIRECTIVE d-421a4a9a76a7 from commander:direct2: accepted (ok)
+- `  374.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  374.7s` RUN direct.prims {"actions":[{"do":"landing_strike","ticks":400,"slots":[1,3,4,7]}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,... (by arbiter)
+- `  379.6s` **MILESTONE** exit.throw_1 (exit_locate)
+- `  428.4s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `  428.4s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 18 within 1 s
+- `  430.4s` **MILESTONE** exit.throw_2 (exit_locate)
+- `  477.3s` ALARM alarm.hit_taken -> pause: health 19 -> 17 within 1 s
+- `  590.5s` STUCK [L1 STEP_STALLED] direct actions=landing_strike ticks=400 slots=2,4,5,8: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  590.6s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=landing_strike ticks=400 slots=2,4,5,8: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  629.6s` END direct.prims: succeeded core.ok (542 ticks)
+- `  629.6s` ACT #17 landing_strike ticks=400 slots=2,4,5,8 -> OK ["landing_strike: 4 strike(s) in 400 ticks, ended: 400 ticks passed; highest P(head near) 0.92; dragon 197 -> 197 HP | strike 1 at +94 ticks (p 0.92; fired and re-armed in 20 ticks): bed 1 exploded (health 20 -> 18, dragon 197 -> 194 HP); the next bed waits beside the pillar's top; 1 bed(s) loaded from the inventory by pick block; health 20 -> 19; dragon 197 -> 194 HP | strike 2 at +125 ticks (p 0.89; fired and re-armed in 25 ticks): bed 1 exploded (health 20 -> 18, dragon 197 -> 186 HP); the next bed waits beside the pillar's top; 1 bed(s) 
+- `  637.6s` COMMANDER.DIRECT2 [next{actions of decision #17 done}] claude-opus-5-5 8.0s in 92.0k out 752, 1 img -> ok: Eat, sneak, re-read beds, wait_perch; next LANDING landing_strike again. | sneak on=true ; hotbar slot=9 ; use ticks=35 ; reread fields=inventory
+- `  637.6s` DECIDE #18 claude-opus-5-5 8.0s ~$0.068 ch1.18 saw "4 strikes fired but dragon still ~197 HP (heals from crystals; strikes did only 3-8 each). Dragon now right over the fountain (wing in view, fire), an armed ..." why "Landing seems over / it is sitting; per plan stay crouched behind the wall, eat to get regen, wait for next landing. Re-read inventory to know bed count. Nex..." -> sneak on=True; hotbar slot=9; use ticks=35 | reread fields=inventory
+- `  637.7s` STEP #18 prims: sneak on=True; hotbar slot=9; use ticks=35
+- `  637.7s` DIRECTIVE d-3ac1f48d9825 from commander:direct2: accepted (ok)
+- `  637.7s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 19 -> 17 within 1 s
+- `  637.7s` PICK [commander] direct.prims (ok, 43 ms)
+- `  637.7s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"hotbar","slot":9},{"do":"use","ticks":35}],"hazard_gate":true,"drop_limit... (by arbiter)
+- `  641.4s` END direct.prims: succeeded core.ok (24 ticks)
+- `  641.5s` ACT #18 sneak on=True; hotbar slot=9; use ticks=35 -> OK | did not move; target white_bed -> obsidian; inventory cooked_beef -1; 1.0s IGT
+- `  641.5s` STEP #18 skill: reread fields=inventory
+- `  641.5s` DIRECTIVE d-90bb2f26c389 from commander:direct2: accepted (ok)
+- `  641.5s` PICK [commander] commander.reread (ok, 1 ms)
+- `  641.5s` RUN commander.reread {"fields":["inventory"]} (by arbiter)
+- `  644.3s` END commander.reread: succeeded core.ok (15 ticks)
+- `  644.3s` ACT #18 reread fields=inventory -> OK | did not move; inventory end_stone +4, shield -1, white_bed -6; 1.0s IGT
+- `  654.7s` COMMANDER.DIRECT2 [next{actions of decision #18 done}] claude-opus-5-5 10.4s in 96.5k out 910, 1 img -> ok: Observe; then plan crystal shooting with bow (48 arrows) from safety, and melee head on perches. | wait_perch ticks=40
+- `  654.7s` DECIDE #19 claude-opus-5-5 10.4s ~$0.073 ch1.19 saw "Food 20, health 17. Reread: only 1 white_bed left in inventory (slot 8) plus maybe the armed one at 1 65 0; strikes barely hurt (crystals healed). Fire burni..." why "The bed one-cycle is spent. Fallback: shoot crystals with the bow, then melee the perched head. First see what the dragon does now while staying behind the w..." -> wait_perch ticks=40
+- `  654.7s` STEP #19 prims: wait_perch ticks=40
+- `  654.7s` DIRECTIVE d-51171930f4bb from commander:direct2: accepted (ok)
+- `  654.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  654.7s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true,"dama... (by arbiter)
+- `  658.5s` END direct.prims: succeeded core.ok (34 ticks)
+- `  658.5s` ACT #19 wait_perch ticks=40 -> OK ["wait_perch: PERCHED: 'Dragon flaps' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then CHARGES at you: sprint 8+ blocks sideways about 4 seconds after it sat after 40 ticks; heard Dragon flaps, Dragon growls, Dragon roars [flap ages by poll: 0.58,0.57,0.48,0.55]"] | did not move; health 17 -> 20; 1.7s IGT
+- `  664.5s` COMMANDER.DIRECT2 [next{actions of decision #19 done}] claude-opus-5-5 5.9s in 100.9k out 570, 1 img -> ok: Locate head; melee with stone axe or click armed bed if head close; avoid purple. | scan views=4 pitch=-15
+- `  664.6s` DECIDE #20 claude-opus-5-5 5.9s ~$0.066 ch1.20 saw "Dragon PERCHED on the fountain right above me; fire burning on the obsidian/bed area. Health 20, food 20. ~1 bed in hand (slot 8) + one armed beside the pill..." why "Find where its head is (free scan) to decide whether to melee it or use the armed bed (landing_bomb clicks it) if the head is near the pillar top." -> scan views=4 pitch=-15
+- `  664.6s` STEP #20 v2: scan views=4 pitch=-15
+- `  664.6s` DIRECTIVE d-f17f67604867 from commander:direct2: accepted (ok)
+- `  664.6s` PICK [commander] direct.scan (ok, 4 ms)
+- `  664.6s` RUN direct.scan {"views":4,"pitch":-15.0} (by arbiter)
+- `  666.0s` END direct.scan: succeeded core.ok (2 ticks)
+- `  666.0s` ACT #20 scan views=4 pitch=-15 -> OK | did not move; 0.5s IGT
+- `  676.6s` COMMANDER.DIRECT2 [next{actions of decision #20 done}] claude-opus-5-5 10.5s in 106.5k out 879, 2 img -> ok: Axe to hotbar 2, then find the head and hit it on perches; later shoot crystals with the bow. | inventory action=open
+- `  676.6s` DECIDE #21 claude-opus-5-5 10.5s ~$0.082 ch1.21 saw "Dragon sitting on the fountain; fires burning on the pit around me (bed blasts), no purple at my cell; head not seen in the 4 views. Health 20. Stone axe is ..." why "Beds gone: next tool is melee on the head (stone axe 9) plus arrows at crystals later. Get the axe into the hotbar first; open the inventory to see where it is." -> inventory action=open
+- `  676.7s` STEP #21 prims: inventory action=open
+- `  676.7s` DIRECTIVE d-216f0d68bbd5 from commander:direct2: accepted (ok)
+- `  676.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  676.7s` RUN direct.prims {"actions":[{"do":"inventory","action":"open"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true,"... (by arbiter)
+- `  678.5s` END direct.prims: succeeded core.ok (0 ticks)
+- `  678.5s` ACT #21 inventory action=open -> OK | did not move; target obsidian -> white_bed; 0.0s IGT
+- `  685.0s` COMMANDER.DIRECT2 [next{actions of decision #21 done}] claude-opus-5-5 6.4s in 110.0k out 698, 1 img -> ok: Set hotbar, close, then fight: melee head on perch, bow crystals. | click_slot slot=11 ; click_slot slot=37 ; click_slot slot=14 ; click_slot slot=39
+- `  685.0s` DECIDE #22 claude-opus-5-5 6.4s ~$0.064 ch1.22 saw "Inventory: arrows 48 (slot 9), stone axe (11), white bed (13), bow (14), water bucket (15), end stone (16); beef 64 (20); shield in offhand. Hotbar: pearls, ..." why "Axe to hotbar 2 (screen 37) and bow to hotbar 4 (39); next step bed to hotbar 5 and close." -> click_slot slot=11 button=left shift=False; click_slot slot=37 button=left shift=False; click_slot slot=14 button=left shift=False | click_slot slot=39 button=left shift=False
+- `  685.0s` STEP #22 prims: click_slot slot=11 button=left shift=False; click_slot slot=37 button=left shift=False; click_slot slot=14 button=left shift=False
+- `  685.0s` DIRECTIVE d-c2d57506a820 from commander:direct2: accepted (ok)
+- `  685.0s` PICK [commander] direct.prims (ok, 2 ms)
+- `  685.0s` RUN direct.prims {"actions":[{"do":"click_slot","slot":11,"button":"left","shift":false},{"do":"click_slot","slot":37,"button":"left",... (by arbiter)
+- `  688.2s` END direct.prims: succeeded core.ok (4 ticks)
+- `  688.2s` ACT #22 click_slot slot=11 button=left shift=False; click_slot slot=37 button=left shift=False; click_slot slot=14 button=left shift=False -> OK | did not move; 0.2s IGT
+- `  688.2s` STEP #22 prims: click_slot slot=39 button=left shift=False
+- `  688.2s` DIRECTIVE d-f7d7948e862d from commander:direct2: accepted (ok)
+- `  688.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  688.2s` RUN direct.prims {"actions":[{"do":"click_slot","slot":39,"button":"left","shift":false}],"hazard_gate":true,"drop_limit":3,"chunk_tic... (by arbiter)
+- `  689.7s` END direct.prims: succeeded core.ok (1 ticks)
+- `  689.7s` ACT #22 click_slot slot=39 button=left shift=False -> OK | did not move; 0.0s IGT
+- `  694.1s` COMMANDER.DIRECT2 [next{actions of decision #22 done}] claude-opus-5-5 4.3s in 113.9k out 461, 1 img -> ok: Close inventory, find head, melee if low and in reach. | click_slot slot=13 ; click_slot slot=40 ; inventory action=close ; hotbar slot=2
+- `  694.1s` DECIDE #23 claude-opus-5-5 4.3s ~$0.062 ch1.23 saw "Axe in hotbar 2, bow in hotbar 4. Spare bed in main slot 13." why "Bed to hotbar 5, close, select axe. Then look for the perched dragon's head." -> click_slot slot=13 button=left shift=False; click_slot slot=40 button=left shift=False; inventory action=close | hotbar slot=2
+- `  694.1s` STEP #23 prims: click_slot slot=13 button=left shift=False; click_slot slot=40 button=left shift=False; inventory action=close
+- `  694.1s` DIRECTIVE d-595259752705 from commander:direct2: accepted (ok)
+- `  694.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  694.2s` RUN direct.prims {"actions":[{"do":"click_slot","slot":13,"button":"left","shift":false},{"do":"click_slot","slot":40,"button":"left",... (by arbiter)
+- `  696.9s` END direct.prims: succeeded core.ok (1 ticks)
+- `  696.9s` ACT #23 click_slot slot=13 button=left shift=False; click_slot slot=40 button=left shift=False; inventory action=close -> OK | did not move; target white_bed -> obsidian; inventory white_bed +1; 0.0s IGT
+- `  696.9s` STEP #23 prims: hotbar slot=2
+- `  696.9s` DIRECTIVE d-10f29c80b408 from commander:direct2: accepted (ok)
+- `  696.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  696.9s` RUN direct.prims {"actions":[{"do":"hotbar","slot":2}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true,"damage_sto... (by arbiter)
+- `  697.7s` END direct.prims: succeeded core.ok (2 ticks)
+- `  697.7s` ACT #23 hotbar slot=2 -> OK | did not move; 0.1s IGT
+- `  703.9s` COMMANDER.DIRECT2 [next{actions of decision #23 done}] claude-opus-5-5 6.2s in 117.8k out 537, 1 img -> ok: Find head; if in reach hit it with the axe; if near armed bed, landing_bomb to click it. | scan views=8 pitch=-35
+- `  703.9s` DECIDE #24 claude-opus-5-5 6.2s ~$0.065 ch1.24 saw "Back in the world, axe selected (HUD), 2 beds in hotbar 5 and 8 plus one armed at 1 65 0. Dragon still sitting above (wing bones visible upper left), fires a..." why "Need to know where its head hangs to melee or bed it. Scan higher pitch at no game time." -> scan views=8 pitch=-35
+- `  703.9s` STEP #24 v2: scan views=8 pitch=-35
+- `  703.9s` DIRECTIVE d-95a2d96ee91f from commander:direct2: accepted (ok)
+- `  703.9s` PICK [commander] direct.scan (ok, 1 ms)
+- `  703.9s` RUN direct.scan {"views":8,"pitch":-35.0} (by arbiter)
+- `  706.0s` END direct.scan: succeeded core.ok (2 ticks)
+- `  706.0s` ACT #24 scan views=8 pitch=-35 -> OK | did not move; 0.1s IGT
+- `  721.7s` COMMANDER.DIRECT2 [next{actions of decision #24 done}] claude-opus-5-5 15.5s in 124.9k out 1.3k, 3 img -> ok: Wait out this perch in the cell; then bow the crystals (stand outside the towers' edge), melee head  | wait_perch ticks=60
+- `  721.7s` DECIDE #25 claude-opus-5-5 15.5s ~$0.106 ch1.25 saw "Dragon body sits over the fountain above me; head not identifiable in any view; fires burning on nearby cells (health steady 20, not burning). 2 beds in hotb..." why "The bed strikes hit for only 3-8 each (head not close enough). Without a visible head, stay crouched behind the wall while it sits; when it leaves, switch to..." -> wait_perch ticks=60
+- `  721.7s` STEP #25 prims: wait_perch ticks=60
+- `  721.7s` DIRECTIVE d-17e8e9522cf9 from commander:direct2: accepted (ok)
+- `  721.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  721.7s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true,"dama... (by arbiter)
+- `  724.6s` END direct.prims: succeeded core.ok (21 ticks)
+- `  724.6s` ACT #25 wait_perch ticks=60 -> OK ["wait_perch: PERCHED: 'Dragon growls' goes on (the perched dragon roars at a player within 20 blocks) after 30 ticks; heard Dragon flaps, Dragon growls [flap ages by poll: 0.57,0.60,0.60]"] | did not move; 1.0s IGT
+- `  728.1s` COMMANDER.DIRECT2 [next{actions of decision #25 done}] claude-opus-5-5 3.4s in 129.6k out 330, 1 img -> ok: Let perch end, then bow crystals. | wait_perch ticks=200
+- `  728.1s` DECIDE #26 claude-opus-5-5 3.4s ~$0.069 ch1.26 saw "Still perched, growling (I'm within 20). Health 20, crouched behind the wall, stone axe held." why "Wait it out behind the wall; returns on hit or shot." -> wait_perch ticks=200
+- `  728.1s` STEP #26 prims: wait_perch ticks=200
+- `  728.1s` DIRECTIVE d-ab1d38031b98 from commander:direct2: accepted (ok)
+- `  728.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  728.1s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":200}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true,"dam... (by arbiter)
+- `  731.9s` END direct.prims: succeeded core.ok (40 ticks)
+- `  731.9s` ACT #26 wait_perch ticks=200 -> OK ["wait_perch: PERCHED: 'Dragon flaps' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then CHARGES at you: sprint 8+ blocks sideways about 4 seconds after it sat after 40 ticks; heard Dragon flaps [flap ages by poll: 0.62,0.58,0.58,0.53]"] | did not move; 2.0s IGT
+- `  731.9s` STUCK [L5 NO_EFFECT_DECISIONS] 3 decisions in a row changed nothing observable
+- `  731.9s` ADVISE [info] stuck:L5: NO_EFFECT_DECISIONS: 3 decisions in a row changed nothing observable
+- `  741.0s` COMMANDER.DIRECT2 [next{actions of decision #26 done}] claude-opus-5-5 9.0s in 133.5k out 798, 1 img -> ok: Locate head; axe it if in reach, else bed near it. | scan views=8 pitch=-65
+- `  741.0s` REPAIR actions[0] scan: scan.pitch=-65 out of range [-60, 60]
+- `  743.9s` COMMANDER.DIRECT2 [next{actions of decision #26 done}] claude-opus-5-5 2.9s in 134.4k out 330 -> ok: Locate head; axe it if in reach, else bed near it. | scan views=8 pitch=-60
+- `  743.9s` DECIDE #27 claude-opus-5-5 2.9s ~$0.040 ch1.27 saw "wait_perch returns PERCHED at once each time: the dragon sits on the fountain directly over me; head still not located. Health 20." why "Waiting loops changed nothing; change approach: find the head (look higher, pitch -60) so I can melee it or bed it while it sits and tolerates me." -> scan views=8 pitch=-60
+- `  743.9s` STEP #27 v2: scan views=8 pitch=-60
+- `  743.9s` DIRECTIVE d-62b4a53ee089 from commander:direct2: accepted (ok)
+- `  743.9s` PICK [commander] direct.scan (ok, 1 ms)
+- `  743.9s` RUN direct.scan {"views":8,"pitch":-60.0} (by arbiter)
+- `  745.9s` END direct.scan: succeeded core.ok (3 ticks)
+- `  745.9s` ACT #27 scan views=8 pitch=-60 -> OK | did not move; 0.4s IGT
+- `  756.5s` COMMANDER.DIRECT2 [next{actions of decision #27 done}] claude-opus-5-5 10.5s in 141.4k out 897, 3 img -> ok: Bomb once, watch the bar; then crystals with bow if it lifts off. | landing_bomb n=1 slots=5,8
+- `  756.5s` DECIDE #28 claude-opus-5-5 10.5s ~$0.101 ch1.28 saw "The perched dragon's wings span over the pit; head not identifiable; I'm behind the wall at 20 health. An armed bed waits beside the pillar top." why "Change approach: fire the waiting bed now (landing_bomb clicks it at once). The sitting dragon's head is within a few blocks of the pillar top while it roars..." -> landing_bomb n=1 slots=5,8
+- `  756.5s` STEP #28 prims: landing_bomb n=1 slots=5,8
+- `  756.5s` DIRECTIVE d-0c96ca0eb5f7 from commander:direct2: accepted (ok)
+- `  756.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  756.6s` RUN direct.prims {"actions":[{"do":"landing_bomb","n":1,"slots":[4,7]}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- `  758.3s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `  761.0s` END direct.prims: succeeded core.ok (10 ticks)
+- `  761.0s` ACT #28 landing_bomb n=1 slots=5,8 -> OK ["landing_bomb: bed 1 exploded (health 20 -> 18, dragon 197 -> 189 HP); the next bed waits beside the pillar's top; 1 bed(s) loaded from the inventory by pick block; health 20 -> 19; dragon 197 -> 189 HP; health 20 -> 19 during the call (already being hurt when it was decided: not stopped)"] | did not move; facing 166/-42 -> -179/-44; target obsidian -> white_bed; health 20 -> 19; 0.5s IGT
+- `  768.3s` COMMANDER.DIRECT2 [next{actions of decision #28 done}] claude-opus-5-5 7.2s in 146.0k out 622, 1 img -> ok: Two more bombs ~0.5 s apart, then wait for liftoff, then bow crystals. | landing_bomb n=2 slots=8
+- `  768.3s` DECIDE #29 claude-opus-5-5 7.2s ~$0.078 ch1.29 saw "Bed blast hit the sitting dragon: 197 -> 189. Health 19. One more bed armed beside the pillar top, one in hotbar 8." why "Each blast costs me ~1-2 behind the wall and does ~8. Use the remaining two now while it sits (no better use without a head fix), then switch to crystals wit..." -> landing_bomb n=2 slots=8
+- `  768.3s` STEP #29 prims: landing_bomb n=2 slots=8
+- `  768.3s` DIRECTIVE d-fbf62af79b18 from commander:direct2: accepted (ok)
+- `  768.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  768.3s` RUN direct.prims {"actions":[{"do":"landing_bomb","n":2,"slots":[7]}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":f... (by arbiter)
+- `  773.5s` END direct.prims: succeeded core.ok (18 ticks)
+- `  773.5s` ACT #29 landing_bomb n=2 slots=8 -> OK ["landing_bomb: bed 1 exploded (health 19 -> 17, dragon 190 -> 180 HP); bed 2 exploded (health 18 -> 16, dragon 180 -> 170 HP); not re-armed: no bed left in the hotbar; health 19 -> 16; dragon 190 -> 170 HP; health 19 -> 16 during the call (already being hurt when it was decided: not stopped)"] | did not move; target white_bed -> none; health 19 -> 16; 0.8s IGT
+- `  790.5s` COMMANDER.DIRECT2 [next{actions of decision #29 done}] claude-opus-5-5 17.0s in 150.7k out 1.6k, 1 img -> ok: Axe hits while perched; eat under 14; when it leaves, shoot crystals with bow from open ground, keep | hotbar slot=2 ; hit n=3 gap=25
+- `  790.5s` SUMMARY chapter 1: END fight, attempt in progress (IGT ~2:10). Arrived on obsidian platform (100,49,0), which was partly buried; stairs up south to surface (100,52,17), then west along z~14-17 over open end stone (a 2-high rise at x~95 climbed with stairs) to the fountain. Fountain: bedrock pillar at x0 z0, pit floor bedrock y61 (stand y62), ring/ground y62-63. Went to cell 1,2 (F3 1.5 62.0 2.7), landing_setup built obsidian wall at 1,62,1 and 1,63,1 (obsidian left 2). Waited crouched with wait_perch; LANDING detected ~IGT 93s; landing_strike fired 4 beds but each did only 3-8 damage (head not
+- `  790.5s` DECIDE #30 claude-opus-5-5 17.0s ~$0.098 ch1.30 saw "Both beds blew: dragon 190 -> 170. Health 16, food 20. Dragon still sitting right in front/above (red hurt flash, wing/body in view). No beds left in the hot..." why "Beds spent. While it sits within reach, try axe hits at its body/head in the crosshair (hit stops if I'm hurt). Then eat. Next: dragon bar lower or it lifts ..." -> hotbar slot=2; hit n=3 gap=25
+- `  790.5s` STEP #30 prims: hotbar slot=2; hit n=3 gap=25
+- `  790.5s` DIRECTIVE d-b2c438c266d9 from commander:direct2: accepted (ok)
+- `  790.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  790.5s` RUN direct.prims {"actions":[{"do":"hotbar","slot":2},{"do":"hit","n":3,"gap":25}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"... (by arbiter)
+- `  792.8s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=2; hit n=3 gap=25: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  794.7s` END direct.prims: succeeded core.ok (46 ticks)
+- `  794.8s` ACT #30 hotbar slot=2; hit n=3 gap=25 -> OK ["hit: 0 clicks, 25 ticks apart; 3 not clicked: F3 showed no entity under the crosshair (aim at the mob, within 3 blocks)"] | did not move; health 16 -> 18; 2.3s IGT
+- `  795.1s` SESSION chapter 1 closed: 30 steps / 151587 tokens
+- `  795.9s` SESSION chapter 2 opened in 0.7s (SEED)
+- `  802.7s` COMMANDER.DIRECT2 [next{actions of decision #30 done}] claude-opus-5-5 6.6s in 39.5k out 641, 7 img -> ok: Confirm the beds. If any are left, put them in hotbar 5 and 8 and save them for the next LANDING. Ot | reread fields=inventory ; wait_perch ticks=60
+- `  802.7s` DECIDE #31 claude-opus-5-5 6.6s ~$0.120 ch2.1 saw "Dragon still perched over the pit (wing in view, flaps every half second). Health 18, food 20. No entity under the crosshair, so the axe hits did not fire. I..." why "The axe swings had no target. Change approach: re-read the inventory to find out whether 2 beds are really left (they would be worth moving to the hotbar for..." -> reread fields=inventory | wait_perch ticks=60
+- `  802.7s` STEP #31 skill: reread fields=inventory
+- `  802.7s` DIRECTIVE d-88f84c8c6fdb from commander:direct2: accepted (ok)
+- `  802.7s` PICK [commander] commander.reread (ok, 1 ms)
+- `  802.7s` RUN commander.reread {"fields":["inventory"]} (by arbiter)
+- `  804.9s` END commander.reread: succeeded core.ok (8 ticks)
+- `  804.9s` ACT #31 reread fields=inventory -> OK | did not move; inventory white_bed -2; health 18 -> 19; 0.4s IGT
+- `  804.9s` STEP #31 prims: wait_perch ticks=60
+- `  804.9s` DIRECTIVE d-570db6b7063e from commander:direct2: accepted (ok)
+- `  804.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  804.9s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- `  806.8s` STUCK [L1 STEP_STALLED] direct actions=wait_perch ticks=60: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  807.9s` END direct.prims: succeeded core.ok (24 ticks)
+- `  807.9s` ACT #31 wait_perch ticks=60 -> OK ["wait_perch: PERCHED: 'Dragon flaps' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then CHARGES at you: sprint 8+ blocks sideways about 4 seconds after it sat after 30 ticks; heard Dragon flaps [flap ages by poll: 0.33,0.45,0.37]"] | did not move; 1.0s IGT
+- `  815.0s` COMMANDER.DIRECT2 [next{actions of decision #31 done}] claude-opus-5-5 7.0s in 44.0k out 735, 1 img -> ok: Find the head. If it is within reach, axe it. Otherwise wait for liftoff, then shoot the crystals wi | scan views=8 pitch=-10
+- `  815.0s` DECIDE #32 claude-opus-5-5 7.0s ~$0.059 ch2.2 saw "No beds left (the re-read confirms the inventory has none). The dragon is still perched over the fountain and its wing is in view. Health 19, crouched behind..." why "With no beds, the only damage left is axe hits on the perched dragon's head, so I need to find where the head is. Earlier scans looked steeply up and only ca..." -> scan views=8 pitch=-10
+- `  815.0s` STEP #32 v2: scan views=8 pitch=-10
+- `  815.0s` DIRECTIVE d-6d3f9e8fe247 from commander:direct2: accepted (ok)
+- `  815.0s` PICK [commander] direct.scan (ok, 1 ms)
+- `  815.0s` RUN direct.scan {"views":8,"pitch":-10.0} (by arbiter)
+- `  817.0s` END direct.scan: succeeded core.ok (4 ticks)
+- `  817.0s` ACT #32 scan views=8 pitch=-10 -> OK | did not move; 0.3s IGT
+- `  824.5s` COMMANDER.DIRECT2 [next{actions of decision #32 done}] claude-opus-5-5 7.4s in 51.4k out 657, 3 img -> ok: Wait for liftoff. Then step out north or west (away from the clouds) and shoot the crystals with the | wait_perch ticks=200
+- `  824.5s` DECIDE #33 claude-opus-5-5 7.4s ~$0.081 ch2.3 saw "The scan shows purple breath on the end stone south and south-east of me, just past the bedrock ring. Fires burn around the pit. I can't make out the dragon'..." why "The breath lies south, so the head is probably facing south and breathing out there. Walking toward it to swing the axe would put me in the purple, which is ..." -> wait_perch ticks=200
+- `  824.5s` STEP #33 prims: wait_perch ticks=200
+- `  824.5s` DIRECTIVE d-405fb2a4228d from commander:direct2: accepted (ok)
+- `  824.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  824.5s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":200}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"da... (by arbiter)
+- `  826.3s` STUCK [L1 STEP_STALLED] direct actions=wait_perch ticks=200: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  828.1s` END direct.prims: succeeded core.ok (34 ticks)
+- `  828.1s` ACT #33 wait_perch ticks=200 -> OK ["wait_perch: PERCHED: 'Dragon flaps' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then CHARGES at you: sprint 8+ blocks sideways about 4 seconds after it sat after 40 ticks; heard Dragon flaps, Dragon roars [flap ages by poll: 0.43,0.40,0.40,0.43]"] | did not move; 1.6s IGT
+- `  832.9s` COMMANDER.DIRECT2 [next{actions of decision #33 done}] claude-opus-5-5 4.7s in 55.6k out 471, 1 img -> ok: Wait out the perch. Then step out away from the purple and shoot the crystals with the bow. | wait_ticks ticks=100
+- `  832.9s` DECIDE #34 claude-opus-5-5 4.7s ~$0.053 ch2.4 saw "Still perched and roaring at me. The dragon's bar looks slightly fuller (crystal healing). Health 19. wait_perch returns as soon as it hears the perch, so it..." why "wait_perch keeps coming back within a second or two because the dragon is still perched, so I'll use wait_ticks instead (it ends early if I'm hit). I'll wait..." -> wait_ticks ticks=100
+- `  832.9s` STEP #34 prims: wait_ticks ticks=100
+- `  832.9s` DIRECTIVE d-36c93ddf47db from commander:direct2: accepted (ok)
+- `  832.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  832.9s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":100}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"da... (by arbiter)
+- `  834.2s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=100: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  836.7s` END direct.prims: succeeded core.ok (39 ticks)
+- `  836.7s` ACT #34 wait_ticks ticks=100 -> OK ["wait_perch: PERCHED: 'Dragon flaps' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then CHARGES at you: sprint 8+ blocks sideways about 4 seconds after it sat after 40 ticks; heard Dragon flaps, Dragon growls [flap ages by poll: 0.43,0.42,0.45,0.43]"] | did not move; health 19 -> 20; 1.9s IGT
+- `  842.5s` COMMANDER.DIRECT2 [next{actions of decision #34 done}] claude-opus-5-5 5.7s in 59.4k out 572, 1 img -> ok: Locate the head to the south. If it is within reach, axe it. Otherwise wait for liftoff and shoot th | look_at target=bearing:0 ; look dpitch=14
+- `  842.5s` DECIDE #35 claude-opus-5-5 5.7s ~$0.053 ch2.5 saw "Still perched and growling. The dragon's bar is almost full again (crystals healed it). Health 20, food 19. Its wings span above me to the north." why "The breath landed south, so the head should be on the south side. I'll look south and upward to find it and judge whether the axe can reach it. A scan at pit..." -> look_at target=bearing:0; look dpitch=14 dyaw=0
+- `  842.5s` STEP #35 prims: look_at target=bearing:0; look dpitch=14 dyaw=0
+- `  842.5s` DIRECTIVE d-ec699144baea from commander:direct2: accepted (ok)
+- `  842.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  842.5s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":0.0},{"do":"look","dyaw":0.0,"dpitch":14.0}],"hazard_gate":true,"drop_limit":3,"ch... (by arbiter)
+- `  842.8s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:0; look dpitch=14 dyaw: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  844.4s` END direct.prims: succeeded core.ok (3 ticks)
+- `  844.4s` ACT #35 look_at target=bearing:0; look dpitch=14 dyaw=0 -> OK | did not move; facing -179/-44 -> 0/-30; 0.6s IGT
+- `  852.6s` COMMANDER.DIRECT2 [next{actions of decision #35 done}] claude-opus-5-5 8.2s in 63.4k out 751, 2 img -> ok: Find the crystals one by one and shoot them with the bow from the pit. Afterwards, melee the dragon' | look_at target=px:775/120 ; look dpitch=-25
+- `  852.7s` DECIDE #36 claude-opus-5-5 8.2s ~$0.059 ch2.6 saw "There is no head to the south, only obsidian towers. A faint dotted line runs from the top edge (f1) down toward e2, which looks like a crystal's healing bea..." why "The crystals heal the dragon faster than I can hurt it without beds, so they have to go. A crystal can be shot with the bow even while the dragon sits. I'll ..." -> look_at target=px:775/120; look dpitch=-25 dyaw=0
+- `  852.7s` STEP #36 prims: look_at target=px:775/120; look dpitch=-25 dyaw=0
+- `  852.7s` DIRECTIVE d-d458267b6216 from commander:direct2: accepted (ok)
+- `  852.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  852.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":54.76,"pitch":-63.72},{"do":"look","dyaw":0.0,"dpitch":-25.0}],"hazard_gate":true,... (by arbiter)
+- `  854.6s` END direct.prims: succeeded core.ok (1 ticks)
+- `  854.6s` ACT #36 look_at target=px:775/120; look dpitch=-25 dyaw=0 -> OK | did not move; facing 0/-30 -> 55/-89; 0.0s IGT
+- `  860.1s` COMMANDER.DIRECT2 [next{actions of decision #36 done}] claude-opus-5-5 5.5s in 67.5k out 567, 2 img -> ok: Wait for liftoff, then go out to the ring area away from the purple and bow the crystals. | look_at target=bearing:166 ; look dpitch=47 ; wait_ticks ticks=100
+- `  860.2s` DECIDE #37 claude-opus-5-5 5.5s ~$0.057 ch2.7 saw "Looking nearly straight up I see the bedrock pillar top and the dragon's wing bones overhead. No crystal is in view. Still perched. Health 20." why "Hunting for crystals from inside the pit under the dragon gets nowhere. I'll go back to the standard view of the pillar top (yaw 166, pitch -42) and wait in ..." -> look_at target=bearing:166; look dpitch=47 dyaw=0; wait_ticks ticks=100
+- `  860.2s` STEP #37 prims: look_at target=bearing:166; look dpitch=47 dyaw=0; wait_ticks ticks=100
+- `  860.2s` DIRECTIVE d-2b70cd6d2940 from commander:direct2: accepted (ok)
+- `  860.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  860.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":166.0},{"do":"look","dyaw":0.0,"dpitch":47.0},{"do":"wait_ticks","ticks":100}],"ha... (by arbiter)
+- `  864.6s` END direct.prims: succeeded core.ok (25 ticks)
+- `  864.7s` ACT #37 look_at target=bearing:166; look dpitch=47 dyaw=0; wait_ticks ticks=100 -> OK ["wait_perch: PERCHED: 'Dragon flaps' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then CHARGES at you: sprint 8+ blocks sideways about 4 seconds after it sat after 30 ticks; heard Dragon flaps, Dragon growls [flap ages by poll: 0.28,0.23,0.23]"] | did not move; facing 55/-89 -> 166/-42; target none -> bedrock; 1.1s IGT
+- `  870.3s` COMMANDER.DIRECT2 [next{actions of decision #37 done}] claude-opus-5-5 5.6s in 71.9k out 537, 2 img -> ok: Wait for liftoff, then bow the crystals. | wait_perch ticks=200 ; wait_perch ticks=200
+- `  870.3s` DECIDE #38 claude-opus-5-5 5.6s ~$0.059 ch2.8 saw "Still perched: the wings are over the pillar top (bedrock at 0,65,0 under the crosshair) and it keeps growling. Health 20. My waits keep returning after abou..." why "Nothing better is available without beds and without a visible head. I'll keep waiting in short loops behind the wall, which is safe from its breath, until i..." -> wait_perch ticks=200; wait_perch ticks=200
+- `  870.3s` STEP #38 prims: wait_perch ticks=200; wait_perch ticks=200
+- `  870.3s` DIRECTIVE d-2b38b1015367 from commander:direct2: accepted (ok)
+- `  870.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  870.3s` RUN direct.prims {"actions":[{"do":"wait_perch","ticks":200},{"do":"wait_perch","ticks":200}],"hazard_gate":true,"drop_limit":3,"chunk... (by arbiter)
+- `  875.9s` END direct.prims: succeeded core.ok (61 ticks)
+- `  875.9s` ACT #38 wait_perch ticks=200; wait_perch ticks=200 -> OK ["wait_perch: PERCHED: 'Dragon flaps' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then ... beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then CHARGES at you: sprint 8+ blocks sideways about 4 seconds after it sat after 30 ticks; heard Dragon flaps
+- `  884.0s` COMMANDER.DIRECT2 [next{actions of decision #38 done}] claude-opus-5-5 8.0s in 76.1k out 722, 1 img -> ok: Find the head. If it is within 3 blocks, axe it; if not, wait for liftoff and bow the crystals. | look_at target=bearing:160 ; look dpitch=27
+- `  884.0s` DECIDE #39 claude-opus-5-5 8.0s ~$0.062 ch2.9 saw "Perched for over 10 s with the bar full. Waiting has achieved nothing for 8 steps. In the earlier scan, the NW view showed a dark shape with a purple tint on..." why "Reflect: waiting stalls while the crystals keep the dragon healed. The one useful action while it sits is axe hits on the head, so I need to find it. I'll lo..." -> look_at target=bearing:160; look dpitch=27 dyaw=0
+- `  884.0s` STEP #39 prims: look_at target=bearing:160; look dpitch=27 dyaw=0
+- `  884.0s` DIRECTIVE d-d3a4c6376278 from commander:direct2: accepted (ok)
+- `  884.0s` ADVISE [warn] safety_screen: safety rule safety.eat: hungry: would pick survival.eat
+- `  884.0s` PICK [commander] direct.prims (ok, 4 ms)
+- `  884.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":160.0},{"do":"look","dyaw":0.0,"dpitch":27.0}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)

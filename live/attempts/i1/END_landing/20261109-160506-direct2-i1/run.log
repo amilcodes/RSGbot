@@ -1,0 +1,205 @@
+2026-11-09 16:05:09,034 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-09 16:05:32,989 INFO root: Loaded checkpoint sucessfully
+2026-11-09 16:05:33,169 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-09 16:05:33,289 INFO root: Computing image embeddings for the provided image...
+2026-11-09 16:05:36,089 INFO root: Image embeddings computed.
+2026-11-09 16:42:14,481 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.525, y=65.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1008, 536, 1020, 544) nearest=(1014, 542)
+2026-11-09 16:44:14,404 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.525, y=65.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1140, 516, 1156, 528) nearest=(1154, 526)
+2026-11-09 16:44:31,770 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.525, y=65.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1140, 516, 1156, 524) nearest=(1150, 522)
+2026-11-09 16:44:49,729 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.525, y=65.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1092, 488, 1104, 500) nearest=(1102, 498)
+2026-11-09 16:46:09,412 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.525, y=65.0, z=2.7) facing=Facing(yaw=166.1, pitch=-42.0) eye=1.62 plane 1.00 -> 1.00 bbox=(988, 536, 996, 552) nearest=(994, 550)
+2026-11-09 16:47:53,409 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.925, y=66.0, z=2.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(980, 544, 992, 552) nearest=(986, 550)
+2026-11-09 16:47:58,481 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=179.6, pitch=65.8) eye=1.62 plane 1.00 -> 1.00 bbox=(1008, 536, 1056, 556) nearest=(1050, 554)
+2026-11-09 16:48:13,080 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.504, y=65.0, z=0.547) facing=Facing(yaw=-0.3, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(860, 344, 892, 348) nearest=(876, 346)
+2026-11-09 16:48:18,172 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=66.0, z=2.363) facing=Facing(yaw=19.5, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1016, 492, 1180, 572) nearest=(1122, 570)
+2026-11-09 16:48:23,274 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=66.0, z=2.363) facing=Facing(yaw=19.5, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1016, 492, 1180, 572) nearest=(1122, 570)
+2026-11-09 16:48:28,300 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=2.3, y=66.0, z=2.363) facing=Facing(yaw=19.5, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1016, 492, 1180, 572) nearest=(1122, 570)
+2026-11-09 16:48:33,371 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.437, y=67.86803, z=7.236) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1132, 516, 1152, 540) nearest=(1140, 538)
+2026-11-09 16:48:38,403 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=1.437, y=67.86803, z=7.236) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1132, 516, 1152, 540) nearest=(1140, 538)
+2026-11-09 16:48:43,568 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.456, y=63.0, z=12.773) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(856, 344, 1064, 352) nearest=(974, 350)
+2026-11-09 16:48:54,064 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.443, y=63.0, z=12.846) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(776, 216, 1056, 352) nearest=(948, 350)
+2026-11-09 16:48:59,128 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(436, 464, 680, 600) nearest=(528, 598)
+2026-11-09 16:49:04,178 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(436, 464, 680, 600) nearest=(528, 598)
+2026-11-09 16:49:09,201 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(436, 464, 680, 600) nearest=(528, 598)
+2026-11-09 16:49:14,311 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(436, 464, 680, 600) nearest=(528, 598)
+2026-11-09 16:49:19,313 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(436, 464, 680, 600) nearest=(528, 598)
+2026-11-09 16:49:24,412 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(192, 456, 300, 468) nearest=(246, 466)
+2026-11-09 16:49:29,414 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(512, 588, 560, 600) nearest=(532, 598)
+2026-11-09 16:49:34,494 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(512, 588, 560, 600) nearest=(532, 598)
+2026-11-09 16:49:39,651 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=10.1, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(512, 588, 560, 600) nearest=(532, 598)
+2026-11-09 16:49:44,668 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=180.0, pitch=-5.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1080, 548, 1128, 560) nearest=(1116, 558)
+2026-11-09 16:49:49,803 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=0.432, y=63.0, z=12.931) facing=Facing(yaw=180.0, pitch=-5.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1080, 548, 1128, 560) nearest=(1116, 558)
+2026-11-09 16:52:21,606 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-8.494, y=65.0, z=3.422) facing=Facing(yaw=-90.0, pitch=-9.8) eye=1.62 plane 1.00 -> 1.00 bbox=(256, 464, 292, 468) nearest=(274, 466)
+2026-11-09 16:52:34,551 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-8.494, y=65.0, z=3.422) facing=Facing(yaw=-90.0, pitch=-9.8) eye=1.62 plane 1.00 -> 1.00 bbox=(256, 464, 292, 468) nearest=(274, 466)
+2026-11-09 17:10:23,743 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 796c58318910; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-09 17:11:30,767 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 796c583d8370; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-09 17:12:37,626 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 796c583da7b0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-11-09 17:12:42,872 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-11-09 17:15:22,671 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.445, y=66.0, z=-10.981) facing=Facing(yaw=56.0, pitch=-18.5) eye=1.62 plane 1.00 -> 1.00 bbox=(636, 464, 656, 472) nearest=(648, 470)
+2026-11-09 17:15:50,780 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.445, y=66.0, z=-10.981) facing=Facing(yaw=56.0, pitch=-18.5) eye=1.62 plane 1.00 -> 1.00 bbox=(636, 464, 656, 472) nearest=(648, 470)
+2026-11-09 17:16:29,078 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.445, y=66.0, z=-10.981) facing=Facing(yaw=56.0, pitch=-18.5) eye=1.62 plane 1.00 -> 1.00 bbox=(640, 464, 656, 472) nearest=(648, 470)
+2026-11-09 17:17:06,329 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.445, y=66.0, z=-10.981) facing=Facing(yaw=56.0, pitch=-18.5) eye=1.62 plane 1.00 -> 1.00 bbox=(636, 464, 656, 472) nearest=(644, 470)
+2026-11-09 17:17:12,097 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.445, y=66.0, z=-10.981) facing=Facing(yaw=56.0, pitch=-18.5) eye=1.62 plane 1.00 -> 1.00 bbox=(640, 464, 656, 472) nearest=(648, 470)
+2026-11-09 17:17:20,081 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.445, y=66.0, z=-10.981) facing=Facing(yaw=56.0, pitch=-18.5) eye=1.62 plane 1.00 -> 1.00 bbox=(636, 464, 656, 472) nearest=(644, 470)
+2026-11-09 17:18:07,215 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.445, y=66.0, z=-10.981) facing=Facing(yaw=56.0, pitch=-18.5) eye=1.62 plane 1.00 -> 1.00 bbox=(640, 464, 656, 472) nearest=(648, 470)
+2026-11-09 17:18:15,747 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.445, y=66.0, z=-10.981) facing=Facing(yaw=56.0, pitch=-18.5) eye=1.62 plane 1.00 -> 1.00 bbox=(636, 464, 656, 472) nearest=(644, 470)
+2026-11-09 17:18:39,583 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=16.445, y=66.0, z=-10.981) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(236, 464, 280, 468) nearest=(258, 466)
+2026-11-09 17:31:35,869 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=9.372, y=64.0, z=-12.424) facing=Facing(yaw=74.4, pitch=-40.4) eye=1.62 plane 1.00 -> 1.00 bbox=(384, 456, 412, 468) nearest=(398, 466)
+2026-11-09 17:42:33,298 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=32.641, y=62.0, z=-38.464) facing=Facing(yaw=39.0, pitch=-25.2) eye=1.62 plane 1.00 -> 1.00 bbox=(872, 232, 896, 248) nearest=(874, 246)

@@ -1,0 +1,7 @@
+2026-11-14 16:17:04,161 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-11-14 16:17:17,080 WARNING rsg.live.video: attempt video skipped: only 2.6 GB free (< 5 GB): not recording
+2026-11-14 16:17:32,656 INFO root: Loaded checkpoint sucessfully
+2026-11-14 16:17:32,799 INFO root: For numpy array image, we assume (HxWxC) format
+2026-11-14 16:17:32,859 INFO root: Computing image embeddings for the provided image...
+2026-11-14 16:17:34,986 INFO root: Image embeddings computed.
+2026-11-14 16:39:15,230 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=11.931, y=65.17676, z=24.689) facing=Facing(yaw=90.0, pitch=15.4) eye=1.62 plane 1.00 -> 1.00 bbox=(1016, 296, 1056, 308) nearest=(1032, 306)

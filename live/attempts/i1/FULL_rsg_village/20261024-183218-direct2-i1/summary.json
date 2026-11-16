@@ -1,0 +1,537 @@
+{
+ "attempt_id": "20261024-183218-direct2-i1",
+ "segment": "FULL_rsg_village",
+ "started": "2026-10-24T18:32:19",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 22,
+    "outcomes": {
+     "ok": 22
+    },
+    "latency_s": 428.8,
+    "tokens_in": 1875104,
+    "tokens_out": 7697
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-183218-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-183218-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 45639,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 45640,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 71.0,
+ "igt_budget_s": 21600.0,
+ "rta_s": 664.35,
+ "pauses": {
+  "count": 335,
+  "paused_s": 518.52,
+  "by_reason": {
+   "think_arbiter": 429.45,
+   "aim_check": 89.07
+  }
+ },
+ "agent_igt_estimate_s": 75.85,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 24,
+ "decisions": 24,
+ "skills": {
+  "direct.prims": 21,
+  "commander.reread": 2
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 16,
+  "commander.reread:succeeded:core.ok": 2,
+  "direct.prims:failed:motor.hud_unreadable": 2,
+  "direct.prims:failed:motor.no_progress": 2
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 4057,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 300771.62,
+  "igt_ticks": 45640,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -111.69999998807907,
+   62.0,
+   299.5004147415595
+  ],
+  "yaw": 90.0673828125,
+  "pitch": 74.09996795654297,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 0,
+  "screen": null,
+  "inventory": {
+   "minecraft:water_bucket": 1,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:granite": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:stone_pickaxe": 1,
+   "minecraft:stone_axe": 1,
+   "minecraft:yellow_bed": 1,
+   "minecraft:bread": 13,
+   "minecraft:cobblestone": 283,
+   "minecraft:wheat": 9,
+   "minecraft:mossy_cobblestone": 2,
+   "minecraft:cobblestone_stairs": 1,
+   "minecraft:oak_door": 2,
+   "minecraft:furnace": 1,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:oak_sapling": 1,
+   "minecraft:crafting_table": 1,
+   "minecraft:white_terracotta": 2,
+   "minecraft:white_bed": 2,
+   "minecraft:dirt": 64,
+   "minecraft:diorite": 22,
+   "minecraft:wheat_seeds": 2,
+   "minecraft:andesite": 16,
+   "minecraft:birch_log": 2,
+   "minecraft:coal": 1,
+   "minecraft:stick": 4,
+   "minecraft:pink_tulip": 1,
+   "minecraft:red_tulip": 1,
+   "minecraft:egg": 1,
+   "minecraft:apple": 4,
+   "minecraft:emerald": 6,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 651,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-183218-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 335,
+  "frozen_s": 518.95,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 1418,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 754,
+  "step_wall_s": 79.24,
+  "barrier_wall_s": 6.74,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 22,
+  "steps": 23,
+  "verified": 0,
+  "failed": 2,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 6,
+   "next": 15
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 23,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6.1-sol": {
+    "provider": "codex",
+    "calls": 22,
+    "outcomes": {
+     "ok": 22
+    },
+    "tokens_in": 125088,
+    "cache_read": 1750016,
+    "cache_write": 0,
+    "tokens_out": 7697,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 18.27,
+    "latency_p90_s": 29.07
+   }
+  },
+  "calls_by_role": {
+   "direct2": 22
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 429.4,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 22,
+  "prefix_sha": "ca6673bf40a2467f",
+  "mode": "commander",
+  "landmarks": 1,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x2 (last: \"verify:fields_ok verify: fields_ok(inventory): FAILED (inventory unknown)\")"
+  ],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 5,
+     "trail": 22
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 4057,
+    "refused": 0,
+    "samples": 22,
+    "sightings": 3640,
+    "outcomes": 2,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-183218-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "logs",
+     "logs.s.aim"
+    ],
+    "done_milestones": [],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 1,
+    "code_steers": 1,
+    "status_changes": 4,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 25,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 1,
+   "refreshed": 0,
+   "yields": 0,
+   "by_source": {
+    "stuck:L5": 1
+   },
+   "by_severity": {
+    "warn": 1
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L5",
+     "key": "stuck:L5",
+     "severity": "warn",
+     "what": "NO_EFFECT_DECISIONS: 3 decisions in a row changed nothing observable",
+     "why": "layered stuck detection, layer L5",
+     "options": [
+      "change the approach for the current milestone (NEXT / TREE)",
+      "say in your reasoning what will be different"
+     ],
+     "evidence": "decisions 3",
+     "igt_s": 5.8,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 22,
+   "opus_reasons": {},
+   "actions": {
+    "hotbar": 11,
+    "look": 2,
+    "reread": 2,
+    "use": 2,
+    "inventory": 1,
+    "move": 3,
+    "shelter": 2,
+    "look_at": 1,
+    "stairs": 7,
+    "mine_target": 5,
+    "wait_ticks": 3
+   },
+   "results": {
+    "OK": 16,
+    "FAILED": 6
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 16,
+     "FAILED": 4
+    },
+    "skill": {
+     "FAILED": 2
+    },
+    "v2": {}
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 4,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 502,
+   "notes": "STEP20 feet(-108.7,65.2,299.5), west yaw90 pitch30, HP20 food20 bread13 cobble64, stonepick5 working. Descending west towardY11 after long failed surface lava search. Reliable cycle: mine_target verified head obstruction, then NEXT TURN hotbar5 stairs dy=-2. Long stairs-12 stalled after2-3Y from uncleared headroom; short sections succeed. Shelter remains near(-98,76,299), entry staircase east/up. ",
+   "last_actions": [
+    "#17 hotbar slot=5; stairs dy=-2 -> OK [\"stairs: -2 blocks (west), now at -106.7 67.0 299.5, standing (7 s)\"] | moved 2.0b (dy -2.0) to -106.7 67.0 299.5; facing 90/-64 -> 90/30; target diorite -> stone; 8.0s IGT",
+    "#18 mine_target expect=minecraft:stone -> OK | did not move; 0.3s IGT",
+    "#19 hotbar slot=5; stairs dy=-2 -> OK [\"stairs: -2 blocks (west), now at -108.7 65.2 299.5, standing (7 s)\"] | moved 2.0b (dy -1.8) to -108.7 65.2 299.5; 7.1s IGT",
+    "#20 mine_target expect=minecraft:stone; wait_ticks ticks=6 -> OK | did not move; 0.9s IGT",
+    "#21 hotbar slot=5; stairs dy=-2 -> OK [\"stairs: -2 blocks (west), now at -110.7 63.8 299.5, standing (6 s)\"] | moved 2.0b (dy -1.2) to -110.7 63.8 299.5; 6.5s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 71.4,
+    "think_wall_s": 429.4,
+    "think_wall_s_per_decision": 19.52,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 18.5,
+    "think_wall_s_per_igt_min": 360.8
+   }
+  },
+  "direct2": {
+   "turns": 22,
+   "step_turns": 22,
+   "summary_turns": 0,
+   "repair_turns": 0,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 136981,
+   "tokens": {
+    "input": 125088,
+    "cache_read": 1750016,
+    "cache_write": 0,
+    "output": 7697
+   },
+   "images": 33,
+   "reflects": {
+    "start": 1,
+    "loop": 1,
+    "tree node logs stuck": 1,
+    "stuck": 3
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {},
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 19.06,
+   "latency_p90_s": 29.07,
+   "tokens_per_turn": {
+    "input": 5686,
+    "cache_read": 79546,
+    "cache_write": 0,
+    "output": 350
+   },
+   "chapter_summaries": [],
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "decisions_per_igt_min": 18.5,
+   "think_wall_s_per_igt_min": 360.8
+  },
+  "arbiter_tiers": {
+   "commander": 23
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_village/20261024-183218-direct2-i1/video.mp4",
+  "bytes": 2815329,
+  "fps_out": 4.0,
+  "frames": 454,
+  "duplicates": 10,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 2,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.4,
+    0.355
+   ],
+   [
+    658.0,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

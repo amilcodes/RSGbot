@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), behind (F3 yaw -180), left (F3 yaw -90): Village houses with wooden roofs and cobblestone walls appear in all four views; paths and torch lamp posts are also visible. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): Overworld 51..52 66..68 173\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: 210 65 238 > 229 63 253 > 207 66 242 > 188 64 228 > 171 65 209 > 188 64 228 > 200 66 249 > 224 62 243 > 200 67 240 > 222 64 249 > 236 65 229 > 218 65 213 > 197 66 200 > 173 64 195 > 147 64 200 > 122 64 207 > 98 65 214 > 72 67 217 > 46 67 223 > 45 65 199 > 25 67 186 > 7 65 168 > -14 65 184 > -36 64 198 > -59 64 210 > -76 64 193 > -74 69 168 > -70 71 142 > -56 70 122 > -33 68 131 > -9 65 142 > 14 64 153 > 24 66 176 > 25 65 200 > 48 69 209 > 74 67 209 > 99 64 210 > 124 64 207 > 150 64 207 > 168 64 223 > 192 65 230 > 180 57 211 > 156 64 216 > 133 64 210 > 108 64 202 > 85 65 192 > 60 67 187 > 52 66 174\nNether: 9 52 28 > -16 53 28 > -18 53 53 > -10 53 76 > -10 53 100 > -10 53 124 > -2 57 147 > 12 53 167 > 12 53 191 > 36 53 182 > 38 53 158 > 38 53 134 > 38 53 110 > 38 53 85 > 48 74 92 > 39 53 80 > 38 53 106 > 38 53 130 > 38 53 156 > 38 53 181 > 13 53 183 > 12 53 158 > -4 53 140 > -10 53 116 > -10 53 90 > -18 53 67 > -18 53 43 > 2 52 29 > -18 53 44 > -17 53 69 > -17 53 45 > -17 53 69 > -9 53 92 > -10 53 116 > -2 53 140 > 12 53 160 > 0 53 139 > -10 53 117 > -10 53 87\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#2285 saw: Bread is now held in slot 1, with food at 17 and health 20. The tunnel is quiet and no lava is visible. | why: The last steps prepared food without advancing; this action consumes it, changing hunger and the bread count. The food advisory applies, while the earlier la...\n#2286 saw: Eating consumed one bread and restored food to 20; health is 20. Piglin sounds are nearby. The frame still shows bread selected despite the axe command. | why: The food warning is now stale, and the bread decrease is explained by eating. The earlier lava alarm remains unconfirmed. Re-select the axe, then approach th...\n#2287 saw: At -17.7, 53, 30.7 in the tunnel, with axe selected and shield visible. Health and food are 20. Piglin steps are audible; the map reports possible lava near ... | why: The food warning is stale. The old lava alarm is unconfirmed, but the map report warrants caution near the mouth. Move a short distance along the known floor...\n#2288 saw: At -17.7, 53, 29.0, the eastward view is blocked by netherrack; an opening and distant fire are visible to the left. Piglin snorts and fire crackles are heard. | why: The known route turns east near z28. The map's lava report is unconfirmed, so stay crouched and align carefully before inspecting. The food warning is stale;...\n#2289 saw: At -17.7, 53, 28.6, the eastbound trench is visible with fire farther ahead. No ghast is seen or heard; the map reports possible lava nearby. | why: The known floor leads east, but the approach is exposed and fire remains ahead. Advance a few blocks crouched, then inspect again. The old lava alarm is unco...\n#2290 saw: The crouched move reached -15.1, 53, 28.6. Fire is visible ahead and crackles; no ghast is seen or heard. | why: The travelled trench remains the route to the portal, but fire and the open cavern warrant short moves. The lava alarm remains unconfirmed, and the food warn...\n#2291 saw: At -13.8, 53, 28.6, the trench has an uneven step ahead and visible fire farther on. Fire crackles; health and food remain 20. | why: The previous passage required a short standing move to climb this step. The detected fire is still several blocks away; use a brief move and crouch again, th...\n#2292 saw: The short move advanced 0.6 blocks but dropped 0.8, to -13.2, 52.2, 28.6. A raised block and flames are ahead; nothing is heard. | why: The expected climb did not happen: the player descended into the trench. Stay crouched and inspect the nearby flame before acting. The food warning is stale;...\n#2293 saw: The player settled at -13.0, 52, 28.6. F3 targets netherrack at -11, 52, 28; flames remain visible beyond the raised step. Nothing is heard. | why: The attempted flame aim hit netherrack, so do not strike it. Recent steps advanced toward the portal but yielded no supplies; climb the known step in a short...\n#2294 saw: The jump climbed the step to -12.3, 53.3, 28.6. Several flames are visible ahead; nothing is heard. | why: The step was crossed as intended. Aim at the low flame and verify its F3 target before striking. The old lava alarm remains unconfirmed, and the food warning...\n\nPINNED NOTES: Nether portal 9 52 28; Overworld portal 52 66 173. Spawn/cache unset. Shield offhand. Portal approach exposed to ghast; portal state after blast unconfirmed. South tunnel x -17.5 from z28 to 75; lava pocket sealed near -18 54 77. Ghast-exposed opening at -12 53 32 and suspected lava plugged near -7 53 36. Chest signal at 36 53 182 did not repeat.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): IGT 4238s. At -17.6 53 75.4, facing north in the known Nether tunnel, health 20 and food 18. Current action sprints north 140 ticks toward cover near z36; verify EFFECTS and position. Goal: return through Nether portal 9 52 28 to Overworld portal 52 66 173 for wood, cobblestone and food, then seek pearls and blaze rods. Portal state is unconfirmed after a ghast blast; spawn/cache remain unset. This chapter retreated from -9.3 53 91.5 through the known route to 12.5 53 164.4, more than 128 blocks south of the portal, to try to unload the ghast; this does not prove it despawned. Returned via x12 z143, x3 z143 and z139, x-9.5 z139 north to z75, then west along the bypass to current position. A DROP AHEAD warning at z91 was passed safely after centering in the one-wide tunnel. At x3 z143 another DROP warning occurred while settling after an automatic jump; crouched adjustment aligned safely. No ghast heard on this retreat or return, but one previously dealt 6 damage and set the player on fire at the exposed portal approach. Inspect from cover near -17 53 28; do not rush into its line of sight. Portal approach has several fires and possible lava/drop hazards; prior attempts cleared some fire but transfer failed after a blast. Avoid the ghast-exposed cut at -12 53 32, suspected lava plug near -7 53 36, unsupported western opening near -21 53 28, sealed lava pocket near -18 54 77, and lavafall near -2 58 148. Known route south: x-17.5 z28 to 75, east bypass to x-9.5, south to z139, east via x3 and z143 to x12, south to sealed opening at z183. Chest signal near 36 53 182 did not repeat; no confirmed fortress or bastion. Last inventory: 494 netherrack, 9 bread, 30 wheat, 18 dirt, 10 quartz, 3 planks, 2 logs, 2 sticks, 2 iron ingots, stone pick slot 9, iron pick slot 4 reserved for gold, stone axe slot 3, table slot 6, netherrack slot 7, water bucket, flint and steel, boat, furnace, wooden pick, shield visibly offhand. Inventory nearly full; no cobblestone. Stall and clock warnings are valid: the retreat itself gained no needed supplies; the changed approach is the resupply trip. Overworld house spawn was 194 65 222; set portal spawn and cache once safely back."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

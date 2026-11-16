@@ -1660,3 +1660,551 @@
 - 2026-10-22 ~22:45 UTC: 707d519 (profiler chart heal + cleanup check from F3's help line) synced; continued RSG-9-r11 with carry overnight/carry_rsg9r11b.txt: attempt 20261022-223954-direct2-i1 (Overworld, rebuilding the kit). F3 now reads 'Debug: Pie [shift]: hidden', and the start 'reread fields=inventory' succeeded for the first time tonight.
 - 2026-10-22 ~23:05 UTC: the user on 193017's death: 'it clearly targeted skelly well but just stared at it w/o shield activated, why? also it clearly did not tunnel under, it build bridges in the air over the fortress'. Facts: with no pickaxe (its last broke, no wood for sticks), searching for stems, the model chose 'bridge S at y67, above the fortress roofs ... keeps me above the fortress mobs' (decision ~1603; the GOAL with the from-under rule was re-sent at the chapter start ~1605), bridged 20 blocks over the courtyard, pillared up into skeleton fire; the fight kept the shield down because the skeleton was ~5 blocks off (beyond SHIELD_NEAR 4) and walked in from a pillar top it could not leave (0.9 blocks moved), and the open profiler chart (707d519) held its one swing. Fixes: a520667 shield up walking in at archers at any distance + a walk-in with no progress for 3 looks stops and holds the shield; 6c3f440 bridge refused over a nether fortress (straight-down F3 look from the edge every 4 blocks), pointing to the approach from under. Continued RSG-9-r11 (Overworld, 0 deaths since the restart) with carry overnight/carry_rsg9r11c.txt: attempt 20261022-230246-direct2-i1.
 - 2026-10-22 ~23:15 UTC: attempt 230246 died twice in its first 6 min, both chopping logs at night in the rain while a zombie hit it (20 -> 0 during one mine_at; 8 -> 1 during another): motor.break_block holds attack until the block breaks, through hits and knockback (7.5 blocks), and mine_at checked health only between blocks. ba12330: the break runs under the dig watcher (module-level guarded(); a new hit cancels and hands back; back_out=False: no blind back-out). 73d569c goal: in the Overworld, shelter at night and never keep chopping/mining while hit. Continued RSG-9-r11 (Overworld respawn, empty inventory): attempt 20261022-231602-direct2-i1.
+- 2026-10-23 ~01:20 UTC: attempt 231602 (RSG-9-r11, Overworld rebuild): 2 h 05 min, 0 deaths; stone tools, a bucket (3 iron), flint, coal 24; tunnelling at Y16 for 1 more iron for flint and steel, to cast a new portal. Both portals from RSG-9-r3/r4 are still lit (read from the 01:13 checkpoint's region files: Overworld 43 64..66 -13..-12, Nether -11 84..86 8..9), but the model's notes dropped them once it was in the Nether (carry_rsg9r7 onward have no '43 64'). Fix (live/overnight/carry.py): --world <save> lists every lit portal in the save first in the carry note (0.5 s scan of the region files). Stopped 231602 at a quiet point (tunnel, Y16) and continued the same world (no restore) with carry overnight/carry_rsg9r11e.txt (portals + 7 steps + notes + summary, 5.9k chars): attempt 20261023-012249-direct2-i1. Its first 3 decisions kept the old plan (iron for flint and steel); the portal line is in the goal it got; not forced.
+- 2026-10-23 ~01:27 UTC: attempt 012249 died 5 min in: its Y16 tunnel broke into a dark cave (stone pickaxe broke), zombie(s) at point-blank, 10 -> 5 HP with no food; the fight made 1 swing (a hit) and held back 8 ('F3 names no entity under the crosshair'), dead at 3. Video frames: F3 named the zombie under the crosshair at IGT 87.9 and 88.1 during the sword's cooldown, then at 88.2 the camera was 40 degrees off it: the SAM box had slid onto the dark wall and the fight turned to the box. Fix 8f274d2: when F3 names an entity under the crosshair and the box is elsewhere, the track restarts at the crosshair before the aim turn (no turn if that fails); test reproduces the 44-degree turn without it. (tests/integration/test_not_configured.py fails with or without the change: pre-existing.) After the death the model read the portal line and set out for 43 64 -13 (stone tools, 1 iron ore, 20 HP). Stopped at a quiet point (day, 20 HP, only a squid near) and continued with carry overnight/carry_rsg9r11f.txt: attempt 20261023-015521-direct2-i1, code 8f274d2; its first decisions head for the portal.
+- 2026-10-23 ~02:27 UTC: attempt 015521 walked from -210 63 59 to the portal area (logs, a stone pickaxe, cooked beef in a furnace) and died at 33 65 -10, 10 blocks from the lit portal, at sunset: cooking in the open, zombies came (19 -> 13); its fight made 1 swing in 7 ticks and ended 'gone (the track left where the mob can be: it moved 8.7 blocks in 7 ticks)', 'tracking restarted at the crosshair 4x': 8f274d2's restart at the crosshair took a piece of the zombie filling the view, measured ~13 blocks off, and the jump check dropped it. A 1-block pillar under leaves (the ceiling), then a shelter at 3 HP: dead. Fix 226c7f4: while F3 names an entity under the crosshair its reach bounds the distance and the box is not checked for jumps (test reproduces '1 swing, 7 ticks, gone' without it). The death came from the fight tool (my 8f274d2): restored the only later save, the 01:55 restart's quit save (-210 63 59, 20 HP, food 17, day 9292, stone tools, iron ore), as RSG-9-r12 with carry overnight/carry_rsg9r11f.txt (built at that save): attempt 20261023-023200-direct2-i1, code 226c7f4; checkpoint loop RSG-9-r12.
+- 2026-10-23 ~03:00 UTC: attempt 023200 (RSG-9-r12) walked to the old portal and entered the Nether (milestone portal.entered_nether at 1509 s; Nether -10.5 84 9, 20 HP). It spent ~5 min wedged at the frame's corner: its body edge sat on the obsidian column's face (z -12.7 = -13.0 + 0.3), and it put block -13's centre at -13.5 and walked the wrong way first. fe0a072: the direct2 prompts state block spans (negatives too) and the 0.6-wide body (stand within 0.2 of a gap's centre); for the next restart. Monitor: the page showed instance 2's finished bench frame (4.6 h old) beside the live run; monitor_agent.py now hides an instance whose game is down and whose newest attempt is over 30 min old. The background full suite hung past the integration folder (killed after 73 min); rerunning the remaining folders with a per-test log.
+- 2026-10-23 ~03:12 UTC: attempt 023200 (RSG-9-r12) burned to death in the Nether at -64 85 26 (IGT ~5.4 min in the Nether): a 120-tick sprint east went 15 blocks and 2 down into flowing lava in a one-block dip (20 -> 16); the frames show F3's coarse look at 21.6 degrees naming 'flowing_lava' at -52 84 23 about 5 blocks ahead, but the full profile that follows stopped at the dip's edge (a step down) before its own look reached the lava and returned plain ground. Then 'retrace n=5' walked back through the lava (16 -> 6) and, with no water, the fire finished it. The in-move lava escape needs the HUD's lava / fire overlay, unread on the cloud machine (uncalibrated layout). Fix a1d0a9f: lava a coarse look names stops the walk at once (sim/unit test reproduces '3.5 blocks of ground, no lava' without it; tests/commander 428 passed). After the death the model walked back to the Overworld portal empty-handed to fetch the items. Restored the 03:08 autosave (Nether -68 86 4, 20 HP, food 15, the kit, 4 min before the death) as RSG-9-r13 with a carry note cut at that save (steps to #112, notes and summary from before #113, portals first: overnight/carry_rsg9r13.txt): attempt 20261023-032940-direct2-i1, code a1d0a9f; checkpoint loop RSG-9-r13. (One ssh dropped mid-restore after the pkills; the remaining steps were redone separately.) Open: the lava escape could also key on the 'Player burns' subtitle or a probe-seen lava cell at the feet when the HUD overlays are unread.
+- 2026-10-23 ~04:00 UTC: the remaining test folders (knowledge .. worldmodel) ran in 63 min (not a hang: slow scenario tests): 3982 passed, 21 failed, none touching tonight's commander changes: tests/perception_detector/test_f3_mask_live_frames.py (18: the reader returns None on the stored live frames), test_sources throughput (det 86 ms on the loaded Mac), tests/live/test_fov_verify (SegmentDirector has no 'agent'), skills_endgame end_crystals[3] XPASS(strict); plus tests/integration/test_not_configured. Pre-existing; left for a separate pass.
+- 2026-10-23 ~04:30-04:50 UTC: attempt 032940 (RSG-9-r13) crossed a basalt delta S toward a chest signal from pie_scan (pearls 0, rods 0). Three tool faults: (1) bridge 'missed' 5 times blaming the held item: basalt at head height over the next cell stopped the crouched back-up short of the edge (state.blocks: -26 87 159); e5a10bd reports direct.bridge_blocked with the cell. (2) F3 hidden 7 times in 20 min: in 1.16 letting go of F3 toggles the debug screen and shows the pie chart if Shift is down, and the crouch is Shift; crouched, the close (F3 off / on) reopened the chart, then the prims guard's Shift+F3 (707d519) turned the debug screen off; 8d51e7c closes the chart with F3 off / on and the crouch lifted (close_profiler_chart / release_crouch), never Shift+F3. (3) ~04:47 death: 'retrace n=32' (not hurt) walked across the delta into a 20-block shaft its own stairs had opened over the old trail, onto magma, 20 -> 1, dead ('discovered the floor was lava'); retrace now walks crouched unless it is an escape decided while hurt (sim test: falls 20 -> 3 without it). The watcher had not been re-armed after the 04:30 heartbeat (my slip): the death was found at 04:52. Restore planned: checkpoint RSG-9-r13/20261023-0428 (Nether -25.5 86 155.7 on its delta bridge, 20 HP, food 15, the kit) as RSG-9-r14 with carry cut before DECIDE #119 (overnight/cut_attempt.py, new: cuts both record clocks) -> overnight/carry_rsg9r14.txt.
+- 2026-10-23 ~05:02 UTC: retrace fix 6abbba6 (tests/commander 431 passed). Restored RSG-9-r13/20261023-0428 as RSG-9-r14 with overnight/carry_rsg9r14.txt: attempt 20261023-050138-direct2-i1 (Nether -25.5 86 152.4, 20 HP, food 15, 23 stacks), code 6abbba6 (bridge_blocked, F3 chart close, crouched retrace, coarse lava stop); checkpoint loop RSG-9-r14; watcher armed.
+- 2026-10-23 ~05:20 UTC: the user asked for a 2-min timelapse of the best continuous run from spawn without a death: live/timelapse_rsg9_spawn_to_nether.mp4 (1:59, spec overnight/tl_rsg9_spawn.json) from attempt 20261021-032657 (RSG-9, Mac, Opus 5.5): spawn -> stone tools -> iron (two 4-5 HP nights survived) -> bucket, iron pickaxe, flint and steel, shield, gold boots -> water + lava bucket portal -> Nether at IGT ~67 min -> gold tunnelling to IGT ~80 min; ends just before the lava death (video 1437 s of 1705; labels: IGT 4787).
+- 2026-10-23 ~06:02 UTC: attempt 050138 (RSG-9-r14) heartbeat, 0 deaths: tunnelling in netherrack toward a fortress heard ahead (blaze, wither skeleton, zombified piglin sounds W), staircase down to ~y77, short legs (n=4-6) to stop at the first opening; -94 77 291, 13 HP. Watcher re-armed.
+- 2026-10-23 ~06:25 UTC: attempt 050138 (RSG-9-r14) died 'blown up by Creeper' at 39 64 -58 (Overworld, night). It had left the fortress tunnel (-97 77 292, 13 HP, food 7, no food items) through the portal to hunt; chased chickens ~12 steps along a creeper-filled forest edge at 12 HP, judged it 'a bad bet' and backed off; a creeper got within 2-3 blocks and one exploded while it fled (hiss alarm during the move). Strategy (the goal says shelter at night): not restored. Respawned at spawn (20 HP, food 20), running back ~246 blocks for the kit by the portal. Watcher re-armed.
+- 2026-10-23 ~07:00-07:30 UTC: the user: food priority in the goal (1aa7648 on branch next-goals, merged when attempt 050138 ends; ARCHITECTURE section 19 logs goal changes), a bed by the portal (same commit), and a spawn village screen. Started a local MineCLIP data collection on the Mac; the user asked not to run locally (laptop lag) and for a simple model check instead: stopped it, quit the Mac game, restored renderDistance 12, deleted the bench world and data. Adopted: scripts/spawn_village_check.py (4 views, one Claude call) + overnight/find_village_world.sh (new world -> relaunch -> check -> delete if none); tested on EC2 instance 2 (nice 10): 3 worlds, ~55 s each, 3/3 correct 'no village'; Xvfb :2 stopped after. LIVE_RULES: the tool row and the no-laptop rule.
+- 2026-10-23 ~07:45 UTC: attempt 050138 (RSG-9-r14) died at the fortress (-93 68 293, 'burnt to a crisp whilst fighting Blaze'). It was on the from-under plan: staircase to blaze level (Y68) inside netherrack, tunnel W toward the spawner; the tunnel's lead cells broke into a crevice over the fortress (no floor, a drop to Y54) with blazes and a wither skeleton in it. shelter (made for open ground) could not fill the opening over the void and put its 2 dirt into the tunnel behind the player; the step back east was then blocked by that dirt; each try at the edge cost ~6 HP (17 -> 11 -> 8 -> 2 -> 0). Not restored (the user: let this run play out). Fix 2cf3d1b: lean action 'seal' (step one cell back along the corridor, body backed clear, plug the cell left with two stone blocks on its own floor); sim tests for the plug and for a blocked way back; targeted commander tests pass locally, the full commander suite runs on EC2 (nice 15, logs/tests_commander_seal.log). The run plays on from the world spawn (empty inventory; the kit lies at the crevice).
+
+## 2026-10-23 overnight — the user: "continue working on this overnight, have a full run going on the compute or a new one if needed as well"
+- Instance 1 (EC2): attempt 20261023-050138 (RSG-9-r14, FULL_rsg_nether_rods_pearls) plays on as the user asked (no restores; its goal text unchanged; 2 deaths: creeper, fortress crevice). Watcher armed.
+- Instance 2 (EC2, Xvfb :2): a new full run. New segment FULL_rsg_village (8d33a90): beat the game from a fresh world kept because the model saw a village from spawn (village first: beds, bread, hay, chests), with food as a standing priority, a bed by the portal, pearls from warped-forest endermen, the fortress from under, seal in tunnels; RSG_SPAWN_NOTE adds the spawn check's answer with F3 bearings. Launcher live/overnight/fresh_village_run.sh 2 RSGV FULL_rsg_village direct2@pure-lockstep 40 LinuxTest-1 (find_village_world.sh -> next_run.sh -> checkpoint loop); log logs/fresh_village_run-RSGV.log. Code bda7f2d on EC2 (seal 2cf3d1b; commander suite 433 passed on EC2). next-goals (231137d) rebased on main, still unmerged.
+- 2026-10-23 ~08:30 UTC: the first village search kept RSGV-3 on a LOW-confidence yes ('a small dark post at the horizon', left = east); the oracle (verification only) shows the only village 175-300 blocks WEST, out of sight. Stopped the i2 run 2 min in (attempt 082558 renamed .rejected), discarded the world. ddfedb2: keep a world only on a high-confidence yes; the prompt says a lone post or crop patch at the horizon is not a village; _spawn_note also needs high confidence. Restarted: fresh_village_run.sh 2 RSGW ... 60 tries (logs/fresh_village_run-RSGW.log).
+- 2026-10-23 ~09:21 UTC: the stricter search (high confidence only) took 56 worlds (~1 min each; 55 honest no's: forests, beaches, jungle, badlands, desert, tundra) and kept RSGW-56: a taiga village seen front/right/left (high), the oracle (verification only) puts spawn -203 63 186 inside the village bounds (-264..-104, 153..290). Instance 2: FULL_rsg_village attempt 20261023-092134-direct2-i2 started, RSG_SPAWN_NOTE from screens/RSGW-56/check.json; checkpoint loop RSGW-56; watcher armed. First decisions head into the village.
+- 2026-10-23 ~10:15 UTC: instance 1 (050138) third death, 'slain by Wither Skeleton': back at the fortress, it tunnelled S at fortress level and cut 4 nether bricks into a corridor beside a wither skeleton (20 -> 15 -> 6 with wither; retrace n=3 moved 1.1 blocks; hit + shelter; dead). Not restored (play out). Fix 0266ccb: the tunnel never cuts a fortress wall (nether_brick*): motor.fortress_ahead says to go under it and come up through a room's floor (stairs unaffected); sim test cut 8 blocks into the corridor without it. Tests (commander + motor) on EC2, logs/tests_fortress_wall.log. Instance 2 (092134) still runs ddfedb2 code (no fortress guard): restart it at a quiet point before its fortress (carry note + RSG_SPAWN_NOTE).
+- 2026-10-23 ~10:22 UTC: instance 2 (092134) heartbeat, 0 deaths: from the village 2 beds, 4 bread, 3 porkchops, stone tools, logs; now flint from gravel by the river (IGT ~6.5 min). Known gap (its own note): the INVENTORY block misses beds and trapdoors (block-entity / 3D item models have no flat item texture for the icon matcher); it opens the inventory to check. Not fixed tonight.
+- 2026-10-23 ~10:30 UTC: 0266ccb (tunnel refuses fortress walls) verified on EC2: tests/commander + tests/motor, 795 passed (12 min, nice 15).
+- 2026-10-23 ~11:30 UTC: instance 2 (092134): 1 death at ~10:22 run time 3694 s, drowning: mine_target on gravel underwater ran 26 s IGT through alarm.low_air and the drowning damage (20 -> 0); mine_target called motor.break_block directly, outside the dig watcher. Fix d9337a8: mine_target runs under guarded(); guarded stops on air < 4 bubbles (direct.low_air: swim up). Since then: iron pickaxe, bucket, flint and steel, shield?, bed; at Y32 in a mineshaft at night looking for a lava source. Commander tests on EC2 (logs/tests_low_air.log); then restart i2 at a quiet point with d9337a8 + 0266ccb (carry + RSG_SPAWN_NOTE).
+- 2026-10-23 ~11:30 UTC: instance 2 (092134) second death, 'slain by Cave Spider' in an abandoned mineshaft at Y32 at night (looking for lava, 7 HP): fight mob=spider (it was a cave spider: half the size) held back 8 swings (F3 named no entity), shelter among fences/planks placed 1 block (body over the cell line); 7 -> 0. Mostly strategy (a mineshaft at night at low HP); not restored. Respawned near the village (-210 76 174, 20 HP). Restart on d9337a8 after the EC2 tests.
+- 2026-10-23 ~11:47 UTC: d9337a8 commander tests on EC2: 435 passed. Restarted instance 2 on the same world (no restore): attempt 20261023-114638-direct2-i2 (RSGW-56, code d9337a8: seal, fortress-wall guard, low-air stop, guarded mine_target), carry overnight/carry_rsgw56b.txt (6 steps, 5.9k) + RSG_SPAWN_NOTE; checkpoint loop RSGW-56 kept; watcher armed. It resumed in the flooded mineshaft at its death spot, empty-handed, a cave spider in front.
+- 2026-10-23 ~11:50 UTC: instance 2 (114638) died 2 min after the restart, cave spider again at the same mineshaft: mine_target on the ceiling decided at 8 HP (damage_stop off, the response) ran under the dig watcher but a response only stopped on lava; 8 -> 0. Fix 4bbd89e: a hurt-response dig stops after losing RESPONSE_LOSS_LIMIT (6) more, as the moves do. The pilot gave up the empty-handed mineshaft and rebuilds by the village (3 deaths in RSGW-56). Tests on EC2 (logs/tests_response_limit.log); i2 gets it at its next restart.
+- 2026-10-23 ~12:21 UTC: 4bbd89e verified on EC2 (tests/commander 436 passed). Instance 1 (050138) heartbeat: 3 deaths; Overworld at night, sealed in a cobble cell near 68 65 26, killed a zombie through the window, ate rotten flesh, waiting for day.
+- 2026-10-23 ~13:21 UTC: instance 1 heartbeat (3 deaths), Nether warped forest near -8 85 52. Open item: a tunnel stalled 600 ticks on a warped stem with the pickaxe (motor.break_timeout; a pickaxe should break a stem in ~60 ticks: the break was not progressing, cause unknown); the pilot used mine_target with the axe. bridge_blocked (e5a10bd) message seen and acted on correctly.
+- 2026-10-23 ~13:55 UTC: instance 1 (050138) 4th death, 'shot by Skeleton' in the Nether at -29 86 301 (soul-soil ground near the old fortress approach), 5 -> 1 -> dead while placing a shelter; strategy (low HP in skeleton ground). Not restored (play out). Respawned at the Overworld spawn; 0 pearls, 0 rods after ~9 h.
+- 2026-10-23 ~14:05 UTC: instance 1 (050138) 5th death, 'slain by Zombie' at night on a dead-end ravine ledge, empty-handed after the respawn (no blocks to seal in). The run is spiralling (respawns at night at the world spawn with nothing; 0 pearls, 0 rods after ~9 h). Kept running per the user ('let it play out'); option for the user: stop it and run a second fresh village run on instance 1.
+- 2026-10-23 ~15:35 UTC: the user: 'kill that deathloop run ... new run'. Stopped instance 1's attempt 20261023-050138 (RSG-9-r14: 5 deaths, 0 pearls, 0 rods after ~10 h) and its checkpoint loop. Merged next-goals (e075bea; ARCHITECTURE 19 updated, 75f98ec): food and bed rules in every long-horizon goal. Instance 1: fresh_village_run.sh 1 RSGX FULL_rsg_village direct2@pure-lockstep 60 RSG-C1 (logs/fresh_village_run-RSGX.log). Note: a pgrep for 'wake_on.sh .*attempts/i1/' matched the ssh shell's own command line and dropped the connection (the kills before it went through).
+- 2026-10-23 ~15:45 UTC: 5edf51c verified on EC2 (commander + motor: 799 passed). Restarted instance 2 on 75f98ec (hurt-response dig limit, held-slot re-read, merged goals) at a quiet point (sealed cell on a pillar at dawn, 18 HP): attempt 20261023-154446-direct2-i2, carry overnight/carry_rsgw56c.txt + RSG_SPAWN_NOTE; watcher armed.
+- 2026-10-23 ~16:07 UTC: instance 1 village search kept RSGX-23 after 23 worlds: a savanna village (acacia, terracotta) front-left, high confidence; the oracle (verification only) puts spawn -16 72 0 inside the village bounds (-35..135, -42..126). FULL_rsg_village attempt 20261023-160646-direct2-i1 started (code 75f98ec), checkpoint loop RSGX-23, watcher armed; first decision heads for the village.
+- 2026-10-23 ~17:10 UTC: instance 1 (160646, abandoned savanna village: the oracle counts 3 beds, 10 hay bales, 393 wheat crops, 4 chests, 150 cobwebs, no light sources) heartbeat: 0 deaths, an orange bed, stone tools, beef cooking. Two hits at a cow refused: tall grass under the crosshair. Fix 5288dd6: hit and fight click away an instant-break plant within reach first (plant_in_way; fight log counts plants); tests on EC2 (logs/tests_plants.log). Both runs get it at their next restart.
+- 2026-10-23 ~17:45 UTC: 5288dd6 verified on EC2 (tests/commander 438 passed). Instance 2 (154446) heartbeat: 0 deaths, found lava underground (~167 14 -34), working it with the water bucket and reading F3 fluid levels to find a source for the bucket.
+- 2026-10-23 ~18:15 UTC: instance 1 (160646) heartbeat: 0 deaths, 4 cooked beef, a bed, furnace, torches, stone tools; crossing desert toward a stone hill for iron. False DROP AHEAD stops on gently rising desert (oracle heights 65-67 along the path) during sprint-jumps; the pilot strafed blind (sideways moves are not checked) to get around them. Cause: the look-ahead ran from the top of a jump. Fix 8b9965b: land() before each probe of a jumping move; sim test (sprint-jump on flat ground stopped DROP AHEAD after 83 of 120 ticks without it). Tests on EC2 (logs/tests_land.log); both runs get 5288dd6 + 8b9965b at their next restart.
+- 2026-10-23 ~18:22 UTC: 8b9965b verified on EC2 (tests/commander 439 passed). Restarted both runs on 8b9965b (plant click 5288dd6, jump landing before the look-ahead 8b9965b) at quiet points, same worlds, carry + RSG_SPAWN_NOTE: i1 attempt 20261023-182126-direct2-i1 (RSGX-23, carry_rsgx23b.txt; was 0 deaths, underground at Y58 heading for iron), i2 attempt 20261023-182126-direct2-i2 (RSGW-56, carry_rsgw56d.txt; was 0 deaths since 15:44, 13.7 HP at night); checkpoint loops kept; watchers armed.
+
+## 2026-10-23 ~18:55 UTC — i2 zombie death (RSGW-56), fight summary fix
+- i2 attempt 182126: night, a zombie hit 14 -> 12 while at the furnace; `fight mob=zombie style=shield` lost 8 HP in 68 ticks
+  (facing -60/60 -> -159/-34), then the damage check (response loss limit) stopped it at 4 HP; `shelter` -> dead.
+  8 HP in 3.4 s is more than one Easy zombie can deal: likely a second mob or a baby zombie. Run goes on (fail_on_death off).
+- The fight's own summary was dropped by the damage stop, so its swings, hits and end were unknown. 392d753:
+  `stopped_detail` keeps the notes gathered before a stop (test added). Synced to EC2; the runs pick it up at their next restart.
+- i2 watcher re-armed (wake_on, 3600 s). i1 (RSGX-23) is climbing stairs, with a stall-level-3 advisory at 1792 s.
+- 2026-10-23 ~19:20 UTC: video of the i2 fight (video_part0002 at 30.5-39 s): hits landed (hurt flash), then the camera stayed at
+  -158.7/-34.1 on the pit wall for ~2.8 s IGT with no entity targeted while hearts drained. Fix f2a77f0: the fight hands back after
+  2 hits with no entity named for >= 10 ticks (ranged mob beyond reach excepted). EC2 tests at f2a77f0: commander 440 passed
+  (at 392d753) + fight/lean/direct 115 passed. Runs on 8b9965b until their next restart.
+  i1 (RSGX-23): 31 min IGT, 20 HP, fighting a husk at the abandoned village's farm. i2 (RSGW-56): 76 min IGT, 20 HP, crafting a stone axe.
+- 2026-10-23 ~19:25 UTC: i1 (RSGX-23) fell to 3 HP at night in three zombie/husk fights at the abandoned village (8-18 swings held
+  back each, camera ending at pitch -50/-57). Raw frames (video_frames/c0004): the zombie's red hurt flash moved the SAM box onto
+  the orange acacia roof beside it; the box, cut by the view's top, was aimed a third down (above the crosshair) and the camera
+  climbed while the zombie hit from below. Fix 5aa7dec: a box cut by the top with the crosshair row inside keeps the pitch; with F3
+  naming nothing a known ground mob's aim stops 40 degrees up (flyers, spiders, endermen excepted). i1 recovered by itself: sealed
+  cobble cell, ate, 20 HP, digging down for the night.
+- 2026-10-23 ~19:30 UTC: i2 (182126) stuck ~11 min: decision #128's `use` at a crafting table hit a villager on it and opened its
+  trades (oracle screen minecraft:merchant). The screen read 'unknown': close_screen refused it (pixel.cannot_close) and the frame
+  keeper served no frame of it, so the pilot tried keys blind (#129-#148). Fix b98622e: Esc closes an unknown screen (a second Esc
+  resumes if it was a misread game view); the keeper serves an unknown screen's frame (no marks). 'unknown' never appears in normal
+  play (15k view records, 3 attempts). Restarted i2 on b98622e: cut before #129 (overnight/cut_i2_182126), carry_rsgw56e.txt with an
+  operator line about the trades screen; world not restored (the quit closed the screen).
+- 2026-10-23 ~20:10 UTC: i1 (182126, RSGX-23) died to a spider in a dark mineshaft cave at Y25 (items at ~124 25 100; respawn at
+  spawn, inventory empty). Two fights held back 8 swings each (frames: the box drifted onto bright cobwebs while the spider sat
+  at the view's bottom edge / at the feet), then `shelter` lost 14 -> 6 building next to it and the second shelter died. Not a
+  fixed tool fault, so no restore. Open gap: a spider at the feet / bottom edge (no look-down fallback); f2a77f0 now hands back
+  after 2 hits with F3 naming nothing. EC2 tests: 1034 passed; the one failure was a pre-existing Linux test (low-fps guard off
+  on Linux since f9edbe4), fixed in 075aba4. Restarted i1 on 075aba4 from the respawn (carry_rsgx23c.txt, --steps 5, 5725 chars):
+  attempt 20261023-201631-direct2-i1.
+- 2026-10-23 ~20:30 UTC: 78cb299: a fight track lost with its last box wholly past the middle and against an edge (a spider under
+  the view) turns once toward that edge (walkers not followed off the top). EC2 fight/lean/direct 119 passed. Both runs take it at
+  their next restart (i1 201631 on 075aba4, i2 193219 on b98622e).
+- 2026-10-23 ~20:45 UTC: i2 heartbeat (193219, 0 deaths, 86 min IGT): flint done; it took a boat out along the coast to look for
+  shipwrecks (iron). Every forward row stopped 'DROP AHEAD' (the look-ahead rays pass through water to the sea floor); the pilot
+  found forward+left skips the check. Fix (commit after 78cb299): water at or below the feet on the path counts as passable (a
+  fall into water does no damage; boats and swims cross it); lava still first. i2 runs b98622e until its next restart.
+- 2026-10-23 ~20:52 UTC: water fix is 23125f7 (EC2 commander + motor 810 passed). i2 left the boat (a crouch sank it to y58 with
+  6 air; it swam up; forward moves were refused in the water too, it strafed out) and reached the far bank's dock by day.
+  Restarted i2 there on 23125f7 (carry_rsgw56f.txt, 4399 chars; no cut, no restore): attempt 20261023-205235-direct2-i2.
+- 2026-10-23 ~20:52-21:05 UTC: OPERATOR ERROR. I restarted i2 (193219 -> 205235) about a minute after checking it stood on a dock;
+  by the stop it had strafed back into the river (#203, 20 HP at the surface). The unfreeze + quit ran ~1000 game ticks unsteered
+  (the quit save: on the riverbed, 20 HP, air 295), and the relaunch ran ~25 s more before the run started: air out, drowned
+  20 -> 8; the new run was then refused (underwater FOV ~94 vs 110). Not the pilot's doing, so restored checkpoint
+  RSGW-56/20261023-2037 (game Time 103282 = just after ACT #165, in the boat at -240 62 237, 20 HP; matched on the save's Time,
+  not DayTime, which a bed skips) as RSGW-56-r1; carry cut before #166 (overnight/cut_i2_193219, carry_rsgw56g.txt + an
+  operator line). Procedure fixes: next_run.sh freezes the world once the client is in game (before the settle, rules check and
+  run start-up); new overnight/restart_run.sh checks the player (on ground, not in water/lava, no screen, health 12+) in the
+  same breath as the stop, refuses otherwise (exit 3), DRY_RUN=1 to check only. The old RSGW-56 checkpoint loop is stopped.
+- 2026-10-23 ~20:56 UTC: i1 restarted on 23125f7 at a quiet point (village farm, midday, 20 HP; carry_rsgx23d.txt): attempt
+  20261023-205619-direct2-i1. Arrived fine (20 HP, harvesting wheat).
+- 2026-10-23 ~21:30 UTC: i1 (205619) died at night (day time 15544) in a sand pit by the village: stuck in a cobweb pocket at
+  dusk, it came out at nightfall and crossed the dunes for water at night (goal and its own notes: avoid the surface at night);
+  creeper, skeleton, husk fight (13 -> 8, fell 5 into the pit), zombie fight (8 -> 4), shelter at 4 -> dead. Pilot strategy,
+  no restore. 7cc831b: the packet's day-time line restates the night rule when under the open sky after dark (Overworld, F3 sky
+  light 8+); logged in ARCHITECTURE 19. i1 respawned near the death pit (a set spawn) and is taking its items back under
+  skeleton fire at 12.7 HP: no restart until a quiet point (use restart_run.sh).
+- 2026-10-23 ~21:40 UTC: i2 (205805, RSGW-56-r1) heartbeat, 0 deaths: underground at Y48-51 it found iron ore, then a creeper fight
+  (17 -> 11; the fight summary now reaches the stopped outcome: 392d753 live), a hit while stairing up (11 -> 7) and a shelter
+  under attack (7 -> 3). 15 min later still 3 HP (hunger 16, no regen), at night on the surface in the village with a creeper near;
+  no food items (1 wheat) but a blue bed. The pilot is picking sweet berries. Not restartable now (restart_run.sh: hp < 12).
+- 2026-10-23 ~22:00 UTC: i2 (205805) died to a creeper at 3 HP at night picking berries; i1 (205619) died to a skeleton at night
+  while recovering items. Restarted i2 at its respawn (220145).
+- 2026-10-23 ~22:30 UTC: the user: "these agents are dying far too much, the expected successful run has 0 deaths ... chilling in
+  boxes or in ground at night or in dangerous situations ... avoiding pvp at essentially any cost unless necessary". Causes found:
+  the route guide said 'running from a zombie or a skeleton rarely works: fight it' (quoted by pilots before two deaths); goals
+  framed fights as routine and allowed deaths; the night rule was one sentence mid-goal; the goal line was cut at 6000 chars
+  (continued goals ran ~8800, the carry notes' second half lost). 4ec2841: SAFETY_RULE first in the four long-run goals (zero
+  deaths; avoid fights; boxed in 11500-23500; under 14 HP wall in and heal; creepers/skeletons/dark caves), route guide rewritten,
+  LOW HEALTH packet line, night note from 11500, fight = 'a LAST RESORT', GOAL_CHARS 12000; ARCHITECTURE 19 row.
+- 2026-10-23 ~22:45 UTC: found a clock bug: the run's day time assumed sunrise at every attempt start, so every restarted pilot
+  read 'day time ~0' while its world was at night (RSGW-56-r1: 114 shown, 19193 in the world). b33cf46: GameClock.set_day_time,
+  the director applies RSG_DAY_TIME; next_run.sh reads the day time from the frozen world. i2 restarted on 4ec2841 at 22:44
+  (224525, before the clock fix); both restarting on b33cf46 now via restart_run.sh.
+- 2026-10-23 ~22:50 UTC: both runs restarted on b33cf46 (day time passed: i1 18634, i2 19677). i1 (225000) reads the night and the
+  doctrine: "Unarmed vs a 16HP spider at night is a loss ... dig straight down" (a 1x1 shaft). OPERATOR ERROR again on i2: the
+  safety check passed it (on the ground, 13 HP) with a zombie beside it; the quit + relaunch window let the zombie kill it
+  (the new attempt 225006 started at 0 HP and respawned). Its inventory was already empty (the creeper death) and the respawn is
+  ~20 blocks off, so no restore. Fix: same-world restarts no longer quit the game: restart_run.sh freezes, stops the harness and
+  starts the next run on the running frozen game (next_run.sh KEEP_GAME=1: no quit, no relaunch, no unsteered window).
+- 2026-10-23 ~22:55 UTC: i1 (225000) died to a spider 3 min in: it started at night, unarmed, 14 HP, spider point-blank (the
+  state the old run left). Per the doctrine it dug a 1x1 shaft down instead of fighting, but the shaft broke into a sandstone
+  pit 4 below; the spider followed, stone walls (no pickaxe), 1 sand: no wall-in possible; a last-resort punch fight, dead.
+  After the respawn (night, empty inventory) it plans "hide now: dig 3 dirt blocks straight down" (doctrine in effect).
+- 2026-10-23 ~23:40 UTC: the user: "swap to 6.1 sol xhigh due to claude usage limits getting a bit tight". The ChatGPT login has
+  no 6.1 Sol: `codex exec -m gpt-6.1-sol` -> 400 "not supported when using Codex with a ChatGPT account"; Codex's model list
+  (fetched 23:36 today) has gpt-6-sol, gpt-6-astra, gpt-6-luna, gpt-5.6-sol/terra/luna, gpt-reserve. Using gpt-6-sol at xhigh
+  (tested: answers). EC2 has no Codex login (and the Mac's auth file is never copied), so 5ca48d6 adds scripts/codex_bridge.py
+  (like the Claude bridge: shared token, only the harness's read-only codex exec / exec resume, files and prompt sent with the
+  call) and the arms direct2@pure-sol-xhigh(-lockstep) (gpt-6-sol, xhigh, step timeout 600 s). Mac: overnight/codex_bridge_up.sh
+  (server 127.0.0.1:47711 + its own reverse tunnel); EC2: ~/.local/bin/codex is the bridge client (the real CLI: codex-local).
+  Smoke test from EC2: a new thread and a resume, both answered (4-6 s). The Opus pilots used only commander.direct2 calls (no
+  spotter or escalation calls in model_calls), so the swap moves nearly all Claude usage off. restart_run.sh now finds the
+  harness whatever its arm. Switching i1 then i2 with restart_run.sh (first live KEEP_GAME restarts).
+- 2026-10-24 ~01:45 UTC: both runs on gpt-6-sol xhigh since ~23:43 (restart_run.sh KEEP_GAME handovers: same spot, 20 HP, ~100-150
+  ticks). Model calls: only commander.direct2 gpt-6-sol (i1 186, i2 158 at the 1 h mark); the Claude bridge idle. i1 (234216):
+  0 deaths, 314 actions, ~2 h; red bed, flint and steel, water bucket, shield, stone tools, 5 bread, mutton cooking; through a
+  night unhurt (day time 5103 now). i2 (234415): 0 deaths at the 1 h heartbeat, crossing a river by day toward gravel.
+- 2026-10-24 ~03:45 UTC: Sol runs ~4 h, 0 deaths each. i1 (234216): 617 actions; 6 bread + 4 cooked mutton + 18 wheat to bread,
+  two stone pickaxes, bed, shield, flint and steel, water bucket; still no lava for the portal. i2 (234415): 521 actions; spent
+  the night fully walled in, waited past dawn before opening a one-block window (the doctrine as asked); 3 porkchops, flint,
+  stone tools, two beds. Note: oracle igt % 24000 runs ~1000 behind RSGW-56-r1's DayTime (an earlier sleep); the pilot's clock
+  (set from the world's day_time) is the correct one.
+- 2026-10-24 ~05:00 UTC: Sol runs ~5 h, still 0 deaths. i1: 747 actions, 11 bread + 4 cooked mutton, no lava yet; swims were
+  still stopped by the look-ahead (the swimmer's feet are under the surface block, so 23125f7's 'water at or below the feet'
+  missed it; the pilot swam backwards). fe63929 widens it by one block (test: fails on the old rule); EC2 prims 87 passed. The
+  runs take it at their next restart (not forced). i2: 657 actions, 3 porkchops, 2 flint; its stone pickaxe is gone (worn out?);
+  "kit progress is still stalled" (its own words).
+- 2026-10-24 ~06:20 UTC: the user: the zero-deaths rule overcorrected ("lost the motive to move forward"; "getting back to a
+  similar level in priority to our prior-to-this system ... with still some new safeties ... correctly balanced"). 0ee6093:
+  LESSONS_RULE replaces SAFETY_RULE and sits after the route with FOOD_RULE/BED_RULE (nights in bed or underground working; one
+  mob at a time with a weapon and 14+ HP; no creepers; wall in under 10 then go on; change approach after 5 game min without
+  progress); the goals' night line 'wall yourself in and wait_ticks until day' -> 'spend it underground working'; route guide
+  fights one mob again; LOW HEALTH at 10; fight action without 'a LAST RESORT'. Kept: GOAL_CHARS 12000, the clock's world day
+  time, frozen restarts. ARCHITECTURE 19: the zero-deaths row superseded, a new row. Both runs restarted on 0ee6093 via
+  restart_run.sh (Sol xhigh; also picks up fe63929, the swimmer look-ahead).
+- 2026-10-24 ~07:30 UTC: 1 h after the rebalance (0ee6093): i1 161 actions / i2 176, 0 deaths. i1 used its water bucket on a
+  ravine rim to make a water way down into it for iron. i2 (2 cooked porkchops now) was still stopped 'DROP AHEAD' at a river bank
+  with F3 naming water ahead (both water fixes are in its code), and crossed backwards. Cause not found from the decisions;
+  next_run.sh now sets RSG_PROBE_TRACE=logs/probe_trace-i<N>.jsonl (every look-ahead look) from the next restart.
+- 2026-10-24 ~08:00 UTC: the user: "upgrade codex and check for 6.1 sol". gpt-6.1-sol had answered model_not_found, the same as a
+  made-up name (gpt-zz-nonexistent). `brew upgrade codex` 0.158.0 -> 0.164.0 (the bridge kept answering; running threads resumed
+  on the new client). The model list now has GPT-6.1-Sol (low..ultra); a call at xhigh answered. 3efa279: arms
+  direct2@pure-sol61-xhigh(-lockstep). EC2 smoke test through the bridge: new thread + resume, correct answers, 5-7 s. i1
+  restarted on it (080035 log); i2 waits for the safety check (it was in water).
+- 2026-10-24 ~10:00 UTC: the user (going to sleep, full permissions): "drop to high. make sure we are prioritizing progress, i
+  dont want to keep seeing these pace regressions from earlier runs. feel free to start on fresh village seeds but save these
+  current runs somewhere". ae4fb2f: arms direct2@pure-sol61-high(-lockstep); PACE_RULE (stone tools by 5 world game minutes,
+  the iron kit by 25, portal by 45, Nether by 60; behind a mark, the faster safe option) after LESSONS_RULE in the fresh-start
+  goals; the header shows 'world game time' (RSG_WORLD_TICKS0 from next_run.sh + attempt IGT); spawn_village_check.py asks
+  GPT-6.1-Sol through Codex by default (tested on RSGW-56 and RSGX-23's saved views: both yes, high). ARCHITECTURE 19 row.
+  At xhigh 6.1 Sol took a median 36-41 s per decision (GPT-6-Sol xhigh: 16 s).
+- Archived both runs (overnight/archive_runs.zsh): ~/rsg/live/archive/2026-10-24/{RSGX-23,RSGW-56-r1}/ = save (after quit),
+  player_at_stop.json (both 20 HP), last carry note, attempts.txt (their attempt dirs stay in attempts/). Harnesses, games and
+  checkpoint loops stopped. (A first try in bash failed on a zsh-only expansion after freezing; redone as a zsh script.)
+- Fresh village runs started: i1 fresh_village_run.sh 1 RSGY FULL_rsg_village direct2@pure-sol61-high-lockstep 60 RSG-C1;
+  i2 ... 2 RSGZ ... LinuxTest-1 (DISPLAY :1 / :2). Logs: live/logs/fresh_village_run-RSGY.log / -RSGZ.log.
+- 2026-10-24 ~10:00 UTC: i2 found RSGZ-9 on the 9th world (GPT-6.1-Sol check: houses on the front and left horizons, high).
+  Verified with overnight/village_blocks.py (operator only): ~70 blocks SE of spawn (220 67 -68): 7 beds, 10 hay bales, wheat,
+  carrots, potatoes, 3 chests. (structures.locate returned [] even unfiltered: not usable as called.) Run started: attempt
+  20261024-095648-direct2-i2, world ticks 487, day 1499, goal with PACE/LESSONS/AT SPAWN; checkpoint loop RSGZ-9. First decision
+  20 s (6.1 Sol high). i1 still searching (RSGY).
+- 2026-10-24 ~10:30 UTC: i1's search kept RSGY-23 (23rd world) on a GPT-6.1-Sol 'yes, high' ("distant village houses ... just
+  left of the large central tree"), but the operator check found no village within the loaded area: the shape was a RUINED
+  PORTAL ~155 blocks east (322 netherrack, 21 magma, a chest, a gold block); no beds, hay or crops within 112. New
+  live/overnight/village_verify.py (operator-only, oracle state.blocks around the player: 2+ beds = village; RSGZ-9: 16 beds,
+  25 hay, 58 farmland; RSGY-23: none) now screens every model 'yes' in find_village_world.sh (screens/<world>/verify.json).
+  Stopped i1's RSGY-23 run (~15 min) with new overnight/stop_run.zsh and restarted the search as prefix RSGYB
+  (logs/fresh_village_run-RSGYB.log). (stop_run.zsh's first version also matched my ssh command line and killed it before
+  the relaunch; its pattern is anchored to the zsh process now.)
+- 2026-10-24 ~10:20 UTC: i1's verified search kept RSGYB-2 on the 2nd world (verify: 10 beds, 40 hay, 87 farmland; nearest bed
+  64 blocks). Run started: attempt 20261024-102007-direct2-i1 (world ticks 730, day 1745); checkpoints RSGYB-2.
+- 2026-10-24 ~12:00 UTC: pace vs PACE marks (world game minutes, GPT-6.1-Sol high). i2 (RSGZ-9): stone tools at 3.8 (mark 5);
+  bucket + 1 more iron ingot + coal by 6.7 (iron kit mark 25); 360 actions, 0 deaths, 22 bread, 2 beds. i1 (RSGYB-2): stone
+  tools at 4.0; 188 actions, 0 deaths, 13 bread, a bed, still in the village at 4 min.
+- 2026-10-24 ~12:45 UTC: ROOT CAUSE of the water 'DROP AHEAD' stops, and a bigger one: RSG_PROBE_TRACE showed all 4419 look-ahead
+  looks (both instances) with fluid None. A lossless screenshot of i2 read through the live F3 reader AND the motor fast path both
+  gave 'Targeted Fluid: 343, 62, -90 / minecraft:flowing_water'. The bug: direct_skill read Snapshot.targeted_fluid (a property)
+  as a method behind callable(...) -> always None live. So the coarse lava stop (a1d0a9f), the profile's lava check, the water
+  rules (23125f7, fe63929) and the tunnel-cell lava probe NEVER saw a fluid in a live run; their tests used fakes with a lambda.
+  Fix (commit after ae4fb2f): fluid_of(); test with real motor Snapshots (water passable, lava stops; fails on the old code).
+  Same slip in pie_scan's selected_slot (never restored the hotbar slot after the pie digits). An audit of the commander's other
+  callable(getattr(...)) reads found no more (force_unfreeze is on the freeze object, a method).
+- 2026-10-24 ~13:20 UTC: f96274e (fluid_of / selected_slot): EC2 commander + motor 814 passed. Both runs restarted on it with
+  restart_run.sh (6.1 Sol high): i1 20261024-131955-direct2-i1 (RSGYB-2, world 10.1 min), i2 20261024-132021-direct2-i2 (RSGZ-9,
+  world 11.4 min). Carry notes ran ~7.7k chars (the carry cap keeps 6000; the cut part was gravel-collection narration).
+- 2026-10-24 ~13:20 UTC: i2's restart on f96274e (132021) was REFUSED at start: FOV probe 122.2 (margin 0.06) vs declared 110,
+  on a river bank; the server said not sprinting; every earlier probe of this client read 110 +- 0.2. 4bc82f3: a mismatch is
+  re-measured from three other directions and the attempt refused only if that agrees (test: 122.2 then 110 starts). (The CLI's
+  tick.step ignored a 'ticks' argument and stepped 1 tick.) i2 restarted: attempt 20261024-132417-direct2-i2 (FOV 110.2).
+- 2026-10-24 ~14:20 UTC: PACE: i1 (RSGYB-2) has the iron kit by 14.8 world min (mark 25): iron pickaxe (advancement seen),
+  water bucket, flint and steel, shield, boat, 3 beds, 13 bread; 0 deaths; at night it works underground at Y32 (packing up its
+  table and furnace). Next mark: portal lit by 45.
+- 2026-10-24 ~14:25 UTC: f96274e verified live: the last 300 i2 probe records hold 171 looks with a fluid (0 of 4419 before). i2 at
+  15.8 world min, 0 deaths: flint and steel, water bucket, shield, 2 beds, 21 bread; working underground at night (Y59) for the 3
+  iron of a pickaxe; after a dry 8-block tunnel it took the stall warning and changed approach (mining down).
+- 2026-10-24 ~15:30 UTC: PACE: i2 (RSGZ-9) has the iron kit by 21.8 world min (mark 25): iron pickaxe, flint and steel, water
+  bucket + bucket, shield, iron leggings, 20 bread, 2 beds; 0 deaths; searching south for lava. i1 at 21.4 min with the kit,
+  detouring to a second village for obsidian / iron. Both 0 deaths since the fresh starts. Next mark: portal lit by 45.
+- 2026-10-24 ~19:30 UTC: still 0 deaths. i2 at 33.2 world min dug to Y12 at night on its own (bounded, lit probes for lava),
+  5 iron ore. i1 at 36.5 min: no lava; surface search at night again (3 beds carried, the open-sky note shown) with a small
+  fall (16 HP, healing); its bucket emptied. Watch: portal mark 45; i1's night surface habit.
+- 2026-10-24 ~18:30 UTC: lava is the bottleneck (both with the iron kit by 15-22 world min, then surface search to 36-38). ee1e2c5:
+  route guide section 10 now says, after ~5 game minutes of fruitless surface search with an iron pickaxe, stair down to Y 11 and
+  tunnel straight 16 at a time (the tunnel checks every cell for lava; it could not see fluids live before f96274e). ARCHITECTURE
+  19 row. Both restarted on it (carry --steps 3): i1 20261024-183218-direct2-i1 (world 36.8 min), i2 20261024-183224-direct2-i2
+  (38.9 min). FOV probes 110.0 / 109.8. (bn0aam9b9 = the replaced i1 attempt's watcher.)
+- 2026-10-24 ~18:45 UTC: both pilots lose steps to 'reread fields=inventory -> FAILED (inventory unknown)': their beds read UNKNOWN
+  (builtin/entity icons are recognised only from captured templates; none on EC2). New live/overnight/capture_bed_icons.py
+  (read-only: oracle per-slot inventory + an x11grab screenshot of display :N, not the mod frame socket the harness uses; the
+  container reader's panel fit + slot positions; capture_icon -> this machine's hud_gui icon store, loaded at the next run start)
+  and capture_beds_loop.zsh (polls every 20 s while a pilot has an inventory / crafting table open; stops after the first save).
+  Pollers on both instances (logs/capture_beds-i<N>.log).
+- 2026-10-24 18:42 UTC: bed icons captured from i2's open inventory (white_bed slot 0, yellow_bed slot 6: read 'unknown' before,
+  the named bed after; panel fit 0.98) into calibration/m-2ef2c30698aa/hud_gui/f83e6b2f3370bd03.icons.npz (one store for both
+  instances). Pollers stopped. Both runs restarted to load them: i1 20261024-184342-direct2-i1 (world 38.0 min), i2
+  20261024-184347-direct2-i2 (40.9 min). i1's first inventory reread succeeded (it failed every time before). Both pilots
+  open with 'descend safely toward Y11 to search for lava' (ee1e2c5).
+- 2026-10-24 ~20:00 UTC: i2 (184347) reached Y12 by stairs and opened onto a ravine with LAVA and water falls in view (46.3 world
+  min; the 45 portal mark just missed); 9 iron ore, water bucket + bucket, flint and steel; approaching crouched, F3-verified
+  blocks, shield up. i1 (184342) at Y11 (43.3 min), sorting a full inventory before the lava tunnel. Both 0 deaths.
+- 2026-10-24 ~21:30 UTC: both runs (184342 / 184347) were looping again: ~970 'REASK invalid answer after repair' each. Cause:
+  the Codex bridge. (1) The tunnel died silently 16:25-16:52 EDT (ssh up, nothing through): asks failed at once ('codex
+  exited 1 without an answer'); lean control stays on v2 once its restarts are spent, so the planner re-asked instantly,
+  hundreds of times. (2) Mac network blips (tunnel exit 17:11:54 EDT, a reset 17:15) stalled codex streams: the codex never
+  answered and the bridge server, blocked in communicate(), never saw its client leave (one codex ran 68 min); each such turn
+  cost the full 400 s step timeout (14 that day). Killed 4 orphaned codex processes on the Mac.
+  Fixes, 0487d18: direct2 asks without an answer in a row wait first (5 s doubling to 120 s; an answer resets); the bridge
+  server writes an empty E frame every 20 s while codex runs (a client that left is seen, its codex killed) plus a 900 s cap;
+  the Sol-high arm's step timeout 240 s (1720 answers today: p50 21 s, p99 85 s, two over 200 s). New
+  live/overnight/codex_tunnel_watch.sh (Mac): `codex --version` from EC2 through the tunnel every 60 s, two misses kill the
+  tunnel's ssh (codex_bridge_up.sh reconnects); started by codex_bridge_up.sh from now on, started by hand now. Bridge server
+  restarted 17:36:39 EDT in a gap between calls (the tunnel untouched). EC2 at 0487d18: live + direct2 + codex tests 389
+  passed (test_probe_parsers_and_verdict fails on Linux: a macOS swap probe, unrelated).
+  State before the restart: i1 RSGYB-2 world 48.1 min, Y13, iron pick, water bucket, flint and steel, no lava yet; i2 RSGZ-9
+  50.2 min, Y12 at a lava lake, lava bucket + water bucket, two obsidian cast for the portal. Both 20 HP, 0 deaths.
+  Restarted with restart_run.sh (6.1 Sol high lockstep): carry notes carry_rsgyb2d.txt / carry_rsgz9d.txt (--steps 4).
+  Pilot note from i2: 'the 1190+ steps-without-progress counter' is stale: obsidian casts do not count as objective progress.
+- 2026-10-24 ~21:50 UTC: correction to the 18:42 entry: i1's 18:43 reread did NOT succeed ('FAILED (inventory unknown)').
+  agent_view.jsonl shows the harness inventory known in 0 views of every carry-restarted attempt today (132417, 184342,
+  184347, 214607, 214612; ~40k views), vs 10316/10572 in the fresh-from-spawn i1 102007. FULL_rsg_village declares no kit,
+  so only a full read establishes the inventory, and the ledger takes it only with every player slot (main, hotbar, armour,
+  offhand, grid) read confidently. Both pilots hold a shield in the offhand (an entity-model item like the beds: templates
+  only). Effects: NEXT / TREE say 'inventory unknown: reread first' every step (9 failed rereads in i2 184347; the pilots
+  call it 'the stale milestone ledger'), and no inventory change ever counts as progress. New read-only probe
+  live/overnight/inv_read_check.py (oracle per-slot truth incl. armour/offhand vs the slot reader on an x11grab frame;
+  --capture saves templates for unknown slots with the count digits masked); watching both instances.
+- 2026-10-24 ~21:55 UTC: inv_read_check.py on i1's open inventory: 29 slots right; unknown: cobblestone_stairs, oak_door,
+  furnace, wooden_pickaxe, oak_sapling, granite x17, white_terracotta x2 (main slots 11-17) and the offhand shield. Captured
+  templates for them; granite and white_terracotta were captured with their count digits inside (the count reader could not
+  separate them), so dropped again (inv_read_check.py --drop; the store backed up as live/icons-backup-2155.npz). Captures
+  now only when the digits are maskable, and merge with the store on disk at save time (two checks no longer overwrite
+  each other). i2's check (21:57): furnace, gold_nugget x2, arrow x2, emerald, apple x3, cobblestone x64, wooden_pickaxe
+  unknown: main slots 11-17 and 27 again, and cobblestone x64 reads fine elsewhere. Position-shaped, not item-shaped:
+  suspect an overlay (hover tooltip / cursor) over the first main row; park_cursor (10-06) should prevent it. Not
+  confirmed: the next check saves its frame (logs/inv_check-iN-HHMMSS.png); no more captures until it is understood.
+- 039db9f: full_read_max_unread (pure arms 2): a full read may leave 2 slots unread and still establish the inventory.
+  5f137ca: a failed reread now names the unreadable slot ids in the step detail (the pilot and decisions.md see them).
+  carry.py --prev: an attempt stopped before its first chapter summary keeps the earlier one (i1's 21:58 carry was 1.5k
+  chars without it).
+- 2026-10-24 22:04 UTC: the user: "switch back to opus 5.5 usage when resuming both runs". Both restarted on
+  direct2@pure-lockstep (Opus 5.5 via the Claude bridge; `claude --version` from EC2 OK): i2 RSGZ-9 (carry_rsgz9f.txt),
+  i1 RSGYB-2 (carry_rsgyb2f.txt). The Codex bridge stays up but unused.
+- 2026-10-24 22:05 UTC: first Opus rereads (5f137ca names the slots): i1 '7 slots unreadable: 42, 11, 12, 17, 19, 21, 45',
+  i2 '3 slots unreadable: 36, 24, 45'. 42 / 36 hold the beds and 45 the shield: templates captured for exactly those from
+  x11grab screenshots (capture_bed_icons.py 18:42, inv_read_check.py 21:55) match in the x11grab check but not in the
+  harness, which reads the mod's framebuffer copy (rsg/shell/mod_frames.py). So x11grab captures do not transfer; a capture
+  must come from the harness's own frames (open item: e.g. capture in the harness when a reread fails, with the oracle's
+  slot truth, TRAINING only). Meanwhile 9b145d2: the pure arms allow 8 unread slots. Both restarted again 22:07 UTC on Opus
+  (same carry notes rsgz9f / rsgyb2f; the 22:04 attempts had 1-2 steps).
+- 2026-10-24 22:08 UTC: on 9b145d2 both Opus pilots' first reread succeeded ('reread fields=inventory -> OK'); the harness
+  inventory is known from then on (i1 220717: 34/44 views, i2 220711: 40/50; the misses are before the reread). Watchers
+  re-armed (wake_on 3600 s): i1 220717, i2 220711.
+- 2026-10-24 ~23:10 UTC (heartbeats, 0 deaths both): i2 (220711, Opus) IN THE NETHER at world 60.0 min (the Nether-by-60
+  mark met), at 63,40,157 tunnelling toward a target near 43,205; 20 HP. i1 (220717) at world 58.0 min casting its portal
+  frame (water in T1, lava into T2) at Y11-15; 2 diamonds; 18.7 HP. Inventory known in 99.7% of views on both. Watchers
+  re-armed.
+- 2026-10-24 23:26 UTC: i1 (220717, Opus) DIED in the Nether, cause fire, at 0.2 51 26.2 (world ~62 min). It lit its portal at
+  -90 11 310 (world ~59 min), slept in its bed (spawn set), went through, came out among netherrack fires with no gold on.
+  Sprinting north it brushed a fire; an angry piglin came; at 19 HP with a stone axe it chose to fight (within the 14+ HP
+  rule): the box missed, the fight walked it into fire, 19 -> 7; it tried to seal in and eat and burned to death.
+  Recoverable: it respawned at the bed and went back through for the kit (iron pickaxe, buckets, flint and steel, diamonds);
+  at 23:35 another angry piglin was coming at the drop site and it chose to fight again (20 HP). Not restarted mid-encounter.
+  Fix 6a19030: hazard_block (moves and the fight's gate) refuses visible fire on the path (direct.fire_ahead, the motor walk's
+  fire_in_path); LESSONS_RULE + one Nether sentence (fire / lava kill; without gold, block an angry piglin off or go back
+  through the portal rather than fight among fires). In use from each run's next start.
+- 2026-10-24 ~23:44 UTC: i1 (220717) STUCK ~7 min: ACT #299 'reread fields=inventory -> OK' left the inventory open; every
+  later action failed 'pixel.not_in_game' and the close 'pixel.cannot_close'; the pilot waited 2400-tick stretches (game time
+  passing, 10 HP, food 17: no regen). An x11grab frame (logs/i1_now.png) showed the inventory open with the game's cursor
+  on main slot 13 and its Stone Pickaxe tooltip over the first main row; the classifier read the frame as CREDITS (the
+  panel fit fell short; the tooltip's green attribute lines on the dark frame). So the cursor was not parked on EC2 (likely
+  the client's centring warp arriving after the park on X11), which also explains the main-row 11-17 misreads.
+  673dc49: park_cursor moves twice; close_screen sends Esc for a CREDITS read. EC2 body_pixel 360 passed; commander/live/
+  motor 1158 passed (6a19030).
+- restart_run.sh: MIN_HP=<n> operator override of the 12 HP safety threshold. Used once: i1 restarted 23:51 UTC with
+  MIN_HP=8 (10 HP, underground at its bed in daytime, on ground, no water / lava; the stuck screen was the hazard). Carry
+  carry_rsgyb2g.txt (--prev rsgyb2f; keeps the lit portal at -91/-90 11 310 by the bed). State: world ~67 min, 1 death,
+  no iron pickaxe (lost in the Nether fire), 2 diamonds, flint and steel, 2 buckets, stone axe, 255 cobblestone.
+- 2026-10-24 23:51 UTC: i1's restart (235137) was REFUSED at start: 'the game is not in a world (screen credits)' (the
+  inventory still open under the tooltip; the world stayed frozen). 499b0e8: the attempt start treats a CREDITS / UNKNOWN
+  read like a leftover container screen (body.close_screen, now Esc for both). Tests 32 passed on EC2. Restarted 00:03 UTC
+  (MIN_HP=8, carry_rsgyb2g.txt; the refused attempt took no steps).
+- 2026-10-25 00:03 UTC: i1 (000319) started, but every inventory open failed 'pixel.screen_not_opened' and then actions
+  'not_in_game' (0/112 views known). Cause: the actuator parks the cursor only AFTER the screen reads as the inventory,
+  and with the centred cursor on main slot 13 (i1's stone pickaxe: a 6-line tooltip) the screen never reads so; i2's slot
+  13 holds a one-line tooltip item, hence i2 worked. 8ab316b: open_inventory moves the cursor to the content's top-left
+  corner before the read. EC2 body_pixel 361 passed. i1 restarted 00:08 UTC (MIN_HP=8, carry_rsgyb2g.txt).
+- 2026-10-25 00:10 UTC: on 8ab316b i1 (000828) works: 'reread fields=inventory -> OK', inventory open / click_slot / close
+  OK, ate an apple; inventory known 47/55 views. i2 (220711) heartbeat: 0 deaths, world 71.4 min, back in the Overworld
+  (no iron pickaxe left: stone pickaxe, crafting table, 1 plank), stairing up from Y44 to the surface for wood. Watchers on
+  i1 000828 and i2 220711.
+- 2026-10-25 01:10 UTC (heartbeats): both in the Nether at world ~80 min, 20 HP, 0 deaths in the current attempts (i1 1
+  earlier). i1 (000828): stone pickaxe only, bridging north at -87 52 -226 onto a soul-soil plateau. i2 (220711): iron
+  pickaxe again + 5 iron ingots (smelted its ore), back through its portal. Inventory known ~99.8% of views on both. No
+  gold armour on either yet. Watchers re-armed.
+- 2026-10-25 01:25 UTC: i1 (000828) DIED (second death of the run), Nether, lava, at -120 27 -280 under a FORTRESS it had
+  reached (world ~84 min). Crouched on the rim of a thin brick pillar over the lava sea (x -120.2), 'stairs dy=8' north:
+  the stairs centred it in its feet cell x -121 (air), it fell 23 blocks into the lava sea and burned; the kit (diamonds,
+  flint and steel, buckets) burned with it. ee522b7: stairs up / down and pillar start from the cell that holds the
+  player (_standing_cell; none with a floor: motor.no_support, nothing moved). Motor 364 passed (Mac), 93 on EC2.
+  01:35 UTC: i1 respawned at its bed with nothing and is punching a zombie villager at 6.5 HP; not restarted mid-fight.
+- 2026-10-25 01:44 UTC: i1 (000828) DIED a third time: creeper explosion in a cave at -107 20 290 (Overworld). It survived the
+  zombie villager at 2 HP, food 15 (no regen) and no food items, then climbed through a cave toward a mineshaft; a skeleton
+  and a primed creeper. Empty inventory, so nothing lost; respawned at the bed, 20 HP. Restarting onto ee522b7 (+ the
+  fire gate, the cursor fixes) with carry_rsgyb2h.txt (keeps the portal, the Nether bridge route and the fortress); the
+  restart waits until it is out of the bed's water (restart_run refuses in water).
+- 2026-10-25 01:46 UTC: i1 restarted (014636) on ee522b7 at the bed, 20 HP, empty inventory (3 deaths so far).
+- 2026-10-25 02:10 UTC (heartbeat): i2 (220711) 0 deaths, Nether at -131 43 -148, world 93.1 min, tunnelling north with
+  pie scans (6 empty so far); iron + 2 stone pickaxes, 5 iron ingots, 356 cobblestone, 6 bread, flint and steel, 2 buckets.
+  i1 (014636) Overworld at the bed area, world 89.2 min, 9 HP, food 17, empty inventory, killed a spider by hand.
+- 2026-10-25 02:23 UTC: i1 (014636) DIED a fourth time: slain by a zombie in the caves by its bed (-99 23 300). It started
+  the attempt at 9 HP, food 17 (no regen), no items; a zombie came at 7 HP; pillar with dirt / crafting table, knocked off,
+  2 HP, then killed while running. Nothing lost (empty inventory). Respawned 20 HP at the bed (spawn -92 11 311, a cave at
+  Y11), night (day time 14621), world 90.9 min. Deaths 3 and 4: weak, empty-handed, no food, in dark caves round a cave
+  spawn point. Not adding a rule yet (the user: do not overcorrect); the pilot itself reflected 'the caves at night are
+  lethal without tools'. Watching.
+- 2026-10-25 03:00 UTC: i1 (014636) DIED a fifth time, the same way: unarmed at night in the caves by its bed, a zombie and a
+  skeleton; bread eaten at 4 HP too late (world 95.9 min). As planned after the fourth, 75789d6 adds one narrow sentence
+  to LESSONS_RULE: without a weapon or food (after a respawn, say), do not roam caves at night; dig into a wall, seal it,
+  wait for day, then go up for wood, food and a weapon by a known route. i1 restarted 03:02 UTC (carry_rsgyb2i.txt).
+- 2026-10-25 ~03:05 UTC: i2 (220711, Opus) DIED, its first death, world ~106 min: burned on a Nether bridge at -260 43 -108.
+  A 'bridge n=16' south ran into lava flowing over the bridge end from the side / above (z ~ -97): 20 -> 14 before the
+  bridge stopped on damage; 'retrace n=8' back along the bridge crossed lava again (14 -> 6: lava had flowed onto the
+  trail); out of the lava but burning (nothing puts fire out in the Nether), bread at 5 HP, burned 5 -> 0. Kit lost (iron
+  pickaxe, 5 iron ingots, flint and steel, buckets) on the bridge. Respawned at the world spawn (the village; it never
+  slept in a bed) 218 67 -64, ~430 blocks from its portal (-144 12 184): no corpse run in 5 min. Day time 11804 (dusk).
+  Open item (not fixed tonight): the bridge's per-step lava check (_bridge_lava_check: lava within the margin at the feet)
+  missed lava falling / flowing onto the path ahead; the retrace has no lava check against lava that flowed onto the
+  trail after it was laid.
+- 2026-10-25 03:15 UTC: i1 (030223) DIED a sixth time: punch-fought two zombies in the dark cave by its spawn bed (despite
+  75789d6's sentence; the zombies were on it). Four deaths in ~1 h there, each respawning empty-handed among the same mobs.
+  Not progressing, so (the user 10-24: "feel free to start on fresh village seeds but save these current runs") archived
+  RSGYB-2 with overnight/archive_runs.zsh -> ~/rsg/live/archive/2026-10-25/RSGYB-2/ (save, player_at_stop: 20 HP at the
+  bed, 0 items; carry_rsgyb2j.txt; attempts.txt) and started a fresh village search on i1: fresh_village_run.sh 1 RSGYC
+  FULL_rsg_village direct2@pure-lockstep 60 RSG-C1 (log logs/fresh_village_run-RSGYC.log).
+  i2 (220711) at 03:18: back at its village (281 72 -9), night, chopping logs (1 oak log), an iron golem nearby.
+- 2026-10-25 ~03:42 UTC: the user: "pause the less promising run for now, a little tight on llm usage". Paused i1: stopped
+  its fresh village search (fresh_village_run.sh 1 RSGYC: ~25 candidate worlds in 23 min, one GPT-6.1-Sol spawn check each;
+  no run started) and closed its game (a throwaway candidate world). i1's real run stays archived at
+  ~/rsg/live/archive/2026-10-25/RSGYB-2/. i2 (220711, Opus, 1 death, village re-kit, lit portal) keeps running.
+  To resume i1 later: fresh_village_run.sh 1 RSGYC FULL_rsg_village direct2@pure-lockstep 60 RSG-C1 (DISPLAY=:1).
+- 2026-10-25 04:11 UTC (heartbeat): i2 (220711) 1 death, world 116.1 min, dawn; re-kitted in ~10 world min since the
+  respawn: iron pickaxe, 6 iron ingots, stone sword and axe, bucket, furnace, crafting table, 62 cobblestone; harvesting the
+  village farm (281 64 -22) for food. Watcher re-armed. i1 paused.
+- 2026-10-25 ~04:40 UTC: the user: "2 min timelapse". live/timelapse_rsgz9_spawn_to_nether.mp4 (2:00, 960x540, built on EC2:
+  spec overnight/tl_rsgz9_spawn.json, pieces in ~/rsg/live/tl/): i2's RSGZ-9 run from the village spawn to the Nether with
+  no deaths, attempts 095648 / 132417 / 184347 / 220711 (the live one: its finished video_part chunks joined, cut at 1185 s,
+  before the fatal bridge); 10-47x per piece. timelapse.py now falls back to DejaVuSans off the Mac.
+- 2026-10-25 05:11 UTC (heartbeat): i2 (220711) 1 death, world 126.8 min, dusk; food stocked from the village (12 bread, 5
+  apples), 5 iron ingots, 175 cobblestone; tunnelling underground toward its portal (-144 12 184), ~120 W / 64 S to go.
+- 2026-10-25 ~06:15 UTC: the user (watching the timelapse): wood / backup picks yes, travel advice not needed, evaluate the
+  route guide for finding the fortress without breaking what works, the lava death was unlucky. Review of i2's Nether
+  search: the region reasoning was right (it named this region's start box itself); 7 empty pie_scans, then a spawner
+  while bridging west along z -143; one directions=8 reading said south and it turned south. Operator-only seed check
+  (1.16.1 structure placement, spacing 27 / separation 4 / salt 30084232): region (-1,-1) holds a FORTRESS starting ~(-392,
+  -152), on its westward line ~130 blocks past the turn; region (-1,0) a fortress ~(-360, 280). Also found: the guide and
+  the lean contract said pie_scan sees ~175 blocks (EC2 render distance is 8: ~110) and to use scan E counts for the
+  direction, contradicting the pie_scan action's own bearing + cross-bearing text. cdfa179 (route guide sections 3, 11,
+  14 + the lean contract line): region start box, the real range and ~100-block scan spacing, cross two bearings and keep
+  the heading until two readings agree, shares are relative; Nether kit 8+ logs / 32 planks + a crafting table for stone
+  pickaxes, the iron one kept for gold / obsidian. Synced to EC2; i2 NOT restarted (the user): in use from its next start.
+- 2026-10-25 ~06:10 UTC: i2 (220711) DIED a second time: slain by a gold-sword piglin in the Nether at -33 45 10, ~15
+  blocks from its Nether portal, world ~139 min, no gold armour (its gold boots went with the first death). At 20 HP it
+  chose to fight with a stone sword: 'fight ... -> direct.damaged (20 -> 6): 2 swings (1 hurt flash), held back 8 swings:
+  F3 names no entity under the crosshair'; then a shelter at 6 HP, killed. Respawned at its bed by the Overworld portal
+  (-143 12 185), 20 HP, empty inventory; the kit lies by the Nether portal. This attempt started 22:07 UTC, so it has
+  NONE of tonight's later fixes (the Nether piglin / fire lesson 6a19030, fire gate, stairs edge, corner park, credits
+  Esc, the respawn lesson, the route guide cdfa179): they load only at a restart, which the user said not to do.
+  Open item: the fight's swing gate held back 8 swings on a piglin F3 never named.
+- 2026-10-25 ~07:40 UTC: the user: "make sure game is running too overnight"; then "switch flight model to 6.1 sol high, have
+  second instance resume as well with some of our changes implemented ... resume what makes most sense, full perms".
+  - The ec2-monitor pane (live/monitor/ec2_monitor.py, port 8765) started via preview_start.
+  - i2 220711's video recorder had stopped at 05:00 UTC: 150 MB size cap (~141 MB of chunks + frames); the run was fine.
+    A read-only x11grab recorder (1 fps, hourly files) bridged the gap: ~/rsg/live/rec_i2/. cfcaed9: 600 MB per attempt
+    (RSG_LIVE_VIDEO_MAX_MB).
+  - i2 restarted on direct2@pure-sol61-high-lockstep (GPT-6.1-Sol high via the Codex bridge; `codex --version` from EC2 OK)
+    with carry_rsgz9g.txt (--prev rsgz9f): world ~154 min, 4 deaths, empty-handed by its Overworld portal / bed; loads all
+    of tonight's fixes (6a19030 fire gate + Nether lesson, ee522b7 stairs edge, 673dc49/499b0e8/8ab316b screen fixes,
+    75789d6 respawn lesson, cdfa179 route guide, cfcaed9 video).
+  - i1 resumed on its archived world RSGYB-2 (the save is still in its saves dir) on the same Sol arm, carry_rsgyb2j.txt:
+    lit portal by its bed, the fortress it reached and the bridge route to it are in the note; a fresh seed would mean
+    another village search (~25 spawn checks) and ~60 game min to the Nether again.
+- 2026-10-25 08:46 UTC (heartbeats, Sol high, 0 deaths since 07:43): i1 (074410) world 102 min, in the Nether near its portal
+  (-4 54 19), EMPTY inventory: respawn alcove closed by diorite (unbreakable by hand), the only corridor leads to the cave
+  that killed it, so it took the portal to look for crimson / warped stems (hand-breakable); a ghast above. i2 (074339) world
+  160 min, Overworld Y30, 12.5 HP, 48 dirt, digging up by hand toward the surface. Slow (127 / ~200 actions in the hour).
+  Plan: if i1 has no wood or tools by the next heartbeat, move it to a fresh village seed.
+- 2026-10-25 ~09:30 UTC: i1 (074410, Sol) died to a ghast fireball in the Nether (empty-handed, back at the exposed arrival)
+  and respawned in the same walled alcove. As planned: stopped it (stop_run.zsh 1 RSGYB-2; the save stays) and started a
+  fresh village search on i1 (fresh_village_run.sh 1 RSGYC FULL_rsg_village direct2@pure-sol61-high-lockstep 60 RSG-C1,
+  log logs/fresh_village_run-RSGYC-2.log). e781275: BED_RULE + one sentence (an underground portal bed: a chest with a spare
+  stone pickaxe, 4 sticks, planks, food, and a walkable way out): both runs got trapped respawning underground with nothing.
+  i2 (074339, Sol) keeps going: 0 deaths since 07:43, world 161.6 min, 12.5 HP, 88 dirt, digging up at Y 29 by hand.
+- 2026-10-25 09:39 UTC: i1's fresh run started on RSGYC-2 (found on the 2nd world: GPT-6.1-Sol check 'cobblestone houses
+  with wooden roofs ... front and left', high; village_verify: 4 beds, nearest 13 blocks, farmland 48, wheat 26). Attempt
+  20261025-093902-direct2-i1, arm direct2@pure-sol61-high-lockstep, all fixes through e781275. Watcher armed.
+- 2026-10-25 09:50 UTC: i2 (074339, Sol) stopped: ~2 h of hand-digging dirt at Y 29-31 for 2.4 game min (159.9 -> 162.3),
+  108 dirt, blocked by diorite; respawn bed underground by the portal, no tools (the trap e781275 addresses). Save RSGZ-9
+  kept (carry_rsgz9h.txt written). Fresh village search on i2: fresh_village_run.sh 2 RSGZB FULL_rsg_village
+  direct2@pure-sol61-high-lockstep 60 LinuxTest-1 (log logs/fresh_village_run-RSGZB.log).
+- 2026-10-25 10:01 UTC: i1's fresh attempt 093902 (RSGYC-2, 2.8 game min, wooden pickaxe) ENDED 'not_configured: every
+  perception channel is unavailable: no frame ... within 3000 ms': 20 frameless captures over 120 s while i2's village
+  search generated and loaded new worlds (load 10-13 on 8 cores; both clients render in software, llvmpipe). b82466f:
+  unavailable_min_s 120 -> 600. i1 world frozen, then restarted in place 10:06 UTC (carry_rsgyc2a.txt).
+- 2026-10-25 10:07 UTC: i1's restart 100643 was refused at start ('the screen is unreadable'): i2's village search (20 worlds
+  tried, none kept yet; its log stays empty until a village is found, the screens/RSGZB-* dirs show the tries) keeps
+  generating worlds and relaunching instance 2 (load 12-13). Reniced the search's process group and its game to nice 15
+  (children inherit it), then restarted i1 (10:07:38). Note for next time: start a village search under nice when the
+  other instance is playing.
+- 2026-10-25 10:09 UTC: i1's restart 100753 refused again ('screen unreadable'); a frame of display :1 showed the game at
+  7 fps under load. Stopped i2's RSGZB search (21 worlds, none kept) and its candidate game; once load < 5 i1 restarts, and
+  when it acts, i2's search restarts as `nice -n 15 fresh_village_run.sh 2 RSGZC ...` (log logs/fresh_village_run-RSGZC.log).
+- 2026-10-25 10:15 UTC: i1's starts kept being refused 'screen unreadable' also at low load and after a game relaunch.
+  e0f87ff makes the refusal say why: 'no frame: timeout: no frame matching the request within 3000 ms'. The frame socket
+  itself worked (status / grab / bench: 39 distinct frames in 10 s), but the client rendered the rainy taiga village
+  (RSGYC-2) at ~9.3 fps in software, and the pbo (asynchronous) readback publishes a frame 1-2 frames late: older than the
+  grabber's max_age_ms 100, so no frame ever qualified. b0147c2: MAX_AGE_MS 400 (each grab still asks for a newer frame).
+  body_pixel 362 passed. i1 restarted 10:17:43 UTC.
+- 2026-10-25 10:19 UTC: on b0147c2 i1 started and plays (attempt 20261025-101757, RSGYC-2, Sol high); watcher armed. i2's
+  village search restarted under nice 15 (fresh_village_run.sh 2 RSGZC ..., logs/fresh_village_run-RSGZC.log); a background
+  job arms its watcher once the run starts.
+- 2026-10-25 11:19 UTC (heartbeat): i1 (101757, RSGYC-2) 0 deaths, world 6.3 min, stone pickaxe + axe, wooden pickaxe,
+  crafting table, 2 beds, 4 bread, spruce wood (stone tools ~6 min vs the 5 mark; ~140 actions/h). i2: the niced search
+  kept RSGZC-38 (38th world); run 20261025-105852-direct2-i2 started 10:58 UTC (Sol high).
+- 2026-10-25 14:19 UTC: both runs idle ~3 h: every ask 'codex exited 1 without an answer' (80 in a row each; the backoff
+  held them at one per 120 s). The Mac entered 'Low Power Sleep' at 07:29 EDT (11:29 UTC, battery: caffeinate cannot stop
+  it) and hibernated until 10:18 EDT; the Codex bridge server and its tunnel live on the Mac, and my ssh watchers dropped
+  (exit 255), so nothing woke me. Tunnel back at 10:18:56 EDT; `codex --version` from EC2 OK. Progress since 11:19: i1
+  6.3 -> 6.6 game min; i2 2.8 game min. Watchers re-armed. To avoid it: keep the Mac on power (and awake), or log Codex /
+  Claude in on EC2 itself (the user's login) so no Mac bridge is needed.
+- 2026-10-25 15:50 UTC: the user: "why did we restart both runs i wanted one of the runs to be our high progress one like
+  the one that was running before i asked to start 2 up". My 09:50 move of i2 off RSGZ-9 was wrong without asking. Offered:
+  as saved (09:47: 4 deaths, no tools at Y 29) or the 06:08 checkpoint; the user chose 06:08. Restored: stop_run 2
+  RSGZC-38 (its save kept), cp -a checkpoints/RSGZ-9/20261025-0608 -> saves/RSGZ-9-r1 (session.lock / state.json removed),
+  cut_attempt.py 220711 before #1194 (the save was written 06:07:38, #1193 at 06:07:27) -> carry_rsgz9r1.txt, next_run.sh 2
+  RSGZ-9-r1 on direct2@pure-sol61-high-lockstep at 15:52 UTC + checkpoint_world.sh 2 RSGZ-9-r1. State at the checkpoint: the
+  Nether at its portal (-17.5 35 22), 20 HP, 2 stone pickaxes, stone axe, 11 bread, 5 iron ingots, 488 cobblestone; the
+  gold-sword piglin that killed it at ~06:10 was nearby (the run now has the Nether piglin lesson).
+- 2026-10-25 ~16:55 UTC: both runs ~20-60 actions/h: about half of all model calls timed out at 240 s (i1 12/25, i2 11/24
+  in an hour). The bridge log: 'exec new' (a SEED turn: a new session with 8-9 images) ending 'Connection lost' after ~4
+  min, i.e. the harness gave up at 240 s and the next session opened with another seed: a loop. Today seed turns timed out
+  far more often than others; ordinary turns also reached 240 s ~4% of the time. 7fd7c71: a seed turn gets 2x the step
+  timeout (SEED_TIMEOUT_FACTOR); Sol high step_timeout_s back to 400 s. 392 tests passed. i2 (RSGZ-9-r1) restarted in place
+  17:00 UTC (carry_rsgz9r1b.txt); i1 (RSGYC-2) was swimming: restart retried in the background (carry_rsgyc2b.txt).
+  The Mac is on battery again (63%, ~3 h): another Low Power Sleep would stop both runs.
+- 2026-10-25 18:13 UTC (heartbeat): on 7fd7c71 no timeouts: i1 93 calls/h all ok (median 17 s), i2 69/h all ok (23 s).
+  i1 (171137, RSGYC-2) world 12.0 min, 0 deaths, 2 stone pickaxes, 2 iron ingots, bed, on the surface. i2 (170059,
+  RSGZ-9-r1) world 146.2 min, 0 deaths since the restore: back in the Overworld, 5 gold ore mined (gold boots), stairing up
+  to the surface at -140 73 182. Mac battery 38% (~2 h).
+- 2026-10-25 19:13 UTC (heartbeat): i2 (170059, RSGZ-9-r1) world 151.2 min, 0 deaths since the restore, WEARING GOLD BOOTS,
+  iron pickaxe, flint and steel, stone sword, 13 bread; dusk: tunnelling in stone toward trees for wood. i1 (171137,
+  RSGYC-2) world 14.8 min, 0 deaths, stone tools, 2 iron ingots, cooking mutton. Mac battery 85%.
+- 2026-10-25 ~20:46 UTC: i2 (170059, RSGZ-9-r1) DIED (first since the restore), world ~160 min: gathering wood on the surface
+  near dawn (8 birch + 4 oak logs, for the Nether kit per cdfa179), a skeleton and a zombie; 'retrace n=12' lost 10 HP
+  (blocked), 'shelter' failed under knockback (2 blocks, 10 -> 1), died. Spawn: its new surface bed at -139 84 193; drops
+  at -139 73 215 (gold boots, iron pickaxe, flint and steel, logs, food) ~20 blocks away: corpse run. Watcher re-armed.
+  20:41 UTC: a 20 s 'Maintenance Sleep' of the Mac (battery) dropped both watchers and a few calls; now on AC power.
+- 2026-10-25 21:42 UTC (heartbeat): i2 (170059) recovered its kit on the corpse run: gold boots worn, iron pickaxe, 12 logs,
+  food, stone pickaxes; back in its hillside tunnel toward the portal, world 161.6 min, 1 death since the restore. i1
+  (171137) world 24.8 min, 0 deaths, IRON PICKAXE (the 25-min iron mark), bridging at Y 42.
+- 2026-10-25 22:34 UTC: i1 (171137, RSGYC-2) DIED, its first: world 28.4 min, surface at Y 80 before dawn (day 22368), a
+  zombie; two pillars failed under knockback (5 HP), shield, killed. Kit dropped at 19 80 -69 (iron pickaxe etc.). i2
+  (170059) back in the NETHER at world 164.1 min: gold boots, iron pickaxe, 8 birch logs (+ planks), flint and steel, food;
+  scanning south. Pattern today: both surface deaths came just before dawn (zombies; pillar / shelter beaten by knockback).
+- 2026-10-26 01:09 UTC (heartbeat): i2 (170059) Nether at -342 67 19 (crimson forest), world 178.4 min, 1 death, 20 HP, gold
+  boots, iron pickaxe + 4 stone pickaxes crafted from carried wood (cdfa179's kit advice working). The region's fortress
+  start (seed, operator only) ~(-392,-152): ~170 blocks north, just past pie_scan range. i1 (171137) world 41.1 min after
+  its death, rebuilding from nothing near its village.
+
+## 2026-10-25 evening: i1 (RSGYC-2) performance review, user: "a skilled player would not be doing this"
+- World 44.7 min, 1 death (28.4 min, pre-dawn zombie, lost the iron-pickaxe kit ~230 blocks from world spawn).
+- After the death: waited the night out in a village house (~11 game minutes) instead of sleeping in a village bed;
+  4 x 600-tick failed log breaks (a villager under the crosshair took the attacks; `attack ticks=80` broke the same
+  logs in 3 s); walked ~170 blocks; took 20 -> 7 from zombies with no weapon; hunger 17 means no regeneration; then
+  ~40 decisions creeping across a spruce canopy away from one zombie by day (1 block per ~50 s decision).
+- Fixes: 19dd2f1 motor.entity_in_way (break refuses at once when F3 Targeted Entity is set; route guide: village beds,
+  villagers block attacks), e7fe138 route guide food section (low health heals only through food; get clear and eat).
+- Restarted i1 on RSGYC-2 with MIN_HP=7 (stuck at 7 HP, no food, so it can never reach 12), carry carry_rsgyc2c.txt.
+- Correction (same evening): the oracle's state.world gives day_time 18372 (night, rain) while igt_ticks % 24000 was
+  ~5700: a life-1 sleep offsets the two. The treetop wait was at night, and the house (no bed) was sealed with dirt for
+  the night, both reasonable. The day/night columns computed from igt_ticks above are wrong. 3d4c2ab splits the
+  low-health line: get clear by day, wall in at night. i1 not restarted for it (its current plan already stays put).
+  The break timeouts: 6 of 99 breaks on i1, clustered at the village houses (villagers), 1 of 91 on i2.
+- 2026-10-26 ~04:50 UTC: the real cause of the break timeouts. Vanilla 1.16 sets attackCooldown 10000 on every tick a
+  screen is open; only a tick with attack up clears it. Under lockstep a screen (inventory reread, crafting, chest) can
+  close with no tick after it, so the next break hold digs nothing for 600 ticks; every i1 timeout followed a screen.
+  e18db1e: MotorContext.holding waits one tick with attack up first; the sim models the cooldown (the new test
+  reproduced the live 600-tick timeout); study goldens regenerated (numbers only, +1 tick per hold); bunker seed 5 off
+  the known-red list. i1 restarted 04:52 UTC on e18db1e (carry_rsgyc2d.txt). i2 not restarted (1 timeout in 91).
+- i1 had died 03:5x UTC to a baby zombie at dawn in rain (7 HP, no food, a pillar placed nothing); respawned at the
+  village, re-kitted fast (stone tools, bread, iron helmet/leggings/boots from a chest).
+- 2026-10-26 ~05:20 UTC: i2 (RSGZ-9-r1) sees fortress supports from a cavern at Y55, (-398,55,-113), world 207.6 min, 20 HP; ~44 game min of Nether travel since re-entry at 163.6.
+- 2026-10-26 06:27 UTC: user asked for a full save of i2 at the fortress. No save-without-quit op exists, so pinned autosave copies outside the 16-copy rotation: live/checkpoints/RSGZ-9-r1-keep/20261026-0527-before-fortress-cavern (autosave at server tick 78000, player then at -416,74,-99, 20 HP) and 20261026-0627-fortress-sighted (autosave at server tick 84000, igt 209.0 min, player -412,50,-153, 15.5 HP, Nether). Run continued throughout.
+- 2026-10-26 ~06:40 UTC: after e18db1e, i1 (20261026-045228) has 1 break timeout in ~220 actions (was 6 in 99 breaks), none after its crafting screens. The one left: stairs dy=2 on a spruce log (-223,67,-157), #134, no screen before (moves, scan); frame 0384 shows the log targeted at ~0.3 blocks, pickaxe held, shield down, no Targeted Entity. Cause unknown (open item; candidates: tick-freeze client/server split during stairs' frozen_reads, a dropped attack press). Not patched blind.
+- 2026-10-26 ~07:00 UTC: i2 #948 mine_at on a nether_brick_fence timed out 600 ticks (old code; no screen before, axe selected by tool_kind); attack ticks=30 with the iron pickaxe broke it. 0afd127 fixes tool_kind (nether_brick* -> pickaxe); synced to EC2, not loaded by either run until a restart (i2 is the progress run: not restarting it without asking).
+- 2026-10-26 ~08:55 UTC: the user asked why i2 sat at the fortress wall so long. Game time there: ~1 game min within 5
+  blocks, 3.3 within 15; wall time 105 min. Cause: the ChatGPT/Codex account is rate-limited (HTTP 429 Too Many
+  Requests, 29 since 22:46 EDT in ~/.codex/logs_2.sqlite; Codex waits 400-510 s to retry, past the 400 s turn cap):
+  i2 had 9 of 44 calls time out in ~110 wall min (i1 9 too); the user's own Codex app threads share the limit.
+  User chose: pause i1. restart_run.sh got PAUSE_ONLY=1 (safety check, freeze, stop the harness, refreeze, no new
+  run). i1 (20261026-045228, world ~73 min, 0 deaths, 20 HP) paused 08:55 UTC, game frozen on RSGYC-2.
+  Resume: zsh restart_run.sh 1 RSGYC-2 ~/rsg/live/overnight/carry_rsgyc2e.txt FULL_rsg_village direct2@pure-sol61-high-lockstep
+- 2026-10-26 ~09:15 UTC: the user: "just pause the run for now. im getting rate limited on some important dev work over
+  on codex". Paused i2 (20261025-170059, RSGZ-9-r1, world 212 min, Nether at the fortress (-424,57,-146), 20 HP, 0 rods,
+  1 death since the restore) with PAUSE_ONLY=1: harness stopped, game frozen. Killed the one orphaned codex exec turn
+  (bridge child). Both runs paused; no harness calls the bridge now.
+  Resume i2: zsh restart_run.sh 2 RSGZ-9-r1 ~/rsg/live/overnight/carry_rsgz9r1c.txt FULL_rsg_village direct2@pure-sol61-high-lockstep
+  Pinned saves: live/checkpoints/RSGZ-9-r1-keep/ (0527 before the cavern, 0627 fortress sighted).
+- 2026-10-26 21:17 UTC (EC2 clock): the user: "resume i2". Restarted i2 on RSGZ-9-r1 (game kept frozen until the run takes over), carry_rsgz9r1c.txt, arm direct2@pure-sol61-high-lockstep, code 0afd127 (so i2 now has the e18db1e attack-cooldown and 0afd127 tool_kind fixes). i1 stays paused.

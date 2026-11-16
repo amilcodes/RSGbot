@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), right (F3 yaw 90), behind (F3 yaw -180), left (F3 yaw -90): Front and left show cobblestone houses with wooden roofs and torch-lit doors. Behind shows a house uphill. Right shows part of a wooden village roof beyond the path. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LIT NETHER PORTALS IN THIS WORLD (read from the save at the restart; x y z): none\n\nYOUR TRAVELLED PATH (your own F3 positions over the attempts so far, oldest first, x y z, a point every 16+ blocks; ' | ' = a break: death, respawn or restart). The ground along it is known: your bridges, tunnels and stairs there are likely still standing.\nOverworld: -181 65 -153 > -139 73 -138 > -92 62 -138 > -57 63 -168 > -25 67 -141 > 2 70 -107 > -8 73 -61 > 20 75 -22 > 56 55 0 > 42 76 -43 > 18 80 -69 | -186 70 -170 > -135 67 -156 > -86 63 -160 > -38 70 -154 > -13 74 -166 | -190 67 -154 > -234 69 -177 > -248 66 -224 > -218 72 -204 > -225 66 -157 > -242 66 -124 > -216 40 -118 > -200 28 -88 > -169 12 -78 > -160 12 -43 > -167 12 -79 > -201 25 -85 > -214 37 -118 > -240 63 -118 > -213 37 -117 > -200 25 -85 > -160 12 -94\n\nYOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#234 saw: The zombie looks dead: I heard \\\"Experience gained\\\" and got iron_ingot +1, so I have 3 iron now. HP 20, food 17. I'm in the cave at -153.7 11 -101.7 with wate... | why: The fight is over, so it's back to the lava search. An 8-view scan costs no game time and shows every branch of the cave. The thumbnails should tell me which...\n#235 saw: The scan shows a small, enclosed cave: water pools and waterfalls, gravel walls to the N and W, and no lava in any view. At the right edge of the current fra... | why: Gold ore would mean gold boots later, so it is worth checking what F3 calls that block. Looking at it costs almost nothing. The next frame should name the bl...\n#236 saw: F3 names gold_ore at -158 14 -91, about 11 blocks away up the cave's south side, past the waterfall. No lava anywhere in this cave; the east side is a wall w... | why: One gold ore isn't enough for boots (4 are needed), so I'll note its position and keep lava as the priority. Next I tunnel east at Y11 from the cave's east w...\n#237 saw: East of me a waterfall comes down onto the pool by the east wall (stone at -147 10 -102). The wall is about 4-5 blocks ahead. No lava here. | why: Flowing water is harmless. I'll walk the last few blocks to the wall and tunnel east at Y11 into new ground, where the map frontier is 93% new. The tunnel ch...\n#238 saw: The tunnel made no progress. I'm still in the pool at -151.3 11 -102.2, not at the wall yet (the water slowed the walk), and I'm looking down at the water. | why: Before re-issuing the tunnel I need to see the wall: how far it is and whether there is a step. I'll face east at a level view. The next frame should show th...\n#239 saw: The east wall (stone at -146 11 -103) is about 5 blocks ahead, past the foot of the waterfall. The flowing water pushes against me. | why: I need a longer walk against the current to reach the wall; the forward check covers drops. Then I'll tunnel east. The next frame should show me at the wall,...\n#240 saw: The tunnel failed again with no progress. I'm at -149.0 11 -104.0, standing in flowing water, probably right next to the east wall. A zombie is groaning some... | why: The tunnel skill keeps refusing here, probably because of the water and my position off the block centre. I'll dig by hand instead: face east at a level view...\n#241 saw: The wall is at x -144, 5 blocks ahead, with a 1-block stone ledge in front of it. That rise is why the walk and the tunnel stalled. The water current pushes ... | why: Reflect: I've spent 8 steps fiddling in the pool. Jumping forward climbs the ledge and gets me out of the water to a dry floor, where the tunnel should work....\n#242 saw: I'm at -147.3 11 -105.8, still in flowing water at Y11. The tunnel failed for the fourth time (blocked, no progress). Stone blocks are up-left; the wall is c... | why: The tunnel skill fails here, so I'll dig by hand as the skill record advises: face east at a level view and mine the head-height block, then the feet-level o...\n#243 saw: The head-height block broke. F3 now names the feet-level stone at -147 11 -107, right ahead. Beyond it is a raised stone floor with a dark opening further on... | why: I'll mine the feet block, then step forward out of the water onto dry stone, so the tunnel can run from solid floor. The next frame should show me at x ~-146...\n#244 saw: I'm out of the water on dry stone at -146.3 12 -106.7. Ahead and east there is a dark opening, a passage in the wall (e2). | why: The passage ahead is natural cave, so walking it is cheaper than tunnelling. I'll face due east and walk; the forward check stops at drops or lava. The next ...\n#245 saw: I'm in the cut I dug, at -146.3 11.1 -106.7, with stone at -145 11 -107 ahead (east). The DROP stop was false; the ground ahead is solid stone with a rise. N... | why: Reflect: 12 steps were lost to the water pool and false stops. Now I'm in a dry 1x2 cut facing a solid stone wall at Y11, centred within 0.2 of the block cen...\n\nPINNED NOTES: Kit done: bucket (hotbar 9) + water_bucket (hotbar 7), F&S + iron pickaxe (main inv), table, furnace, 3 iron, 4 sticks, 15 coal, ~547 cobble. Cave at Y11 (taiga above), centre about -153 11 -101, water and no lava. GOLD ORE at -158 14 -91 (south side of the cave; mine it with the iron pickaxe for gold boots). Path back: tunnel south along x -160 to -159.5 12 -78.5, Y12 tunnel z=-79 west to -194, stairs up to the Y37 tunnel, staircase up to the surface at -243 65 -118. Farm/spawn -243 67 -128; never hit villagers.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): GOAL: beat MC 1.16.1. Current sub-goal: FIND LAVA, then a bucket-cast nether portal (guide section 10, water first). World game time ~97 min, attempt IGT ~24:50 (very behind). Day (tick ~9100; dusk ~12000; underground, night doesn't matter much). STATE: HP 20, food 17, armor 9 (iron helmet/leggings/boots worn), shield in offhand (real; parser says 0; do not recraft). Hotbar: 1 furnace, 2 cobblestone 64, 3 baked_potato 4, 4 stone_axe (held), 5 iron_ingot 2, 6 spruce_log 2, 7 WATER_BUCKET, 8 stone_pickaxe, 9 empty BUCKET. Main inv: crafting_table, flint_and_steel, iron_pickaxe, wooden_pickaxe, sticks 4, coal 15, bread 3, dirt 51, cobblestone ~480 more, gravel 39, flint 2, wheat 2, seeds 16, junk stone. THIS CHAPTER: walked down from the surface by the old staircase to the Y37 tunnel, then the z=-94 branch east, the old stairs down (south along x -200.5) to Y12 at -194 -79, and the Y12 tunnel east to -159.3 12 -78.5. Then tunnel n=16 NORTH from there (block x -160) to -159.5 12 -94.6, which opened into a NATURAL CAVE (taiga biome above) with water pools and waterfalls (water near -153 11 -97 and -147 15 -101), mushrooms, a lit area to the north (around -151 12 -111; it's light, not lava) and branches E/NE. A zombie has been fighting me there; I hit it twice with the axe (it should die with one more hit). No lava seen yet. POSITION: -153.0 11.0 -101.4 in that cave, facing north. NEXT: 1) Finish or ignore the zombie (fight with a box around its whole body; hit only works when F3 names the entity). 2) Explore the cave: north toward the lit area (-151 12 -111), and east/NE branches; scan (views=8) at each new spot; lava lakes sit on cave floors at about Y10-11. Stop 3 blocks short of lava and note its F3 coordinates. 3) If the cave has no lava, tunnel n=16 legs at Y11-12 into new ground (east or north) from the cave edge; the tunnel stops and seals on lava. 4) At lava: flat shore at the lava's level, water-first casts per the guide (B1<-B2, B2<-BR, L1<-L2 ...), 10 obsidian, light with F&S; put the iron pickaxe in the hotbar. 5) Food: 4 baked potatoes + 3 bread; eat when food <= 16 and hurt; get 10+ before the Nether. LESSONS: in 1-wide tunnels centre on the block centre (N.5) or moves get blocked (a body edge on the wall blocks). Back moves (facing away) skip the false DROP checks on known ground. The fight action often can't get the crosshair on a zombie in water/caves: scan to find it, then look_at its exact bearing/pitch and hit, or box its whole body. stairs fails on edges (no_support); tunnel fails on gravel (target_occluded). Using with a block in hand places it. PATH BACK UP: cave -> tunnel south along block x -160 to -159.5 12 -78.5 -> Y12 tunnel west along z -79 to -195 13 -78 -> stairs up west to -200.5 18 -78.5 -> north/up along x -200.5 to -201 34 -93 (gravel pocket) -> west along z -94 at Y37 to -213.5 -> north along x -214 to -118 -> old staircase up west to the surface -238 62 -118 / -243 65 -118. SURFACE: world spawn -243 67 -128, farm -243..-247 66 -130..-133 (farmer villager; never hit), second farm -221 64 -126 (ripe wheat/potatoes). Old crafting tables at -231 54 -119 and -184 12 -79. AVOID: digging toward unseen lava sounds; standing under gravel; the surface at night; walking into lava; chained retrace calls."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

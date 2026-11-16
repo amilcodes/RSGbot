@@ -1,0 +1,189 @@
+2026-10-23 23:42:19,096 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-23 23:42:39,730 INFO root: Loaded checkpoint sucessfully
+2026-10-23 23:42:39,890 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-23 23:42:39,949 INFO root: Computing image embeddings for the provided image...
+2026-10-23 23:42:41,808 INFO root: Image embeddings computed.
+2026-10-24 01:28:20,311 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=22.788, y=71.0, z=272.958) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(828, 112, 844, 144) nearest=(830, 142)
+2026-10-24 01:28:25,388 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=17.85, y=71.00134, z=277.898) facing=Facing(yaw=45.0, pitch=49.2) eye=1.62 plane 1.00 -> 1.00 bbox=(848, 40, 880, 92) nearest=(850, 90)
+2026-10-24 01:29:21,239 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=90.0, pitch=35.2) eye=1.62 plane 1.00 -> 1.00 bbox=(572, 100, 580, 128) nearest=(578, 126)
+2026-10-24 01:31:21,574 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-9.695, y=67.0, z=319.944) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(224, 200, 252, 232) nearest=(250, 230)
+2026-10-24 01:31:42,908 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-9.695, y=67.0, z=319.944) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(744, 80, 768, 164) nearest=(764, 162)
+2026-10-24 01:31:48,194 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-15.337, y=67.0, z=318.435) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(772, 0, 816, 116) nearest=(810, 114)
+2026-10-24 01:31:53,887 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-18.432, y=67.0, z=317.609) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(784, 0, 824, 108) nearest=(822, 106)
+2026-10-24 01:31:58,938 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-21.569, y=69.24919, z=316.776) facing=Facing(yaw=105.0, pitch=26.8) eye=1.62 plane 1.00 -> 1.00 bbox=(772, 88, 812, 192) nearest=(806, 190)
+2026-10-24 01:32:04,227 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-24.803, y=68.0, z=315.913) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(820, 0, 872, 104) nearest=(868, 102)
+2026-10-24 01:32:12,268 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-26.817, y=69.0, z=314.744) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(824, 0, 880, 116) nearest=(872, 114)
+2026-10-24 01:32:17,433 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=105.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(804, 168, 856, 204) nearest=(852, 202)
+2026-10-24 01:32:22,727 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-31.725, y=69.00134, z=313.019) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(820, 0, 876, 144) nearest=(858, 142)
+2026-10-24 01:32:27,806 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-31.747, y=69.16611, z=312.969) facing=Facing(yaw=105.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(820, 0, 876, 144) nearest=(858, 142)
+2026-10-24 01:32:32,854 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-31.747, y=69.16611, z=312.969) facing=Facing(yaw=105.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(820, 0, 876, 144) nearest=(858, 142)
+2026-10-24 01:32:37,898 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-31.747, y=69.16611, z=312.969) facing=Facing(yaw=105.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(820, 0, 876, 144) nearest=(858, 142)
+2026-10-24 01:32:42,947 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-31.747, y=69.16611, z=312.969) facing=Facing(yaw=105.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(820, 0, 876, 144) nearest=(858, 142)
+2026-10-24 01:32:47,981 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-31.767, y=69.24919, z=312.924) facing=Facing(yaw=98.1, pitch=7.6) eye=1.62 plane 1.00 -> 1.00 bbox=(824, 176, 884, 264) nearest=(880, 262)
+2026-10-24 01:32:53,100 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.409) facing=Facing(yaw=98.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(848, 168, 892, 204) nearest=(888, 202)
+2026-10-24 01:32:58,210 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.409) facing=Facing(yaw=98.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(848, 168, 892, 204) nearest=(888, 202)
+2026-10-24 01:33:03,318 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.409) facing=Facing(yaw=98.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(848, 168, 892, 204) nearest=(888, 202)
+2026-10-24 01:33:06,315 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:06,340 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:08,218 INFO root: Image embeddings computed.
+2026-10-24 01:33:08,688 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:08,701 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:08,779 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(872, 192, 912, 260) nearest=(892, 258)
+2026-10-24 01:33:10,305 INFO root: Image embeddings computed.
+2026-10-24 01:33:10,767 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:10,804 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:12,613 INFO root: Image embeddings computed.
+2026-10-24 01:33:13,710 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:13,744 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:13,844 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(852, 252, 912, 312) nearest=(906, 310)
+2026-10-24 01:33:15,302 INFO root: Image embeddings computed.
+2026-10-24 01:33:16,257 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:16,265 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:17,851 INFO root: Image embeddings computed.
+2026-10-24 01:33:18,317 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:18,367 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:18,872 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=92.3, pitch=-13.8) eye=1.62 plane 1.00 -> 1.00 bbox=(844, 256, 892, 312) nearest=(874, 310)
+2026-10-24 01:33:20,202 INFO root: Image embeddings computed.
+2026-10-24 01:33:20,659 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:20,672 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:22,531 INFO root: Image embeddings computed.
+2026-10-24 01:33:22,976 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:22,985 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:24,091 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=91.8, pitch=-11.3) eye=1.62 plane 1.00 -> 1.00 bbox=(852, 240, 904, 304) nearest=(902, 302)
+2026-10-24 01:33:24,623 INFO root: Image embeddings computed.
+2026-10-24 01:33:25,068 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:25,099 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:26,837 INFO root: Image embeddings computed.
+2026-10-24 01:33:27,794 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:27,810 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:29,244 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=89.9, pitch=-12.5) eye=1.62 plane 1.00 -> 1.00 bbox=(864, 240, 928, 304) nearest=(922, 302)
+2026-10-24 01:33:29,573 INFO root: Image embeddings computed.
+2026-10-24 01:33:29,910 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:29,934 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:31,545 INFO root: Image embeddings computed.
+2026-10-24 01:33:31,885 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:31,894 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:33,588 INFO root: Image embeddings computed.
+2026-10-24 01:33:33,924 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:33,935 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:34,360 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=89.9, pitch=-12.5) eye=1.62 plane 1.00 -> 1.00 bbox=(864, 240, 928, 304) nearest=(922, 302)
+2026-10-24 01:33:35,611 INFO root: Image embeddings computed.
+2026-10-24 01:33:36,100 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:36,111 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:37,790 INFO root: Image embeddings computed.
+2026-10-24 01:33:38,756 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:38,775 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:39,437 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=89.9, pitch=-12.3) eye=1.62 plane 1.00 -> 1.00 bbox=(864, 240, 924, 304) nearest=(920, 302)
+2026-10-24 01:33:40,491 INFO root: Image embeddings computed.
+2026-10-24 01:33:40,810 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:40,827 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:42,517 INFO root: Image embeddings computed.
+2026-10-24 01:33:42,994 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:43,016 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:44,467 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=89.7, pitch=-14.3) eye=1.62 plane 1.00 -> 1.00 bbox=(864, 248, 924, 312) nearest=(920, 310)
+2026-10-24 01:33:44,805 INFO root: Image embeddings computed.
+2026-10-24 01:33:45,371 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:45,399 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:47,254 INFO root: Image embeddings computed.
+2026-10-24 01:33:48,078 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:48,091 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:49,592 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=89.9, pitch=-12.3) eye=1.62 plane 1.00 -> 1.00 bbox=(864, 240, 924, 304) nearest=(920, 302)
+2026-10-24 01:33:49,888 INFO root: Image embeddings computed.
+2026-10-24 01:33:50,241 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:50,274 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:52,043 INFO root: Image embeddings computed.
+2026-10-24 01:33:52,499 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:52,512 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:54,224 INFO root: Image embeddings computed.
+2026-10-24 01:33:54,718 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:54,731 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:54,802 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(864, 248, 924, 312) nearest=(920, 310)
+2026-10-24 01:33:56,525 INFO root: Image embeddings computed.
+2026-10-24 01:33:56,994 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:57,003 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:58,795 INFO root: Image embeddings computed.
+2026-10-24 01:33:59,728 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:33:59,743 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:33:59,818 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(840, 256, 884, 312) nearest=(866, 310)
+2026-10-24 01:34:01,489 INFO root: Image embeddings computed.
+2026-10-24 01:34:01,822 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:01,842 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:03,777 INFO root: Image embeddings computed.
+2026-10-24 01:34:04,283 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:04,296 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:05,004 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=91.8, pitch=-10.1) eye=1.62 plane 1.00 -> 1.00 bbox=(856, 232, 900, 292) nearest=(880, 290)
+2026-10-24 01:34:06,224 INFO root: Image embeddings computed.
+2026-10-24 01:34:07,407 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:07,418 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:09,368 INFO root: Image embeddings computed.
+2026-10-24 01:34:10,118 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=92.6, pitch=-7.5) eye=1.62 plane 1.00 -> 1.00 bbox=(852, 220, 904, 288) nearest=(902, 286)
+2026-10-24 01:34:10,641 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:10,661 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:12,932 INFO root: Image embeddings computed.
+2026-10-24 01:34:14,579 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:14,600 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:15,141 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=69.8, pitch=-12.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 220, 1164, 232) nearest=(1130, 230)
+2026-10-24 01:34:16,475 INFO root: Image embeddings computed.
+2026-10-24 01:34:17,593 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:17,608 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:19,501 INFO root: Image embeddings computed.
+2026-10-24 01:34:20,157 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=69.8, pitch=-12.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 220, 1164, 232) nearest=(1130, 230)
+2026-10-24 01:34:20,642 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:20,656 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:22,504 INFO root: Image embeddings computed.
+2026-10-24 01:34:23,643 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:23,665 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:25,196 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=69.8, pitch=-12.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 220, 1164, 232) nearest=(1130, 230)
+2026-10-24 01:34:25,606 INFO root: Image embeddings computed.
+2026-10-24 01:34:26,626 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:26,646 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:28,465 INFO root: Image embeddings computed.
+2026-10-24 01:34:29,537 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:29,544 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:30,323 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=69.8, pitch=-12.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 220, 1164, 232) nearest=(1130, 230)
+2026-10-24 01:34:31,330 INFO root: Image embeddings computed.
+2026-10-24 01:34:32,405 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:32,430 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:34,367 INFO root: Image embeddings computed.
+2026-10-24 01:34:35,419 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:35,435 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:35,548 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=69.8, pitch=-12.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 220, 1164, 232) nearest=(1130, 230)
+2026-10-24 01:34:37,309 INFO root: Image embeddings computed.
+2026-10-24 01:34:38,373 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-24 01:34:38,393 INFO root: Computing image embeddings for the provided image...
+2026-10-24 01:34:40,523 INFO root: Image embeddings computed.
+2026-10-24 01:34:40,588 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=69.8, pitch=-12.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 220, 1164, 232) nearest=(1130, 230)
+2026-10-24 01:34:45,603 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=69.8, pitch=-12.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 220, 1164, 232) nearest=(1130, 230)
+2026-10-24 01:34:50,708 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=69.8, pitch=-12.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 220, 1164, 232) nearest=(1130, 230)
+2026-10-24 01:34:55,822 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.7, y=68.0, z=312.356) facing=Facing(yaw=69.8, pitch=-12.6) eye=1.62 plane 1.00 -> 1.00 bbox=(1108, 220, 1164, 232) nearest=(1130, 230)
+2026-10-24 01:35:01,755 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.719, y=69.00134, z=312.318) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(840, 168, 916, 244) nearest=(912, 242)
+2026-10-24 01:35:06,865 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.737, y=69.16611, z=312.307) facing=Facing(yaw=98.5, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(840, 168, 916, 244) nearest=(912, 242)
+2026-10-24 01:35:11,987 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.737, y=69.16611, z=312.307) facing=Facing(yaw=98.5, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(840, 168, 916, 244) nearest=(912, 242)
+2026-10-24 01:35:17,102 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.737, y=69.16611, z=312.307) facing=Facing(yaw=98.5, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(840, 168, 916, 244) nearest=(912, 242)
+2026-10-24 01:35:22,173 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.737, y=69.16611, z=312.307) facing=Facing(yaw=98.5, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(840, 168, 916, 244) nearest=(912, 242)
+2026-10-24 01:36:03,767 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.82, y=69.0, z=312.252) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(916, 168, 996, 216) nearest=(968, 214)
+2026-10-24 01:36:08,802 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.82, y=69.0, z=312.252) facing=Facing(yaw=90.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(916, 168, 996, 216) nearest=(968, 214)
+2026-10-24 01:36:13,942 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.82, y=69.0, z=312.252) facing=Facing(yaw=90.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(916, 168, 996, 216) nearest=(968, 214)
+2026-10-24 01:36:18,975 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.82, y=69.0, z=312.252) facing=Facing(yaw=90.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(916, 168, 996, 216) nearest=(968, 214)
+2026-10-24 01:36:24,033 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.82, y=69.0, z=312.252) facing=Facing(yaw=90.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(916, 168, 996, 216) nearest=(968, 214)
+2026-10-24 01:36:29,103 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-32.82, y=69.0, z=312.252) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(968, 92, 1028, 120) nearest=(1000, 118)
+2026-10-24 01:36:34,152 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-34.977, y=70.16611, z=312.252) facing=Facing(yaw=90.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(952, 168, 1064, 232) nearest=(1058, 230)
+2026-10-24 01:36:39,272 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-34.977, y=70.16611, z=312.252) facing=Facing(yaw=90.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(952, 168, 1064, 232) nearest=(1058, 230)
+2026-10-24 01:36:44,273 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-34.977, y=70.16611, z=312.252) facing=Facing(yaw=90.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(952, 168, 1064, 232) nearest=(1058, 230)
+2026-10-24 01:36:49,436 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-37.964, y=69.0, z=311.81) facing=Facing(yaw=103.2, pitch=26.8) eye=1.62 plane 1.00 -> 1.00 bbox=(964, 0, 1004, 16) nearest=(996, 14)
+2026-10-24 01:36:54,528 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-38.594, y=70.2522, z=311.668) facing=Facing(yaw=103.2, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(880, 168, 916, 196) nearest=(900, 194)
+2026-10-24 01:36:59,619 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-38.594, y=70.2522, z=311.668) facing=Facing(yaw=103.2, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(880, 168, 916, 196) nearest=(900, 194)
+2026-10-24 01:37:04,654 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-38.594, y=70.2522, z=311.668) facing=Facing(yaw=103.2, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(880, 168, 916, 196) nearest=(900, 194)
+2026-10-24 01:37:09,790 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-39.119, y=69.0, z=311.548) facing=Facing(yaw=105.9, pitch=24.3) eye=1.62 plane 1.00 -> 1.00 bbox=(948, 0, 960, 12) nearest=(954, 10)
+2026-10-24 01:37:14,866 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-39.119, y=69.0, z=311.548) facing=Facing(yaw=105.9, pitch=24.3) eye=1.62 plane 1.00 -> 1.00 bbox=(948, 0, 988, 20) nearest=(978, 18)
+2026-10-24 01:37:19,969 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-39.119, y=69.0, z=311.548) facing=Facing(yaw=105.9, pitch=24.3) eye=1.62 plane 1.00 -> 1.00 bbox=(948, 0, 988, 20) nearest=(978, 18)
+2026-10-24 01:37:32,135 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-39.816, y=70.0, z=311.131) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(928, 0, 992, 72) nearest=(948, 70)
+2026-10-24 01:37:37,136 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-40.48, y=71.17676, z=310.942) facing=Facing(yaw=105.9, pitch=24.4) eye=1.62 plane 1.00 -> 1.00 bbox=(948, 0, 1016, 72) nearest=(968, 70)
+2026-10-24 01:37:42,214 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-40.48, y=71.17676, z=310.942) facing=Facing(yaw=105.9, pitch=24.4) eye=1.62 plane 1.00 -> 1.00 bbox=(948, 0, 1016, 72) nearest=(968, 70)
+2026-10-24 01:37:47,266 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-40.48, y=71.17676, z=310.942) facing=Facing(yaw=105.9, pitch=24.4) eye=1.62 plane 1.00 -> 1.00 bbox=(948, 0, 1016, 72) nearest=(968, 70)
+2026-10-24 01:38:21,569 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-40.998, y=70.0, z=310.798) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(900, 64, 952, 144) nearest=(906, 142)
+2026-10-24 01:44:43,324 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-47.985, y=70.0, z=324.84) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(700, 208, 708, 232) nearest=(702, 230)
+2026-10-24 02:09:07,789 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-249.44, y=68.53584, z=315.809) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(44, 512, 116, 532) nearest=(68, 530)
+2026-10-24 02:38:28,013 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-263.177, y=67.7532, z=319.186) facing=Facing(yaw=100.1, pitch=15.4) eye=1.62 plane 1.00 -> 1.00 bbox=(1056, 248, 1108, 260) nearest=(1082, 258)
+2026-10-24 05:54:23,668 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-152.503, y=63.7532, z=-39.197) facing=Facing(yaw=180.0, pitch=15.4) eye=1.62 plane 1.00 -> 1.00 bbox=(712, 340, 784, 352) nearest=(748, 350)
+2026-10-24 06:18:56,400 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

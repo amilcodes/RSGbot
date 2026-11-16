@@ -1,0 +1,82 @@
+{
+ "id": "FULL_rsg_village",
+ "title": "FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has one or two; break them with any tool and carry two or three: one for the respawn point, the others for the dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods (7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up. FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under 14 and no food items. A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk. LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and 14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food (after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food and a weapon by a route you know. In the Nether, fire and lava kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or milestone, change the approach. PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one. AT SPAWN (a look around before the run; this world was kept for it): a village shows front (F3 yaw 0), left (F3 yaw -90): Front shows a wooden village house with a peaked roof on the left horizon. Left shows another clear roofed village house on the right horizon. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#1189 saw: Didn't move: the bed at -143,11,182 blocks the way south, and a jump onto it is blocked (no head room above). Purple is visible beyond to the SW. West of me,... | why: REFLECT: stop trying to pass the bed. Mine the two coal cells west (-144,12,181 and -144,11,181) with the pickaxe, step west into -144,181, then walk south t...\n#1190 saw: Mined the head cell -144,12,181; the target is now the coal behind it at -145,12,181. Purple is visible at the left (SW). | why: Now mine the feet cell -144,11,181 (look down ~35), then step west into it. The next frame should show F3 targeting something beyond, and an open 1x2.\n#1191 saw: Both cells at -144,181 (feet and head) are mined. The purple portal is visible at the upper left (SW). I'm at -142.7,11,181.7. | why: Face south, strafe right (west) about 1 block into x\u2248-143.5 (block -144), then walk forward south through -144,182 into the purple at -144,183 and wait for t...\n#1192 saw: I'm at -143.7,11,182.7 right in front of the portal. The bottom frame block is obsidian at -144,11,183 and the purple fills y12+ above it. The jump onto the ... | why: Clear the head-room block above me: look up about 85\u00b0 from pitch 45 (to -40, then to ~-85) and mine -144,13,182. Then jump forward onto the obsidian into the...\n#1193 saw: A block overhead broke (the look rolled over to yaw -106, pitch -50). Now the target is stone at -143,13,182. Purple portal to the right (south). I'm at -143... | why: REFLECT: the respawn bed is set; the last obstacle is stepping up onto the bottom obsidian into the purple. With the head room hopefully cleared, face south,...\n\nPINNED NOTES: RESPAWN SET at the yellow bed (foot -143,11,182, head -142,11,182) beside the OW portal. OW PORTAL: bottom obsidian at y11 (-144,11,183), purple at x-144(/-145), z183, y12-14; stand at -144,11,182 and jump-forward south into it. Lava at -144,187. BED ICONS ARE UNREADABLE by use: put the bed in the offhand, hold the pickaxe, then use. While in a bed GUI, keys go to chat; Esc (inventory close) eventually works. KIT: iron 5, cobble ~487, planks 6, bucket, stone axe/sword, 2 stone pickaxes + wooden, bread 11, apple 5, coal 5, crafting table, furnace, white bed (main 19), shield offhand. No flint. NETHER PORTAL -18,35,22; structure (spawner+chests) S (yaw ~8) of Nether -260,43,-128.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (IGT ~5260s; world game time 139 min; Overworld DAY 8, tick ~2680; underground). SUB-GOAL: enter the OLD LIT OVERWORLD PORTAL and go back to the Nether. THIS CHAPTER: set the RESPAWN POINT: the yellow bed is placed at -143,11,182 (foot; head -142,11,182) right beside the portal. The chat said 'Respawn point set'. Lessons: (1) use refuses with hud_unreadable while a BED is selected (the icon can't be read). Workaround: move the bed to the OFFHAND (inventory: pick up the hotbar slot, click slot 45, put the shield back in the hotbar), select the stone pickaxe and use. (2) Using the bed put me in a sleep/bed GUI (thunder made sleep possible). swap_hands' F typed into the chat. inventory action=close (Esc) reported failure but did get me out after ~2 tries plus a wait_ticks 40. The shield is back in the offhand. Then I mined -144,11-12,181 (coal), walked to -143.7,11,182.7 (block -144,11,182), right in front of the portal. The portal's bottom frame is obsidian at -144,11,183 (y11); the purple is at y12-14, z183, x-144(/-145). The jump onto it was blocked (head room). I mined a block overhead (probably -144,13,182). LAST ACTION: face south, level, forward+jump 12 ticks into the purple, wait 80 ticks. If still in the Overworld: check F3; aim at -144,13,182 (the cell above my head cell, toward the portal) and mine it, then jump-forward again. Or mine the obsidian? NO, never break the frame. INVENTORY: hotbar 1 iron_ingot 5, 2 cobblestone 64 (+~420 main), 3 oak_planks 6, 4 bucket, 5 stone_axe, 6 stone_sword, 7 empty, 8 stone_pickaxe, 9 bread 11. Offhand shield. Main: stone_pickaxe spare, wooden_pickaxe, crafting_table, furnace, coal 5, apple 5, potato 3, white_bed (main 19), granite/diorite/andesite/dirt, hay 2, seeds, sapling, door, stick 1. Health 20, food 20. No flint, no armour. NEXT IN THE NETHER: arrival at the NETHER PORTAL -18,35,22. Look around first (sneak), wall the portal area in cobblestone vs ghasts, pie_scan. A structure (spawner+chests) lies S (yaw ~8) of Nether -260,43,-128: probably a fortress (blaze rods: approach from under, fight from a pocket, shield up). Pearls: bartering (gold boots first: 4 gold; I have none now) or endermen in a warped forest. Keep a spare pickaxe (cobble + sticks + a table). SCREEN IDS: inventory: result 0, grid 1-4, main 9-35, hotbar 36-44, offhand 45. Crafting table: result 0, grid 1-9, main 10-36, hotbar 37-45. Furnace: input 0, fuel 1, output 2, main 3-29, hotbar 30-38. PLACES: world spawn 218,67,-63. Village ~255-285,-27..10 (looted). y11 tunnels around x-117..-144, z177-183 (partly flooded). Lava at -144,187 (south of the portal) and a lava/skeleton cave ~-122..-124,14,181-183. AVOID: selecting a bed and using it (use the offhand trick); breaking the portal frame; walking against water currents; y\u226410; beds in the Nether; Nether lava; look dpitch beyond \u00b190. The food/stall/REFLECT tree advisories are stale."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 21600.0,
+ "wall_budget_s": 172800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by find_village_world.sh; RSG_SPAWN_NOTE names the check's answer."
+}

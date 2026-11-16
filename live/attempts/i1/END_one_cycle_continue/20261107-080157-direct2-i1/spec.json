@@ -1,0 +1,72 @@
+{
+ "id": "END_one_cycle_continue",
+ "title": "End practice, continued in place (a restart on new code): kill the dragon in one cycle",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 2.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "dragon",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "dragon.first_perch",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "dragon.killed",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You are on the obsidian platform at the edge of the End (about 100, 49, 0), just arrived, with (hotbar slots numbered 1-9 as for the hotbar action): 7 beds (hotbar 2, 4, 5 and 8, three more in the inventory), 4 obsidian (hotbar 6), 128 cobblestone (hotbar 3 and the inventory), an iron pickaxe (hotbar 7), 4 ENDER PEARLS (hotbar 1), 20 cooked beef (hotbar 9), a stone axe, a bow, arrows and a water bucket in the inventory, a shield in the offhand and a CARVED PUMPKIN worn on your head (its frame darkens the screen's edges; the middle stays clear). The HUD cannot tell beds apart (it reads them as unknown or as another block): leave them in hotbar 2, 4, 5 and 8 and always give bed_bomb their slots (bed_bomb n=3 slots=2,4,5,8); never swap a bed into the offhand. GOAL: kill the ender dragon in ONE CYCLE: beds at its first perch on the fountain. THE END: endermen stand all over the island. The PUMPKIN you wear means looking at them never angers them: look wherever you need (level at the fountain, up at the dragon, down at the ground). Calm endermen teleport about on their own ('Enderman vwoops') and walk right past you: NEVER hit one (a hit makes it angry for good; END-9 struck a calm one that had teleported beside it and that one killed it). Only one that has hurt you is angry: then fight it with the axe (inventory) and shield until it dies (40 HP). Never walk toward the void at the island's edge. The fountain is the bedrock pillar in the middle of the island at x 0, z 0 (its height differs by world; F3 shows it when you are there), in a one-block-deep pit ringed by bedrock, among the tall obsidian pillars with the crystals on top: leave the crystals alone. THE DRAGON: it circles the pillars. Each time it finishes a lap it may come down to perch on top of the fountain (1 chance in crystals+3: a few minutes with all ten crystals). In between it sometimes swoops at you and spits fireballs that leave PURPLE clouds on the ground: never stand in purple (dragon's breath: about 3 hearts a second). A cloud is a flat disk half a block thick at the height it formed: on the ground where the fireball burst, or at YOUR FEET when it burst within 4 blocks of you (vanilla moves it onto you). A fireball flies at where you stood when it was shot, so THE BEST DEFENCE IS MOVING: the moment the subtitles say the dragon shoots, sprint 6+ blocks sideways (across its line), and the burst lands behind you with its cloud. If a cloud is already under you: sprint out 6+ blocks at once (move keys=forward,sprint ticks=25), toward a clear side (breath_check names them) or away from the dragon when none is clear. NEVER pillar in a cloud: each breath tick knocks you away from the dragon, and one during the jump carries you off the block (END-17, END-19, END-20 died so); stepping down off a pillar or ledge also leaves a disk at its top. When it perches its body sits on the pillar and its head hangs low, about 6-7 blocks out from the pillar; it may land facing away and turns its head toward the nearest player only in short windows between roars and 10-second breaths of purple flame onto the ground in front of its head, so turning to you can take 10-30 seconds; while a player is within 20 blocks it stays (up to four breaths), otherwise it flies off after 5 seconds. Arrows do nothing to a perched dragon. BEDS: a bed used in the End explodes (power 5): one just under the perched dragon's head takes 40-60 of its 200 HP; a blast less than half a second after the last does not hurt it again. It flies off a perch once it has taken more than 50 there (its head lifts as it goes: one more bed half a second later still takes ~40), and between perches the crystals heal it back to full. So a perch is ONE BURST: a first bed of about 45 (it stays), a strong one (it lifts off), one more as it rises: bed_bomb n=3 does exactly that. Before the perch put beds in the hotbar (after bed_setup the hotbar needs only beds, the pickaxe and food). If it survives a perch, shoot the crystals you can hit FROM THE GROUND with the bow before the next one; never pillar up beside a tower (fireballs and falls killed you there). The same blast takes most of your health unless solid blocks hide the bed from your whole body: that is the obsidian. TWO ACTIONS DO THE EXACT PART (coordinates are relative to the pillar at x 0, z 0): bed_setup, standing on the ground in the cell 4 east and 2 south of the pillar (F3 x 4.2-4.8, z 2.2-2.8), stands a two-high obsidian column on the ground 5 east, 1 south and a shield obsidian on the ground 4 east, 0 south. bed_bomb n=3, standing in the pit cell 2 east of the pillar on its east-west line (F3 x 2.2-2.8, z 0.2-0.8, one block lower than the ground), fires the three beds half a second apart (one on the ground, two floating beside the column), each costing you about half a heart behind the shield. FIREBALLS: when it swoops it spits a purple fireball; where it lands a purple cloud grows from 3 to 7 blocks wide over 30 seconds and does about 6 a second: you die in it in 3 seconds. When the subtitles say the dragon shoots, or you see a fireball coming, sprint 8+ blocks sideways at once, and never walk into or stand near a cloud. After a shot or a hit wait_perch looks all round for the purple by itself and says which ways are clear: dodge that way (breath_check does the same look whenever you want it, at no game time). THE PLAN: (1) Get to the fountain on the SURFACE, where the fountain can see you. The dragon decides only once whether it can see you: the first time it sits on the fountain with you within 150 blocks, if you are underground or behind a tower then, it never sees you again and every later perch ends after 5 seconds (END-8 tunnelled west underground, it perched meanwhile, and three perches later it still flew off with you in the pit). So if the platform is inside the end stone, go straight up to the surface (stairs up), never tunnel. The platform and the line z 0 from x 100 to x 45 are behind the obsidian tower that stands on that line about 42 east of the pillar: FIRST get off that line, bridging or walking south-west to z 12-15, and only then go west on the surface along z 12-15 (END-9 bridged along z 0, the dragon perched meanwhile and never saw it again), looking down; bridge with cobblestone over gaps and holes (never jump them). More than 64 blocks from the fountain it never swoops at you. Within 20 blocks of the pillar you are in the perched dragon's reach: before walking in, look at the fountain; go in only while the dragon is away circling the pillars (not on the pillar, not gliding in low) and no purple is on the ground near it, else wait_perch where you are and look again. (2) goto_cell x=4 z=2, then bed_setup. (3) Back off east along the pillar's east-west line (z about 0) to a watch spot on flat open ground 25-30 blocks east of the pillar, ON THE GROUND (END-14, 16 and 17 waited on 1-wide pillars: near misses still put clouds at their feet, and the hits knocked them to the edge where nothing more could be built), face the fountain, and wait with wait_perch ticks=60 again and again (every wait in the End comes back the moment it shoots or hurts you: then sprint 8+ blocks sideways at once). Why there: each lap it swoops at a player within 64 blocks of the fountain, about every other lap at 20 blocks, one in three at 25-30 (and it only shoots what it sees), and it lands from the far side with its head toward you: low over the column; from there 5-10 blocks of sprinting put you within its 20 (END-11 waited 35-40 out, watched to be sure it was landing, and was 20.5 blocks away when its 5 seconds ran out). Never roof yourself in while waiting (END-8: a shelter 15 blocks out hid you, it landed, saw no one and left after 5 seconds; and a swoop at a player it cannot see goes on instead of ending in a shot, so it never comes down): dodge in the open, eat in the open. wait_perch comes back PERCHED the moment it hears the dragon sitting (its fast wingbeat): then get in at once. Each time also look at the fountain: the MOMENT the dragon glides in low toward it or spirals down onto it (purple puffs at its head), get to the pit at once, without waiting to be sure (if it was a swoop, dodge then). TWO WAYS IN: pearl_in throws an ender pearl in a steep lob that lands you in the pit (~4.5 s of flight from 12-36 blocks out, 5 damage). It comes down almost straight onto the pit, and once the dragon is over the pillar its body (5 wide, from 4 blocks above the pit floor) covers the whole pit: the pearl strikes it and puts you in the air beside its wings (END-20 threw as the dragon spread its wings low over the column: flung 24 blocks out). So THROW IT EARLY, the moment you see the dragon turn in toward the fountain while it is still well out (from there it needs 15-30 s to sit), so the pearl is down before the dragon is over the pillar; never once it is low over the column or sitting. If it is already low over the column: run_in (one action: it sprints the north lane, north of the craters the beds blast east of the ring and round the column and the shield, over the bedrock ring at x 1 z -3, down into the pit, and crouches; END-11 and END-13 went straight in from the east after a burst, met a crater under a ring 3 blocks up, and backed off from a perch at the rim). It stays only if it sees you within 20 blocks within 5 seconds of landing (15-20 blocks of sprinting is 3 seconds); when you come within 20 after it has sat a second or so, it roars at you without turning. BE IN THE PIT BEFORE IT SITS: run in while it is still gliding or spiralling down (END-11's first perch: in the pit during the landing, then a 69-damage burst); once it sits, its wings shove you back off the ground around the pillar, and its breath, the fire and the craters of earlier blasts kept END-11 out of the pit for a whole perch (20 -> 8 health). ITS WINGS: while it sits, its wings shove anyone whose body is up at the ground's level within about 6 blocks of its body (10 to the sides); the shove builds up unseen and the next hit you take releases it all at once (END-11 was thrown 60 blocks into the air and died of the fall). THE PIT IS THE SAFEST SPOT: in 9 bench perches the shove never reached a player standing on the pit floor, while on the ground around the ring it shoved 87% of the sitting ticks (only 3-5% while it is still landing, so run in then); but END-10's dragon sat 1.7 blocks lower and its wings reached into the pit, so stay crouched there. In the pit never go up a block while it is over the pillar: no jump, no pillar (a breath cloud in the pit during a perch: move to a clear pit cell instead); stay crouched (sneak on) while you wait; bed_bomb stands you up only for the burst. (4) In the pit, crouched, wait for its ROAR (wait_perch comes back PERCHED; never bomb while it is still landing: END-11's first bed then took 2), then look east and up (pitch about -30): if its head hangs low over the column, bed_bomb n=3 slots=2,4,5,8 at once (before its first breath). If its head is elsewhere, stay in the pit (outside its breath) and wait_perch: it turns toward you between breaths; at each roar look again. Eat if you fall under 12. (5) When it dies the fountain fills with the black exit portal: wait for the death animation to end, then walk in."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1200.0,
+ "wall_budget_s": 10800.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Continue an END_one_cycle world on the same game (KEEP_GAME). RSG_CONTINUE_NOTE carries the state."
+}
