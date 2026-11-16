@@ -126,6 +126,11 @@ def exposed_on_surface(view: WorldView, a: Args, ctx: SupervisorContext) -> bool
     dim = dimension_of(view, ctx.floor())
     if dim is not None and dim is not Dimension.OVERWORLD:
         return False
+    last = view.dimension
+    if dim is None and last is not None and last.known and last.value != Dimension.OVERWORLD:
+        # a stale reading still names the dimension: it changes only through a portal (live 2026-11-16: each pie_scan
+        # hid F3 for ~10 s, the Nether reading went stale under the floor and the Overworld dusk gate fired in the Nether)
+        return False
     r = view.extra(EXTRA_ENCLOSURE)
     if r is not None:
         enc, _w = enclosure_geometry(confident_value(r, ctx.floor()))

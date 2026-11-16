@@ -100,6 +100,12 @@ def test_exposed_on_surface(sup):
     assert ev(sup, "supervisor.exposed_on_surface", sup_view(0, dimension=Dimension.OVERWORLD, extras=open_)).value is True
     unknown = ev(sup, "supervisor.exposed_on_surface", sup_view(0))
     assert unknown.value is None and unknown.effective is True
+    # live 2026-11-16: a pie_scan hid F3 and the Nether reading went stale under the floor; dusk fired in the Nether
+    stamp = sup_view(0).stamp
+    stale_nether = Reading(value=Dimension.NETHER, status="stale", confidence=0.7, provenance=Provenance.PIXEL_OVERLAY, stamp=stamp, source="t")
+    assert ev(sup, "supervisor.exposed_on_surface", sup_view(0, dimension=stale_nether)).value is False
+    stale_ow = Reading(value=Dimension.OVERWORLD, status="stale", confidence=0.7, provenance=Provenance.PIXEL_OVERLAY, stamp=stamp, source="t")
+    assert ev(sup, "supervisor.exposed_on_surface", sup_view(0, dimension=stale_ow)).value is None
 
 
 def _bed(pos, eid="bed_spawn-1", **attrs):
