@@ -3642,3 +3642,49 @@ async def test_a_move_made_in_the_air_steers_the_fall_instead_of_being_refused_i
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint"], "ticks": 10}], "hazard_gate": False}, tick_budget=900)
     assert "DROP UNDER YOU" not in (out.detail or ""), out.detail
     assert "held 10t" in (out.detail or ""), out.detail  # the keys were held its whole length (the sim models no air control)
+
+
+async def test_end_hitboxes_are_confirmed_by_the_chat_and_pressed_again_on_hidden(monkeypatch):
+    """Study track 2 (2026-11-16): F3+B is a toggle the client keeps across restarts, so a press can turn the hitboxes
+    off. The game's chat line decides: "hidden" is pressed again, "shown" is kept; unread is not trusted."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims
+    from rsg.core.observation import ChatLine, GameText
+
+    class Body:
+        def __init__(self, on: bool) -> None:
+            self.on, self.presses = on, 0
+
+        async def press_chord(self, chord):
+            self.on, self.presses = not self.on, self.presses + 1
+            return SimpleNamespace(ok=True)
+
+    class Mc:
+        def __init__(self, body: Body, readable: bool = True) -> None:
+            self.body, self.readable = body, readable
+
+        async def ensure_running(self):
+            return None
+
+        async def wait(self, n):
+            return None
+
+        async def snap(self, *need):
+            text = f"[Debug]: Hitboxes: {'shown' if self.body.on else 'hidden'}"
+            return SimpleNamespace(chat=(ChatLine(text=GameText(text=text)),) if self.readable else ())
+
+    monkeypatch.setenv("RSG_END_HITBOXES", "1")
+    skill = DirectPrims.__new__(DirectPrims)
+    body = Body(on=True)  # on from an earlier session: the first press turns them off
+    ctx = SimpleNamespace(body=body)
+    hp: dict = {"notes": []}
+    assert await skill._end_hitboxes(ctx, Mc(body), hp) is True and body.on and body.presses == 2, hp
+    assert await skill._end_hitboxes(ctx, Mc(body), hp) is True and body.presses == 2  # confirmed: never pressed again
+    skill2 = DirectPrims.__new__(DirectPrims)
+    body2 = Body(on=False)
+    assert await skill2._end_hitboxes(SimpleNamespace(body=body2), Mc(body2, readable=False), {"notes": []}) is False
+    monkeypatch.setenv("RSG_END_HITBOXES", "0")
+    skill3 = DirectPrims.__new__(DirectPrims)
+    body3 = Body(on=False)
+    assert await skill3._end_hitboxes(SimpleNamespace(body=body3), Mc(body3), {"notes": []}) is False and body3.presses == 0

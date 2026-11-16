@@ -3009,6 +3009,46 @@ class DirectPrims:
         hp["notes"].append(f"landing_bomb: {'; '.join(notes)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else "") + bar_note)
         return None
 
+    async def _end_hitboxes(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> bool:
+        """RSG_END_HITBOXES=1 (study track 2, docs/END_RESEARCH.md): entity hitboxes (F3+B) on for the landing strike, as
+        runners watch the one-cycle, so the dragon's head is a green box. F3+B is a toggle and the client keeps it across
+        restarts, so each press is checked against the game's own chat line ("[Debug]: Hitboxes: shown" / "hidden") and
+        pressed again on "hidden". True only when the chat said shown this session (then the hitbox-trained detector,
+        RSG_LANDING_DETECTOR_HITBOX, times the strike); otherwise the default detector, which never saw hitboxes."""
+        if os.environ.get("RSG_END_HITBOXES", "0") in ("", "0"):
+            return False
+        if self.__dict__.get("_hitboxes_shown"):
+            return True
+        if self.__dict__.get("_hitboxes_tries", 0) >= 2:
+            return False
+        from rsg.core.input_policy import Chord
+
+        for _ in range(2):
+            self._hitboxes_tries = self.__dict__.get("_hitboxes_tries", 0) + 1
+            with contextlib.suppress(Exception):
+                await mc.ensure_running()
+                r = await ctx.body.press_chord(Chord.F3_B)
+                if not getattr(r, "ok", False):
+                    hp["notes"].append(f"F3+B refused ({getattr(r, 'reason', '?')}): strike with the default detector")
+                    return False
+                await mc.wait(2)
+            said = None
+            with contextlib.suppress(Exception):
+                s = await mc.snap(ObsChannel.CHAT)
+                for line in reversed(list(getattr(s, "chat", None) or ())):
+                    t = str(getattr(getattr(line, "text", None), "text", None) or getattr(line, "text", "") or "")
+                    if "itboxes" in t:
+                        said = "shown" if "shown" in t else "hidden" if "hidden" in t else None
+                        break
+            if said == "shown":
+                self._hitboxes_shown = True
+                hp["notes"].append("hitboxes on (F3+B; the chat says shown): the dragon's parts show as green boxes")
+                return True
+            if said != "hidden":
+                hp["notes"].append("F3+B pressed; the chat line was not read, so the hitbox state is unknown: strike with the default detector")
+                return False
+        return False
+
     async def _landing_strike(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any], slots: tuple[int, ...] = ()) -> Outcome | None:
         """``landing_strike ticks``: the whole landing strike, timed by the head detector (rsg.perception.landing_head):
         from LAND_STANCE, a bed armed beside the pillar's top, the watch view LAND_LOOK, then a tick at a time: the frame,
@@ -3030,13 +3070,15 @@ class DirectPrims:
                                   "landing_strike: no LANDING or PERCHED heard lately (wait_perch reports it from the wingbeats: every 16-26 ticks as it "
                                   "comes down, against 30-55 in flight). A dragon passing low over the pillar is not landing: wait_perch first, "
                                   "and landing_strike when it says LANDING")
-        det = self.__dict__.get("_landing_det")
+        hb = await self._end_hitboxes(ctx, mc, hp)
+        key = "_landing_det_hb" if hb else "_landing_det"
+        det = self.__dict__.get(key)
         if det is None:
             try:
                 from rsg.perception.landing_head import LandingHeadDetector
 
-                det = LandingHeadDetector()
-                self._landing_det = det
+                det = LandingHeadDetector(os.environ.get("RSG_LANDING_DETECTOR_HITBOX") if hb else None)
+                self.__dict__[key] = det
             except Exception as exc:  # noqa: BLE001
                 return Outcome.failed(ctx.call, "direct.primitive_error", f"landing_strike: no head detector here ({str(exc)[:120]}): strike by sight with landing_bomb")
         pix = getattr(ctx.body, "last_pixels", None)
