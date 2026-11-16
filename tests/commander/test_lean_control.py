@@ -1003,6 +1003,28 @@ async def test_a_dig_stops_and_backs_out_on_lava_contact():
         out = await DirectPrims(None)._guarded(ctx, HeardMC(), dig(), {"damage_stop": True}, "tunnel")
         assert out.reason == "direct.damaged" and (("keys", True, True) in calls) is backs, (line, out.detail, calls)
 
+    # live 2026-11-16 END-472/473: stairs up from the End's arrival platform, the dragon's breath 20 -> 14, and the back-out
+    # walked down the stairs inside the cloud, dead within 30 s. The End has no lava: an unread hit there does not back out,
+    # and the note names the dragon
+    from rsg.core.units import Dimension
+
+    calls.clear()
+    cancelled["v"] = False
+    state["hud"] = SimpleNamespace(health=20.0, on_fire=None, in_lava_overlay=None)
+
+    class EndMC(MC):
+        async def snap(self):
+            return SimpleNamespace(subtitles=[SimpleNamespace(key="subtitles.block.lava.pop", stem=None, text="Lava pops")], dimension=Dimension.END)
+
+    async def breath():
+        await asyncio.sleep(0.4)
+        state["hud"] = SimpleNamespace(health=14.0, on_fire=None, in_lava_overlay=None)
+
+    asyncio.ensure_future(breath())
+    out = await DirectPrims(None)._guarded(ctx, EndMC(), dig(), {"damage_stop": True}, "stairs")
+    assert out.reason == "direct.damaged" and ("keys", True, True) not in calls, (out.detail, calls)
+    assert "dragon" in out.detail and "backed out" not in out.detail, out.detail
+
     # a mine_at's break (live 2026-10-22 attempt 230246: a zombie took 20 -> 0 during one break): a hit stops it and hands
     # back, with no blind back-out (there is no cut behind it)
     from rsg.commander.direct_skill import guarded

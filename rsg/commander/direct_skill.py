@@ -981,12 +981,18 @@ async def guarded(ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], wha
             # of a tunnel opened onto flowing lava, the hit stopped it with no plug and no retreat, and the player
             # burned to death beside the breach)
             unknown = back_out and getattr(hud, "in_lava_overlay", None) is None and getattr(hud, "on_fire", None) is None
+            in_end = False
             if unknown and not lava:
                 # the subtitles can tell: an arrow or a mob and no lava or fire is a hit, and backing out walks into the
                 # shooter (live 2026-11-07 i2: a skeleton's arrow stopped a tunnel into a hill, the blind back-out stepped
                 # back into the open, 8 -> 1)
                 with contextlib.suppress(Exception):
-                    if not hit_by_lava_heard(getattr(await mc.snap(), "subtitles", None) or ()):
+                    sn = await mc.snap()
+                    # the End has no lava (fire shows on the HUD): a hit there is the dragon, its breath cloud or a
+                    # fireball, and backing down the cut stays in the cloud (live 2026-11-16 END-472, END-473: stairs up
+                    # from the arrival platform, breath 20 -> 14, backed out down the stairs, dead within 30 s)
+                    in_end = getattr(sn, "dimension", None) is Dimension.END
+                    if in_end or not hit_by_lava_heard(getattr(sn, "subtitles", None) or ()):
                         unknown = False
             task.cancel()
             with contextlib.suppress(BaseException):
@@ -998,7 +1004,9 @@ async def guarded(ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], wha
                     await mc.wait(LAVA_ESCAPE_TICKS)
                     await mc.release()
             what_hit = (f"LAVA / FIRE contact: backed out {LAVA_ESCAPE_TICKS} ticks the way you came" if lava
-                        else f"hit (lava or fire could not be ruled out: backed out {LAVA_ESCAPE_TICKS} ticks the way you came)" if unknown else "hit")
+                        else f"hit (lava or fire could not be ruled out: backed out {LAVA_ESCAPE_TICKS} ticks the way you came)" if unknown
+                        else "hit in the End: the dragon's breath cloud, a fireball or its body (no lava here). In purple, get out of it "
+                             "crosswise at once (breath_check shows where it is clear)" if in_end else "hit")
             return Outcome.failed(ctx.call, "direct.damaged", f"{what} stopped: {what_hit} (health {h0 if h0 is not None else '?'} -> {h if h is not None else '?'})")
     finally:
         if not task.done():
