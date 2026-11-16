@@ -169,3 +169,11 @@ def test_the_terra_arm_is_sol_61_high_with_gpt_61_terra_in_lockstep():
     assert base == base2 == "direct2" and terra["lockstep"] is True
     assert terra["direct2"] == {**sol["direct2"], "model": "gpt-6.1-terra"}
     assert terra["direct2"]["session_provider"] == "codex" and terra["direct2"]["effort"] == "high"
+
+
+def test_the_sol_medium_arm_is_sol_61_high_at_medium_effort_in_lockstep():
+    _, high = par.split_arm("direct2@pure-sol61-high-lockstep")
+    base, med = par.split_arm("direct2@pure-sol61-med-lockstep")
+    assert base == "direct2" and med["lockstep"] is True
+    assert med["direct2"] == {**high["direct2"], "effort": "medium", "step_timeout_s": 300.0}
+    assert med["direct2"]["model"] == "gpt-6.1-sol" and med["direct2"]["session_provider"] == "codex"

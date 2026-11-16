@@ -108,7 +108,13 @@ ARM_VARIANTS["pure-terra61-high"] = {
     **ARM_VARIANTS["pure-sol61-high"],
     "direct2": {**ARM_VARIANTS["pure-sol61-high"]["direct2"], "model": "gpt-6.1-terra"},
 }
-for _base in ("pure", "pure-fable", "pure-astra", "pure-sol-xhigh", "pure-sol61-xhigh", "pure-sol61-high", "pure-terra61-high"):
+# GPT-6.1-Sol at medium (the user 2026-11-16: "set sol 6.1 med as the pilot for i2, continue that overnight"): the
+# low-death stretch of 10-24..10-28 was mostly Sol (docs/RUN_REVIEW_2026-11-16.md); medium answers faster than high
+ARM_VARIANTS["pure-sol61-med"] = {
+    **ARM_VARIANTS["pure-sol61-high"],
+    "direct2": {**ARM_VARIANTS["pure-sol61-high"]["direct2"], "effort": "medium", "step_timeout_s": 300.0},
+}
+for _base in ("pure", "pure-fable", "pure-astra", "pure-sol-xhigh", "pure-sol61-xhigh", "pure-sol61-high", "pure-sol61-med", "pure-terra61-high"):
     ARM_VARIANTS[f"{_base}-lockstep"] = {**ARM_VARIANTS[_base], "lockstep": True}
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
 merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""
