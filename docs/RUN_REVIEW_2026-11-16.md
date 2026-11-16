@@ -49,15 +49,21 @@ bridge outage: 3486 log lines of failed asks. It is not the pilot's play.
 3. **12 HP to magma at the Nether arrival portal** (11-15).
    - Stepping off the portal and back in on magma took 19 to 8 with no food to heal.
    - Open: an assistance line when the feet are on magma ("crouch: it stops magma's damage").
-4. **Long waits with screens open.** A furnace screen was open for minutes at the start of 11-15, and a crafting screen
+4. **Stuck in a flooded pit** (11-16, after the restart). Respawned by its portal in a cave full of flowing water, the
+   player sat in a 1x1 pit. Every standing move north and every retrace stopped DROP AHEAD at the uneven floor under the
+   water, and the tunnel found no floor under a floating player: 130 actions without leaving.
+   - Fixed in **ee4f904**: a move or retrace made in water swims on with no drop look-ahead. Water breaks a fall, and a
+     water column down a hole fills its foot. "In water" is the HUD's underwater overlay, or F3's fluid line naming
+     water in the player's own cells.
+5. **Long waits with screens open.** A furnace screen was open for minutes at the start of 11-15, and a crafting screen
    for ~10 minutes of video in 11-10. Open: check that these are smelting waits and not stuck screens.
-5. **The Nether as a mole.**
+6. **The Nether as a mole.**
    - In 11-10 most of the video is the inside of 1x2 netherrack tunnels: "approach the fortress from under", steered by
      pie charts. In 75 game minutes there were no rods or pearls, and the spawner estimate sat "under lava".
    - The guidance has been in the goal text since 10-23 (8d33a90), the same text the 10-29 rods came under. So the text
      alone does not explain the stall.
    - Open, the user's call: a faster Nether policy (open-air travel along ledges, bastion bartering for pearls).
-6. **The pilot model.** The low-death period was mostly Sol; the stall is all Opus. This is confounded (phase, starting
+7. **The pilot model.** The low-death period was mostly Sol; the stall is all Opus. This is confounded (phase, starting
    state), and an A/B on one checkpoint was never run. The user's call.
 
 ## Next
