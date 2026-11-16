@@ -65,7 +65,7 @@ class FakeMc:
         self.held = keys
         if keys.attack and self.w.dist <= REACH:
             self.w.hits += 1
-        self.w.keys.append(tuple(k for k in ("forward", "back", "use", "attack", "sneak") if getattr(keys, k)))
+        self.w.keys.append(tuple(k for k in ("forward", "back", "use", "attack", "sneak", "jump") if getattr(keys, k, False)))
 
     async def wait(self, n: int) -> None:
         self.w.ticks += n
@@ -634,3 +634,22 @@ async def test_held_swings_still_end_a_fight_whose_walk_in_gets_nowhere():
     log = await run_fight(_F3Mc(w, entity_from=2.8), FakeBody(w), TooNear(w), cap=300, mob="zombie")
     assert w.hits == 0 and ("held back" in log.end or "made no progress" in log.text()), log.text()
     assert log.ticks < 300, log.text()
+
+
+async def test_a_walk_in_that_stops_at_a_one_block_rise_jumps_onto_it():
+    """Live 2026-11-16 i2 (Sol): a cow on a grassy ledge one block up; the walk in held forward only, made no progress,
+    and the fight ended 'cannot close in (stays ~3 blocks away)' after one hit. A walk in that stops jumps the next look
+    (a plain move hops one-block steps itself); only a walk that gets nowhere jumping too gives up."""
+    w = FakeWorld(6.0, dies_after_hits=2)
+    w.pos = SimpleNamespace(x=0.5, y=64.0, z=0.5)
+
+    class Ledge(FakeMc):
+        async def wait(self, n: int) -> None:
+            self.w.ticks += n
+            if self.held is not None and self.held.forward and getattr(self.held, "jump", False):
+                before = self.w.dist
+                self.w.dist = max(1.8, self.w.dist - 0.2 * n)
+                self.w.pos = SimpleNamespace(x=self.w.pos.x, y=self.w.pos.y, z=self.w.pos.z + (before - self.w.dist))
+
+    log = await run_fight(Ledge(w), FakeBody(w), FakeTracker(w), cap=300, style="aggressive")  # (the fake's box is a 1.9-block mob)
+    assert any("forward" in k for k in w.keys) and w.hits == 2 and log.end.startswith("gone"), (w.keys[:12], log.text())

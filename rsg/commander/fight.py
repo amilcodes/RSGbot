@@ -886,12 +886,18 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                         why = "the walk in made no progress (an edge, a fence or a wall): shield up instead"
                     if why is None:
                         want["forward"] = True
+                        if stuck_looks >= 1:
+                            # the last walk in got nowhere: a one-block rise (a plain move hops it itself). Jump onto it;
+                            # a walk that gets nowhere jumping too gives up at WALK_STUCK_LOOKS (live 2026-11-16 i2: a cow
+                            # on a grassy ledge one block up, 'cannot close in (stays ~3 blocks away)' after one hit)
+                            want["jump"] = True
                         pos = getattr(s, "position", None)
                         if wp is not None and pos is not None:
                             ht = MOB_DIMS[kind][1] if kind is not None else MOB_HEIGHT
                             feet = wp[1] - ht * (0.5 if kind in FLYERS else 2.0 / 3.0)  # the aim point is the box centre / upper body
                             if feet < pos.y - LOW_MOB_BLOCKS:
                                 want["sneak"] = True
+                                want.pop("jump", None)  # crouched toward a mob below: no jump off an edge
                     elif not log.notes or not log.notes[-1].startswith("not walking in"):
                         log.notes.append(f"not walking in: {why}"[:160])
                 elif track is not None and dist is not None and dist < CLOSE:
