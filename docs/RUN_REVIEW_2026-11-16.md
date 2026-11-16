@@ -36,6 +36,12 @@ bridge outage: 3486 log lines of failed asks. It is not the pilot's play.
    - Fixed in **04a23c7**. With F3 naming nothing, a box nearer than CLOSE walks in on the aim unless a hit came within
      20 ticks, and held swings count only while the walk in gets nowhere. Sim tests reproduce the live failure.
    - Most deaths since 11-08 were zombies, spiders and skeletons at low health with no food: the same root.
+   - **Follow-ups, live on Sol, 11-16.**
+     - 8e13b8c: a walk in that stalls jumps the next look. A cow on a one-block ledge had ended the fight with "cannot
+       close in".
+     - 526338a: with the pilot's box, the tracker starts on what matches the box. RSG_FIGHT_DEBUG frames showed a sheep
+       box failing the 5% size floor, and the fight tracked the oak trunk beside it.
+     - i2 then killed a sheep, cooked the mutton and ate it: its first food since 11-15.
 2. **The 2-rod kit lost in the lava sea** (11-11).
    - A tunnel had just opened the floor beside the player. `retrace n=3` jumped toward the next trail point, up its own
      stairs, into the opening (a jump beats the crouch's edge clamp) and fell 20 blocks.
