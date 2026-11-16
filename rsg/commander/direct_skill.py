@@ -3065,6 +3065,13 @@ class DirectPrims:
                 hp["notes"].append("hitboxes on (F3+B; the chat says shown): the dragon's parts show as green boxes")
                 return True
             if said != "hidden":
+                if self.__dict__.get("_hitboxes_tries", 0) == 1:
+                    # the first press of a session, unread: the End loop launches a fresh client each attempt and a fresh
+                    # client starts with hitboxes off, so this press turned them on. The default detector on hitbox frames
+                    # would be the worst pairing (it never saw them)
+                    self._hitboxes_shown = True
+                    hp["notes"].append("hitboxes on (F3+B pressed once from a fresh client; the chat line was not read)")
+                    return True
                 hp["notes"].append("F3+B pressed; the chat line was not read, so the hitbox state is unknown: strike with the default detector")
                 return False
         return False

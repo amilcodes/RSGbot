@@ -3646,7 +3646,8 @@ async def test_a_move_made_in_the_air_steers_the_fall_instead_of_being_refused_i
 
 async def test_end_hitboxes_are_confirmed_by_the_chat_and_pressed_again_on_hidden(monkeypatch):
     """Study track 2 (2026-11-16): F3+B is a toggle the client keeps across restarts, so a press can turn the hitboxes
-    off. The game's chat line decides: "hidden" is pressed again, "shown" is kept; unread is not trusted."""
+    off. The game's chat line decides: "hidden" is pressed again, "shown" is kept; unread, only a fresh client's first
+    press is taken as on."""
     from types import SimpleNamespace
 
     from rsg.commander.direct_skill import DirectPrims
@@ -3682,8 +3683,8 @@ async def test_end_hitboxes_are_confirmed_by_the_chat_and_pressed_again_on_hidde
     assert await skill._end_hitboxes(ctx, Mc(body), hp) is True and body.on and body.presses == 2, hp
     assert await skill._end_hitboxes(ctx, Mc(body), hp) is True and body.presses == 2  # confirmed: never pressed again
     skill2 = DirectPrims.__new__(DirectPrims)
-    body2 = Body(on=False)
-    assert await skill2._end_hitboxes(SimpleNamespace(body=body2), Mc(body2, readable=False), {"notes": []}) is False
+    body2 = Body(on=False)  # a fresh client (the End loop launches one each attempt): the first unread press turned them on
+    assert await skill2._end_hitboxes(SimpleNamespace(body=body2), Mc(body2, readable=False), {"notes": []}) is True and body2.presses == 1
     monkeypatch.setenv("RSG_END_HITBOXES", "0")
     skill3 = DirectPrims.__new__(DirectPrims)
     body3 = Body(on=False)
