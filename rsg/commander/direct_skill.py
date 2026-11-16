@@ -691,6 +691,21 @@ async def frozen_snap(mc: Any) -> Any:
         return await mc.snap_motor()
 
 
+STANDING_FRACTIONS = (0.0, 0.0625, 0.125, 0.1875, 0.25, 0.375, 0.5, 0.5625, 0.625, 0.75, 0.8125, 0.875, 0.9375)
+"""Fractions of a block the feet rest at on something (full blocks, carpets and snow layers, slabs, beds, soul sand,
+farmland, path, chests, enchanting tables...); feet elsewhere are in the air."""
+
+
+def airborne(snap: Any) -> bool:
+    """The feet read between the heights anything stands at (:data:`STANDING_FRACTIONS`): in the air, falling or mid-jump.
+    Only called once a look straight down found nothing under the middle (``_under_feet``)."""
+    pos = getattr(snap, "position", None)
+    if pos is None:
+        return False
+    frac = float(pos.y) - math.floor(float(pos.y))
+    return min(min(abs(frac - f), abs(frac - f - 1.0)) for f in STANDING_FRACTIONS) > 0.02
+
+
 def in_lava_now(snap: Any, lava: Any = ()) -> bool:
     """Whether the player stands in lava: the HUD's lava overlay (the eyes in lava), or burning with lava located in the
     feet's own cell (``lava``: located points with x, y, z; live 2026-10-29 EC2 i1 stood in a lava flow on its stairs,
@@ -1193,6 +1208,19 @@ class DirectPrims:
             return None, s
         tb = s.targeted_block
         if tb is not None and tb.y >= lvl - getattr(self, "_probe_drop", PROBE_DROP):  # (an End escape or run-in allows more)
+            return None, s
+        falling = airborne(s)
+        if not falling and s.position is not None:
+            # held on an edge, the feet stay put for a tick; falling, they drop (a fall can pass any height, a slab's too)
+            with contextlib.suppress(Exception):
+                y0 = float(s.position.y)
+                await mc.wait(1)
+                s1 = await frozen_snap(mc)
+                falling = s1.position is not None and float(s1.position.y) < y0 - 0.05
+        if falling:
+            # nothing under the middle and the feet in the air: falling, not held on an edge. The move is air control,
+            # the only steering left (live 2026-11-11 i2 r19: dropped through an opened floor toward the Nether's lava
+            # sea, a sprint-jump at a netherrack strip below was refused here after 0 ticks; into the lava, kit lost)
             return None, s
         below = "nothing within 20 blocks" if tb is None else f"the next block is {lvl - tb.y} down"
         return (f"DROP UNDER YOU: no ground under your middle ({below}): you are on an edge, held by its rim or the crouch. A "
@@ -3615,6 +3643,23 @@ class DirectPrims:
                     return out
                 up = y > pos.y + 0.4
                 crouch = bool(hp.get("sneak")) or p.damage_stop
+                if up or not crouch:
+                    # a jump beats the crouch's edge clamp, and a standing walk has none: look at the ground first (live
+                    # 2026-11-11 i2 r19: a tunnel had just opened the floor beside the player; retrace jumped toward the
+                    # next point, up its own stairs, into the opening and fell 20 blocks into the lava sea with the 2-rod
+                    # kit). Walls and steps pass (a rise is what the jump is for); a drop or lava stops it before the step
+                    yaw_pt = math.degrees(math.atan2(-(x - pos.x), z - pos.z))
+                    why, _pitch, _seen, _step = await self._ground_ahead(ctx, mc, RETRACE_PITCH, yaw_pt)
+                    out = await self._one(ctx, mc, PrimAction(do="look_abs", yaw=yaw_pt, pitch=RETRACE_PITCH), p, hp)
+                    if out is not None:
+                        return out
+                    if why is not None and why.startswith(("DROP", "LAVA", "VINES")):
+                        now = pos
+                        self._retrace_chain = (seg0, floor, (float(now.x), float(now.y), float(now.z)))
+                        hp["notes"].append(f"retrace: STOPPED at {now.x:.1f} {now.y:.1f} {now.z:.1f} after {reached} of {len(pts)} trail points, "
+                                           f"before the step toward {x:.1f} {y:.0f} {z:.1f}: {why.split('. ')[0]} (the ground the trail crossed "
+                                           "is gone: dug or opened since). Look before going on")
+                        return None
                 cap, speed = (60, RETRACE_CROUCH_SPEED) if crouch else (30, RETRACE_SPEED)
                 await mc.move(KeyState(forward=True, jump=up, sneak=crouch), max(3, min(cap, int(d / speed) + (4 if up else 0))))
                 stop = await poll_aborts(ctx)

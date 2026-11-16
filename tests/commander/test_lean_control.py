@@ -3625,3 +3625,20 @@ def test_in_lava_now_reads_f3s_targeted_fluid_in_the_players_own_cells():
     assert not in_lava_now(SimpleNamespace(position=pos, hud=hud, targeted_fluid=(BlockPos(-235, 26, -116), "minecraft:lava")))
     assert not in_lava_now(SimpleNamespace(position=pos, hud=hud, targeted_fluid=(BlockPos(-235, 28, -112), "minecraft:water")))
     assert not in_lava_now(SimpleNamespace(position=pos, hud=hud, targeted_fluid=None))
+
+
+async def test_a_move_made_in_the_air_steers_the_fall_instead_of_being_refused_in_the_sim():
+    """Live 2026-11-11 i2 (r19): dropped through an opened floor toward the Nether's lava sea, the pilot sprint-jumped at a
+    netherrack strip below; the look straight down met nothing within reach and the move was refused "DROP UNDER YOU"
+    after 0 ticks, so the fall went straight into the lava (the kit lost). In the air (the feet between block heights,
+    nothing under them) a move is air control, the only steering left: it runs."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=11)
+    fill(w, -4, 40, -6, 4, 69, 20, "minecraft:air")  # a deep pit under the player
+    place_player(w, 0.5, 75.4, 0.5, yaw=180.0, pitch=0.0)  # in the air over it, facing north
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint"], "ticks": 10}], "hazard_gate": False}, tick_budget=900)
+    assert "DROP UNDER YOU" not in (out.detail or ""), out.detail
+    assert "held 10t" in (out.detail or ""), out.detail  # the keys were held its whole length (the sim models no air control)

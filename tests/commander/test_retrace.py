@@ -213,4 +213,24 @@ async def test_retrace_stops_when_a_step_drops_it_below_the_trail_in_the_sim():
     out = await _run(w, _mem(trail), 14)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert w.player.y >= 66.9, (w.player.y, w.player.z, out.detail)
-    assert "below the trail" in (out.detail or ""), out.detail
+    # since 2026-11-16 the look before a jump stops it before the step; the after-the-fact stop stays as the backstop
+    assert "below the trail" in (out.detail or "") or "before the step" in (out.detail or ""), out.detail
+
+
+async def test_retrace_looks_before_a_jump_toward_a_higher_point_over_opened_ground_in_the_sim():
+    """Live 2026-11-11 i2 (r19, the 2-rod kit): a tunnel west had just opened the floor beside the player; retrace n=3
+    faced the trail's next point, two blocks up its own stairs, and jumped (a jump beats the crouch's edge clamp) into
+    the opening: 20 blocks down into the Nether's lava sea, the kit lost. The after-the-fact stop (below the trail) came
+    too late. A step that jumps, or walks standing, looks at the ground ahead first and stops on a drop."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=5)
+    fill(w, -1, 70, -2, 1, 70, 3, "minecraft:stone")  # the stairs' step: stand at y71 for z <= 3
+    fill(w, -1, 40, 4, 1, 69, 5, "minecraft:air")  # the floor between, opened into a shaft (z 4-5)
+    place_player(w, 0.5, 70.0, 6.5, yaw=0.0, pitch=0.0)
+    trail = [(0.5, 71.0, 0.5), (0.5, 71.0, 2.5), (0.5, 70.0, 6.5)]
+    out = await _run(w, _mem(trail), 6)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert w.player.y >= 69.9, (w.player.y, w.player.z, out.detail)
+    assert "DROP" in (out.detail or ""), out.detail
