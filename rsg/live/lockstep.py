@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import os
 import time
 import traceback
@@ -71,8 +72,12 @@ class LockstepTicker:
         self.free = False  # inside :meth:`running`: the world runs on its own, a wait is a sleep
         self.free_wall_s = 0.0
         self.watchdog_freezes = 0  # running(max_s=...) windows frozen by their wall-clock limit
-        # RSG_LOCKSTEP_TRACE=1: (ticks, the rsg frames that asked) per step, in the attempt summary (where ticks go)
-        self.trace: list[tuple[int, str, float]] | None = [] if os.environ.get("RSG_LOCKSTEP_TRACE") == "1" else None
+        # RSG_LOCKSTEP_TRACE=1: (ticks, the rsg frames that asked) per step, in the attempt summary (where ticks go).
+        # RSG_LOCKSTEP_TRACE=<file>: also every step as a JSON line there as it happens, with its step and barrier wall
+        # ms (2026-11-16: actions ran ~5x slower than real time at ~2 ticks a step; which loops make the small steps)
+        env = os.environ.get("RSG_LOCKSTEP_TRACE") or ""
+        self.trace: list[tuple[int, str, float]] | None = [] if env else None
+        self.trace_path: str | None = env if env not in ("", "0", "1") else None
 
     @staticmethod
     def ticks_for(seconds: float) -> int:
@@ -115,6 +120,8 @@ class LockstepTicker:
             self.turned = False
             return n
         async with self._lock:
+            tb = self._wall()
+            started = time.time()
             await self.barrier()
             t0 = self._wall()
             left = n
@@ -123,13 +130,24 @@ class LockstepTicker:
                 await self.stepper.step(k)
                 self.steps += 1
                 left -= k
-            self.step_wall_s += self._wall() - t0
+            step_s = self._wall() - t0
+            self.step_wall_s += step_s
             self.ticks += n
             self.turned = False
             if self.trace is not None:
                 fr = [f"{f.filename.rsplit('/rsg/', 1)[-1]}:{f.lineno}:{f.name}" for f in traceback.extract_stack()[:-1] if '/rsg/' in f.filename and 'lockstep.py' not in f.filename]
-                self.trace.append((n, " < ".join(reversed(fr[-9:])), round(time.time(), 3)))
+                who = " < ".join(reversed(fr[-9:]))
+                self.trace.append((n, who, round(started, 3)))
+                if self.trace_path is not None:
+                    self._trace_line({"t": round(started, 3), "n": n, "step_ms": round(step_s * 1000.0, 1), "barrier_ms": round((t0 - tb) * 1000.0, 1), "who": who})
         return n
+
+    def _trace_line(self, row: dict[str, Any]) -> None:
+        try:
+            with open(self.trace_path or "", "a", encoding="utf-8") as f:
+                f.write(json.dumps(row) + "\n")
+        except OSError:
+            self.trace_path = None  # a trace never stops a run
 
     @contextlib.asynccontextmanager
     async def running(self, max_s: float | None = None) -> AsyncIterator[bool]:

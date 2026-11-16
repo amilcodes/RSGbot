@@ -201,3 +201,25 @@ async def test_a_running_window_lets_the_world_tick_on_its_own_and_freezes_it_ag
         await asyncio.sleep(0.1)
         assert log == [("unfreeze", "lockstep"), ("freeze", "lockstep")] and not t.free
     assert log == [("unfreeze", "lockstep"), ("freeze", "lockstep")] and t.watchdog_freezes == 1
+
+
+async def test_trace_to_a_file_streams_each_step(tmp_path, monkeypatch):
+    path = tmp_path / "trace.jsonl"
+    monkeypatch.setenv("RSG_LOCKSTEP_TRACE", str(path))
+    log: list[Any] = []
+    t = LockstepTicker(FakeStepper(log), None, sleep=_nosleep)
+    await t.pass_ticks(3)
+    await t.pass_ticks(1)
+    import json
+
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    assert [r["n"] for r in rows] == [3, 1]
+    assert all({"t", "step_ms", "barrier_ms", "who"} <= set(r) for r in rows)
+    assert len(t.record()["trace"]) == 2
+
+
+async def test_trace_off_writes_nothing(monkeypatch):
+    monkeypatch.delenv("RSG_LOCKSTEP_TRACE", raising=False)
+    t = LockstepTicker(FakeStepper([]), None, sleep=_nosleep)
+    await t.pass_ticks(2)
+    assert t.trace is None and t.trace_path is None and "trace" not in t.record()
