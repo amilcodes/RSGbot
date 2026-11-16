@@ -77,3 +77,34 @@ bridge outage: 3486 log lines of failed asks. It is not the pilot's play.
 - If they still fail, turn on RSG_FIGHT_DEBUG frames on i2.
 - The magma assistance line.
 - A recording review after each long stretch, not only when asked.
+
+## Overnight on Sol 6.1 medium (11-16, 05:54 UTC onward)
+- **Progress.**
+  - Attempt 20261116-055432 had zero deaths in 5.6 live hours (32 IGT minutes, 695 actions).
+  - It ate, smelted, lit and entered the y13 portal, and reached the Nether at 09:40 UTC.
+  - Its checkpoint is kept as checkpoints/RSGZ-9-r19-nether-keep.
+  - In the Nether it moved slowly: ~140 blocks in 1.8 h, tunnels and one-block steps through a crimson forest, and no
+    structure confirmed. Item 6 (the mole) is still the open question.
+- **Overworld advice in the Nether.**
+  - The phase stays overworld_kit while the kit gate is unmet, so its deadlines keep running in the Nether.
+  - The dusk gate fired in the Nether four seconds into each pie_scan. The chart hides F3, the dimension reading goes
+    stale under the floor, and "exposed on surface" took unknown as true.
+  - Fixed in **0741c68**: a stale non-Overworld reading is not exposed.
+  - Open: the food and iron deadlines of overworld_kit also reach the pilot in the Nether. Each chapter summary says
+    to ignore them.
+- **Structure marks on every Nether frame.**
+  - The pilot's SURROUNDINGS had structure.fortress, biome.warped_forest and biome.basalt_deltas on 100% of frames at
+    the 0.85 cap. Without detector weights these come from colour masses with the jar's k-means palettes. Shaded
+    netherrack is a nether-brick shade, and shadows are basalt and blackstone.
+  - The pilot wrote "all false positives" in every summary.
+  - Fixed in **283eac5**: no jar palettes for those materials. Warped keeps its saturated-teal default, and a machine
+    calibration can still supply them.
+  - Measured on 120 frames of the run: 120/120 marked before, 0/120 after.
+- **Lava alarms on shroomlight (open).**
+  - Twenty lava_in_view pauses in the crimson forest; the frames show a shroomlight at the crosshair, with F3
+    Targeted Fluid empty.
+  - The whole region fails the lava signature. Its saturated orange texels then pass as a "strict sub-region" in the
+    fallback meant for lava against a duller wall, because the rest of the block is its pale-cream texels.
+  - Repro frames: EC2 live/bench/lava_fp (f163, f171, f210 false; f70, f77 clean).
+  - Not changed overnight. A cream-surroundings rule would also reject a real lava pool on sand, and lava misses are
+    the costly side. Needs a texel-interleaving test with lava-on-sand / lava-beside-glowstone cases first.
