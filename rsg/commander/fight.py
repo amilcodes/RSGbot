@@ -204,6 +204,15 @@ class MobTracker(Protocol):
     def update(self, rgb: np.ndarray) -> Track | None: ...
 
 
+def _iou(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
+    """Intersection over union of two (x0, y0, x1, y1) boxes."""
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
 class SamTracker:
     """SAM 2.1-tiny on a downscaled frame. Each frame is embedded once and prompted several ways (the last box grown,
     points at and around the last aim point); each mask is cut to its main connected piece (particles and the hurt
@@ -433,11 +442,27 @@ class SamTracker:
         x, y = xy[0] * s, xy[1] * s
         with self._lock:
             if box is not None:
-                # the pilot's box around the whole mob: SAM's most reliable prompt (one mask for the object in it)
+                # the pilot's box around the whole mob: SAM's most reliable prompt (one mask for the object in it). The
+                # candidate that matches the box wins, and the size floor follows the box: a sheep or a chicken 8-12
+                # blocks off stands 3-5% of the frame tall (live 2026-11-16 i2: the box prompt's sheep failed the 5%
+                # floor, the point prompts found the oak trunk beside it, the largest won, and the fight walked into
+                # the tree for 92 ticks)
                 b = tuple(v * s for v in box)
-                cands = [c for c in self._candidates(small, [((x, y), b)]) if self._mob_like(c, sh)]
+                bh = max(1.0, b[3] - b[1])
+
+                def fits(c: Track) -> bool:
+                    return self._mob_like(c, sh) or (0.5 * bh <= c.height <= 2.5 * bh and _iou(c.box, b) > 0.1)
+
+                cands = [c for c in self._candidates(small, [((x, y), b)]) if fits(c)]
                 if not cands:
-                    cands = [c for c in self._candidates(small, [((x, y), None)], embed=False) if self._mob_like(c, sh)]
+                    cands = [c for c in self._candidates(small, [((x, y), None)], embed=False) if fits(c) and _iou(c.box, b) > 0.1]
+                if cands:
+                    pick = max(cands, key=lambda c: _iou(c.box, b))
+                    self.hist = None
+                    self._learn(small, pick)
+                    self.last = self._full(pick)
+                    self.start_aspect = self.last.height / max(1.0, self.last.box[2] - self.last.box[0])
+                    return self.last
             else:
                 cands = [c for c in self._candidates(small, [((x, y), None)]) if self._mob_like(c, sh)]
             if not cands:
@@ -446,6 +471,8 @@ class SamTracker:
                 ring = [(x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4)) for k in range(8)] + [(x, y + 2 * r), (x, y - 2 * r)]
                 pts = [((min(sw - 1.0, max(0.0, px)), min(sh - 1.0, max(0.0, py))), None) for px, py in ring]
                 cands = [c for c in self._candidates(small, pts, embed=False) if self._mob_like(c, sh)]
+                if box is not None:  # with the pilot's box, only something where the box is (not the tree beside it)
+                    cands = [c for c in cands if _iou(c.box, tuple(v * s for v in box)) > 0.1]
         if not cands:
             return None
         # the largest COMPACT candidate: off the frame's edges and at most a tenth of it (live 2026-10-18: the largest of

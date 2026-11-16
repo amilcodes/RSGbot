@@ -653,3 +653,28 @@ async def test_a_walk_in_that_stops_at_a_one_block_rise_jumps_onto_it():
 
     log = await run_fight(Ledge(w), FakeBody(w), FakeTracker(w), cap=300, style="aggressive")  # (the fake's box is a 1.9-block mob)
     assert any("forward" in k for k in w.keys) and w.hits == 2 and log.end.startswith("gone"), (w.keys[:12], log.text())
+
+
+def test_a_small_animal_in_the_pilots_box_is_tracked_not_the_tree_beside_it():
+    """Live 2026-11-16 i2 (Sol): fight box= around a sheep ~10 blocks off beside an oak trunk. The box prompt's mask
+    (the sheep, 4% of the frame tall) failed the mob-size floor, the point prompts at the crosshair found the trunk,
+    and the largest candidate won: the fight walked into the tree for 92 ticks with 46 swings held back. With the
+    pilot's box, the candidate that matches it wins, and the size floor follows the box."""
+    from rsg.commander.fight import SamTracker
+
+    W_, H_ = 1000, 600
+    sheep = (480, 290, 520, 314)  # 40x24: a sheep about 10 blocks off (4% of the frame tall)
+    trunk = (530, 60, 600, 320)  # the oak's trunk right beside it
+
+    def seg(img: np.ndarray, xy: Any, box: Any = None) -> tuple[np.ndarray, float]:
+        m = np.zeros(img.shape[:2], bool)
+        sx, sy = img.shape[1] / W_, img.shape[0] / H_
+        r = sheep if box is not None else trunk  # the box prompt finds the sheep; points near it find the trunk
+        m[int(r[1] * sy):int(r[3] * sy), int(r[0] * sx):int(r[2] * sx)] = True
+        return m, 0.9
+
+    tr = SamTracker(segment=seg)
+    t = tr.start(np.zeros((H_, W_, 3), np.uint8), (500.0, 300.0), (478.0, 286.0, 522.0, 316.0))
+    assert t is not None, "no track"
+    cx = (t.box[0] + t.box[2]) / 2
+    assert abs(cx - 500) < 8 and t.height < 40, t.box
