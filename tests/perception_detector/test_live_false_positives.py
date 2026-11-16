@@ -472,3 +472,24 @@ def test_jar_torch_sprites_are_not_hazards(jar, jar_book: ColourBook) -> None:
         syn.draw_texture_rect(img, (100 + 280 * k, 200, size, size), tex)
     assert LavaFireDetector(jar_book).regions(img) == []
     assert LavaParticleDetector(jar_book).specks(img) == []
+
+
+@pytest.mark.parametrize("name", ["netherrack", "crimson_nylium", "nether_wart_block"])
+def test_jar_nether_terrain_is_no_structure(name: str, jar, jar_book: ColourBook) -> None:
+    """Live 2026-11-16 (i2): the jar's k-means palettes put structure.fortress, biome.warped_forest and
+    biome.basalt_deltas on every Nether frame at the 0.85 cap. Shaded Nether terrain fills the view: no structure cue."""
+    from rsg.perception.vision.structures import ColourMassBearing
+
+    tex = jar.item_texture(name)
+    img = syn.noise_background(720, 1280, seed=5, base=(20, 12, 12))
+    for k, shade in enumerate((1.0, 0.8, 0.6, 0.4, 0.25)):
+        syn.draw_texture_rect(img, (k * 256, 0, 256, 720), tex, shade=shade, tiles=(4, 11))
+    assert ColourMassBearing(jar_book).detect(img, None, None) == []
+
+
+def test_jar_warped_forest_still_seen(jar, jar_book: ColourBook) -> None:
+    from rsg.perception.vision.structures import ColourMassBearing
+
+    img = syn.noise_background(720, 1280, seed=6, base=(20, 12, 12))
+    syn.draw_texture_rect(img, (400, 200, 256, 256), jar.item_texture("warped_wart_block"), shade=0.8, tiles=(4, 4))
+    assert [d.cls for d in ColourMassBearing(jar_book).detect(img, None, None)] == ["biome.warped_forest"]

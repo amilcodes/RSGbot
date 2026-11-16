@@ -371,7 +371,7 @@ async def test_build_detector_sources_unconfigured_and_health(facts: FactBase) -
     assert by["perception.vision.lava"].availability is Availability.AVAILABLE  # jar-style palette
     assert by["perception.vision.purple_particles"].availability is Availability.DEGRADED
     assert by["perception.vision.void"].availability is Availability.NOT_CONFIGURED
-    assert by["perception.vision.basalt"].availability is Availability.AVAILABLE
+    assert by["perception.vision.basalt"].availability is Availability.NOT_CONFIGURED  # no jar palette: it matched shadows (2026-11-16)
     assert perception_detector_health(s)[0].component == "perception.detector"
     core_only = {r.component: r for r in perception_detector_health(s, build_detector_sources(s, FactBase.load_core()).shared)}
     assert core_only["perception.vision.ground_distance"].availability is Availability.DEGRADED

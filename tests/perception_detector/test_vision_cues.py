@@ -261,3 +261,18 @@ def test_crystal_too_small_or_at_the_frame_edge_is_unknown(palettes) -> None:
     assert "pillar_unknown" in edge.tags
     checked = CrystalAnnotator(book).annotate(_crystal_det(), img)
     assert not {"on_pillar", "pillar_unknown", "caged", "cage_unknown"} & set(checked.tags)  # checked: neither
+
+
+def test_built_book_leaves_out_structure_jar_palettes() -> None:
+    """The jar's palettes for the dark structure materials matched netherrack and shadows on every live Nether frame
+    (2026-11-16): the built book keeps none of them, warped is the saturated-teal default, calibration still wins."""
+    from rsg.perception.detector.sources import JAR_PALETTE_UNUSED, build_colour_book
+
+    book = build_colour_book(SyntheticAssetSource(seed=1))
+    for name in (BLACKSTONE, BASALT, NETHER_BRICKS):
+        assert name not in book
+    assert isinstance(book.get(WARPED), HsvRangeModel) and LAVA in book and OBSIDIAN in book
+    assert ColourMassBearing(book).available_cues() == [WARPED]
+    cal = {NETHER_BRICKS: {"kind": "palette", "colours_rgb": [[44, 21, 26]], "scale": [0.8, 1.2], "tol": 6}}
+    assert isinstance(build_colour_book(SyntheticAssetSource(seed=1), cal).get(NETHER_BRICKS), PaletteModel)
+    assert set(JAR_PALETTE_UNUSED) == {BLACKSTONE, BASALT, NETHER_BRICKS, WARPED}

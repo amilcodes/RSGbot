@@ -703,11 +703,21 @@ class DetectorSources:
         return self.detections, self.hazards, self.eye_track
 
 
+JAR_PALETTE_UNUSED: tuple[str, ...] = (BLACKSTONE, BASALT, NETHER_BRICKS, WARPED)
+"""Structure materials whose k-means jar palettes match ordinary Nether terrain: live 2026-11-16 (i2, 120 frames of
+netherrack tunnels, a crimson forest and the wastes) the jar palettes put structure.fortress, biome.warped_forest and
+biome.basalt_deltas on every frame at the 0.85 cap, a mass spanning the whole view (shaded netherrack is a nether-brick
+shade, shadows are basalt and blackstone). They stay out unless a machine calibration supplies them; warped keeps its
+saturated-teal default."""
+
+
 def build_colour_book(assets: Any | None = None, calibration: Mapping[str, Mapping[str, Any]] | None = None) -> ColourBook:
-    """Defaults, overridden by jar palettes, overridden by machine calibration."""
+    """Defaults, overridden by jar palettes (not for :data:`JAR_PALETTE_UNUSED`), overridden by machine calibration."""
     book = ColourBook.defaults()
     if assets is not None:
-        book = book.merged(ColourBook.from_assets(assets))
+        jar = ColourBook.from_assets(assets)
+        jar = ColourBook({n: m for n, m in jar.models.items() if n not in JAR_PALETTE_UNUSED}, source=jar.source)
+        book = book.merged(jar)
     if calibration:
         book = book.merged(ColourBook.from_mapping(calibration))
     return book
